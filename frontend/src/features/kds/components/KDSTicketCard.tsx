@@ -12,6 +12,7 @@ import {
   XCircle,
   ShoppingBag,
   X,
+  BellRing,
 } from 'lucide-react'
 
 import { Modal } from '@/components/ui/Modal'
@@ -62,7 +63,9 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
   const [selectedReason, setSelectedReason] = useState<string>('Out of ingredients')
   const [customReason, setCustomReason] = useState('')
   const [inlineError, setInlineError] = useState<string | null>(null)
-  const [localStatus, setLocalStatus] = useState<'pending' | 'accepted' | 'rejected' | null>(null)
+  const [localStatus, setLocalStatus] = useState<'pending' | 'accepted' | 'ready' | 'rejected' | null>(null)
+  const [isMarkingReady, setIsMarkingReady] = useState(false)
+  const [serviceAlerted, setServiceAlerted] = useState(false)
 
   const isGuestOrder =
     ticket.order_source === 'guest_qr' ||
@@ -76,37 +79,47 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
         return st === 'pending' || st === 'held' || st === 'queued'
       }))
 
-  const effectiveStatus: 'pending' | 'accepted' | 'rejected' = (() => {
+  const effectiveStatus: 'pending' | 'accepted' | 'ready' | 'rejected' = (() => {
     if (localStatus) return localStatus
 
     const orderSt = (ticket.order_status || '').toLowerCase()
     if (orderSt === 'cancelled' || orderSt === 'rejected') return 'rejected'
-    if (
-      orderSt === 'preparing' ||
-      orderSt === 'cooking' ||
-      orderSt === 'confirmed' ||
-      orderSt === 'ready_to_serve' ||
-      orderSt === 'served' ||
-      orderSt === 'accepted'
-    ) {
-      return 'accepted'
-    }
+    if (orderSt === 'ready_to_serve' || orderSt === 'ready') return 'ready'
 
     if (ticket.items && ticket.items.length > 0) {
       const allVoided = ticket.items.every((i) => i.status?.toLowerCase() === 'voided')
       if (allVoided) return 'rejected'
 
-      const anyActive = ticket.items.some((i) => {
+      const activeItems = ticket.items.filter((i) => i.status?.toLowerCase() !== 'voided')
+      const allReadyOrServed =
+        activeItems.length > 0 &&
+        activeItems.every((i) => {
+          const st = (i.status || '').toLowerCase()
+          return st === 'ready_to_serve' || st === 'ready' || st === 'served'
+        })
+      if (allReadyOrServed) return 'ready'
+
+      const anyActive = activeItems.some((i) => {
         const st = (i.status || '').toLowerCase()
         return (
           st === 'cooking' ||
           st === 'preparing' ||
+          st === 'confirmed' ||
           st === 'ready_to_serve' ||
           st === 'ready' ||
           st === 'served'
         )
       })
       if (anyActive) return 'accepted'
+    }
+
+    if (
+      orderSt === 'preparing' ||
+      orderSt === 'cooking' ||
+      orderSt === 'confirmed' ||
+      orderSt === 'accepted'
+    ) {
+      return 'accepted'
     }
 
     if (isPendingOrder) return 'pending'
@@ -217,14 +230,41 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
     try {
       await onAcceptOrder(ticket.order_id)
       playSuccessSound()
-      setTimeout(() => {
-        setIsReviewModalOpen(false)
-      }, 700)
     } catch {
       setLocalStatus(null)
       setInlineError(language === 'km' ? 'មិនអាចទទួលការកុម្ម៉ង់បានទេ' : 'Failed to accept order.')
     } finally {
       setIsAccepting(false)
+    }
+  }
+
+  const handleMarkReady = async () => {
+    setIsMarkingReady(true)
+    setLocalStatus('ready')
+    setServiceAlerted(true)
+    setInlineError(null)
+    try {
+      const pendingOrCookingItems = ticket.items.filter((i) => {
+        const st = (i.status || '').toLowerCase()
+        return st !== 'ready_to_serve' && st !== 'ready' && st !== 'served' && st !== 'voided'
+      })
+
+      if (pendingOrCookingItems.length > 0) {
+        await Promise.all(
+          pendingOrCookingItems.map((item) => onBumpItem(item.id, 'ready_to_serve'))
+        )
+      }
+      playSuccessSound()
+    } catch {
+      setLocalStatus(null)
+      setServiceAlerted(false)
+      setInlineError(
+        language === 'km'
+          ? 'មិនអាចប្តូរស្ថានភាពទៅរួចរាល់បានទេ'
+          : 'Failed to update order to ready.'
+      )
+    } finally {
+      setIsMarkingReady(false)
     }
   }
 
@@ -262,48 +302,6 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
   // - Longer than 25 mins (> 25 mins): RED
   const incomingTier: 'green' | 'yellow' | 'red' =
     elapsedMins < 15 ? 'green' : elapsedMins < 25 ? 'yellow' : 'red'
-
-  const tierStyles = {
-    green: {
-      card: 'border-emerald-500/80 dark:border-emerald-500 shadow-md shadow-emerald-500/10 ring-1 ring-emerald-500/20',
-      strip: 'bg-emerald-500',
-      filledContainer:
-        'bg-emerald-600 hover:bg-emerald-700 text-white border-2 border-emerald-400/80 shadow-lg shadow-emerald-600/25 ring-2 ring-emerald-400/20',
-      banner: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-900 dark:text-emerald-200',
-      bannerBadge: 'bg-emerald-600 text-white',
-      bannerDotPing: 'bg-emerald-400',
-      bannerDot: 'bg-emerald-500',
-      timerBadge:
-        'bg-emerald-50 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 font-bold',
-      progress: 'bg-emerald-500',
-    },
-    yellow: {
-      card: 'border-amber-400 dark:border-amber-500 shadow-md shadow-amber-500/10 ring-1 ring-amber-400/20',
-      strip: 'bg-amber-400',
-      filledContainer:
-        'bg-amber-400 hover:bg-amber-500 text-amber-950 border-2 border-amber-300 shadow-lg shadow-amber-400/25 ring-2 ring-amber-300/30',
-      banner: 'bg-amber-500/10 border-amber-500/30 text-amber-900 dark:text-amber-200',
-      bannerBadge: 'bg-amber-500 text-white',
-      bannerDotPing: 'bg-amber-400',
-      bannerDot: 'bg-amber-500',
-      timerBadge:
-        'bg-amber-50 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300 border border-amber-300 dark:border-amber-700 font-bold',
-      progress: 'bg-amber-500',
-    },
-    red: {
-      card: 'border-rose-500 dark:border-rose-600 shadow-lg shadow-rose-500/20 ring-2 ring-rose-500/30',
-      strip: 'bg-rose-500',
-      filledContainer:
-        'bg-rose-600 hover:bg-rose-700 text-white border-2 border-rose-400/80 shadow-lg shadow-rose-600/30 ring-2 ring-rose-400/30',
-      banner: 'bg-rose-500/15 border-rose-500/35 text-rose-900 dark:text-rose-200',
-      bannerBadge: 'bg-rose-600 text-white font-extrabold',
-      bannerDotPing: 'bg-rose-400',
-      bannerDot: 'bg-rose-500',
-      timerBadge:
-        'bg-rose-500 text-white font-extrabold shadow-xs border border-rose-600',
-      progress: 'bg-rose-500',
-    },
-  }[incomingTier]
 
   const orderNotes = ticket.guest_notes || (ticket as any).notes || ''
 
@@ -456,56 +454,82 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
                 <p className="text-[11px] text-red-500 font-medium text-center">{inlineError}</p>
               )}
 
-              {/* Accept / Reject buttons */}
+              {serviceAlerted && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-semibold flex items-center gap-2 animate-in fade-in">
+                  <BellRing className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 animate-pulse" />
+                  <span>
+                    {language === 'km'
+                      ? 'បានជូនដំណឹងដល់អ្នករត់តុឱ្យមកលើកម្ហូបជូនភ្ញៀវរួចរាល់'
+                      : 'Alerted service staff to serve food to the customer.'}
+                  </span>
+                </div>
+              )}
+
+              {/* Accept / Reject / Ready buttons */}
               <div className="space-y-2">
-                <div className="grid grid-cols-2 gap-2">
-                  {onRejectOrder && (
+                {effectiveStatus === 'pending' ? (
+                  <div className="grid grid-cols-2 gap-2">
+                    {onRejectOrder && (
+                      <button
+                        type="button"
+                        onClick={() => setIsRejectModalOpen(true)}
+                        disabled={isRejecting || isAccepting}
+                        className="py-2.5 px-3 rounded-xl text-xs font-bold border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/60 cursor-pointer disabled:opacity-50 select-none shadow-none"
+                      >
+                        <span>
+                          {isRejecting
+                            ? (language === 'km' ? 'កំពុងបដិសេធ...' : 'Rejecting...')
+                            : (language === 'km' ? 'បដិសេធ' : 'Reject')}
+                        </span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
-                      onClick={() => setIsRejectModalOpen(true)}
-                      disabled={isRejecting || isAccepting || effectiveStatus === 'accepted' || effectiveStatus === 'rejected'}
-                      className={`py-2.5 px-3 rounded-xl text-xs font-bold border transition-all flex items-center justify-center shadow-none select-none ${
-                        effectiveStatus === 'rejected'
-                          ? 'border-red-400 bg-red-100 dark:bg-red-900/40 text-red-700 dark:text-red-300 pointer-events-none cursor-not-allowed opacity-80'
-                          : effectiveStatus === 'accepted'
-                          ? 'border-zinc-200 dark:border-zinc-800 bg-zinc-100 dark:bg-zinc-800 text-zinc-400 pointer-events-none cursor-not-allowed opacity-40'
-                          : 'border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/60 cursor-pointer disabled:opacity-50 disabled:pointer-events-none'
-                      }`}
+                      onClick={handleAcceptOrder}
+                      disabled={isAccepting || isRejecting}
+                      className="py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-50 select-none shadow-none"
                     >
                       <span>
-                        {isRejecting
-                          ? (language === 'km' ? 'កំពុងបដិសេធ...' : 'Rejecting...')
-                          : effectiveStatus === 'rejected'
-                          ? (language === 'km' ? 'បានបដិសេធ' : 'Rejected')
-                          : (language === 'km' ? 'បដិសេធ' : 'Reject')}
+                        {isAccepting
+                          ? (language === 'km' ? 'កំពុងទទួល...' : 'Accepting...')
+                          : (language === 'km' ? 'ទទួលយក' : 'Accept')}
                       </span>
                     </button>
-                  )}
-
+                  </div>
+                ) : effectiveStatus === 'accepted' ? (
                   <button
                     type="button"
-                    onClick={async () => {
-                      if (effectiveStatus === 'accepted' || effectiveStatus === 'rejected') return
-                      await handleAcceptOrder()
-                    }}
-                    disabled={isAccepting || isRejecting || effectiveStatus === 'accepted' || effectiveStatus === 'rejected'}
-                    className={`py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center transition-all shadow-none select-none ${
-                      effectiveStatus === 'accepted'
-                        ? 'bg-emerald-600 text-white pointer-events-none cursor-not-allowed opacity-85'
-                        : effectiveStatus === 'rejected'
-                        ? 'bg-zinc-200 dark:bg-zinc-800 text-zinc-400 pointer-events-none cursor-not-allowed opacity-40'
-                        : 'bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer disabled:opacity-50 disabled:pointer-events-none'
-                    }`}
+                    onClick={handleMarkReady}
+                    disabled={isMarkingReady}
+                    className="w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white cursor-pointer shadow-sm transition-all"
                   >
+                    <BellRing className="w-4 h-4" />
                     <span>
-                      {isAccepting
-                        ? (language === 'km' ? 'កំពុងទទួល...' : 'Accepting...')
-                        : effectiveStatus === 'accepted'
-                        ? 'Accepted'
-                        : (language === 'km' ? 'ទទួលយក' : 'Accept')}
+                      {isMarkingReady
+                        ? (language === 'km' ? 'កំពុងជូនដំណឹង...' : 'Alerting...')
+                        : (language === 'km' ? 'រួចរាល់ (Ready)' : 'Ready')}
                     </span>
                   </button>
-                </div>
+                ) : effectiveStatus === 'ready' ? (
+                  <button
+                    type="button"
+                    onClick={handleTicketBump}
+                    disabled={isBumpingTicket}
+                    className="w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer shadow-sm transition-all"
+                  >
+                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
+                    <span>
+                      {isBumpingTicket
+                        ? (language === 'km' ? 'កំពុងបញ្ចប់...' : 'Serving...')
+                        : (language === 'km' ? 'បានលើកម្ហូបជូនភ្ញៀវ (Complete & Serve)' : 'Serve Ticket')}
+                    </span>
+                  </button>
+                ) : effectiveStatus === 'rejected' ? (
+                  <div className="py-2.5 px-3 rounded-xl text-xs font-bold text-center bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/60">
+                    {language === 'km' ? 'បានបដិសេធ' : 'Rejected'}
+                  </div>
+                ) : null}
               </div>
             </div>
           </div>
@@ -638,6 +662,8 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
   const containerBorderStyle =
     effectiveStatus === 'rejected'
       ? 'border-2 border-rose-500 dark:border-rose-500'
+      : effectiveStatus === 'ready'
+      ? 'border-2 border-emerald-500 dark:border-emerald-500 shadow-xs'
       : effectiveStatus === 'accepted'
       ? 'border-2 border-emerald-500 dark:border-emerald-500'
       : incomingTier === 'red'
@@ -651,10 +677,9 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
       {renderReviewDrawer()}
       {renderRejectModal()}
 
-      <button
-        type="button"
+      <div
         onClick={() => setIsReviewModalOpen(true)}
-        className={`relative w-[170px] sm:w-[185px] shrink-0 rounded-3xl bg-white dark:bg-zinc-900 ${containerBorderStyle} py-3.5 px-3 text-center min-h-[135px] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] hover:bg-zinc-50 dark:hover:bg-zinc-800/80 cursor-pointer flex flex-col items-center justify-center gap-1.5 shadow-none overflow-hidden`}
+        className={`relative w-[170px] sm:w-[185px] shrink-0 rounded-3xl bg-white dark:bg-zinc-900 ${containerBorderStyle} py-3.5 px-3 text-center min-h-[135px] transition-all duration-200 hover:scale-[1.02] active:scale-[0.98] hover:bg-zinc-50 dark:hover:bg-zinc-800/80 cursor-pointer flex flex-col items-center justify-center gap-1.5 shadow-none overflow-hidden select-none outline-none`}
       >
         {/* Sequential Order Number */}
         <span className="font-mono font-black text-3xl sm:text-4xl text-zinc-950 dark:text-zinc-50 leading-none tracking-tight">
@@ -676,12 +701,29 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
           </span>
         </div>
 
-        {/* Large Status Text (No fill color outside, no បានទទួល) */}
+        {/* Large Status Text / Action Button */}
         <div className="mt-0.5">
           {effectiveStatus === 'accepted' ? (
-            <span className="text-sm sm:text-base font-black uppercase tracking-wider text-emerald-600 dark:text-emerald-400">
-              Accepted
-            </span>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation()
+                handleMarkReady()
+              }}
+              disabled={isMarkingReady}
+              className="px-3.5 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-black uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+              title={language === 'km' ? 'ចុចដើម្បីដាក់ថារួចរាល់ និងហៅអ្នករត់តុ' : 'Click to mark Ready & alert service'}
+            >
+              <BellRing className="w-3.5 h-3.5" />
+              <span>{isMarkingReady ? '...' : 'Ready'}</span>
+            </button>
+          ) : effectiveStatus === 'ready' ? (
+            <div className="flex items-center justify-center gap-1 text-emerald-600 dark:text-emerald-400">
+              <CheckCircle2 className="w-3.5 h-3.5" />
+              <span className="text-xs sm:text-sm font-black uppercase tracking-wider">
+                Ready
+              </span>
+            </div>
           ) : effectiveStatus === 'rejected' ? (
             <span className="text-sm sm:text-base font-black uppercase tracking-wider text-rose-600 dark:text-rose-400">
               Rejected
@@ -696,7 +738,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
             </span>
           )}
         </div>
-      </button>
+      </div>
     </>
   )
 
@@ -728,7 +770,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
 
   return (
     <div
-      className="relative rounded-3xl border border-gray-300 bg-white dark:bg-zinc-900 shadow-sm flex flex-col justify-between overflow-hidden min-h-[200px]"
+      className={`relative rounded-3xl border ${cardBorderColor} bg-white dark:bg-zinc-900 shadow-sm flex flex-col justify-between overflow-hidden min-h-[200px]`}
     >
       {/* Top Ticket Docket Strip */}
       <div className={`h-1.5 w-full ${docketStripColor}`} />
@@ -973,7 +1015,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
               e.stopPropagation()
               setInlineError(null)
               try {
-                await onFireCourse(ticket.order_id)
+                await onFireCourse?.(ticket.order_id)
               } catch {
                 setInlineError(language === 'km' ? 'មិនអាចបញ្ជូនមុខម្ហូបបានទេ' : 'Failed to fire course.')
               }

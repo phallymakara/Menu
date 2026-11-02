@@ -220,35 +220,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
           )
         })}
 
-        {/* 3. Course Staging Selector */}
-        <div className="space-y-2">
-          <span className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
-            {t('courseStage')}
-          </span>
-          <div className="grid grid-cols-4 gap-1.5 text-xs font-medium">
-            {(['DRINKS', 'APPETIZERS', 'MAINS', 'DESSERTS'] as CourseStage[]).map((stage) => {
-              const isActive = courseStage === stage
-              return (
-                <button
-                  key={stage}
-                  onClick={() => setCourseStage(stage)}
-                  className={`py-2 px-1 text-center rounded-xl border transition-colors ${
-                    isActive
-                      ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 font-semibold border-transparent'
-                      : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-800'
-                  }`}
-                >
-                  {stage === 'DRINKS' && t('drinks')}
-                  {stage === 'APPETIZERS' && t('appetizers')}
-                  {stage === 'MAINS' && t('mains')}
-                  {stage === 'DESSERTS' && t('desserts')}
-                </button>
-              )
-            })}
-          </div>
-        </div>
-
-        {/* 4. Special Instructions */}
+        {/* Special Instructions */}
         <div className="space-y-1.5">
           <label className="text-xs font-semibold text-zinc-900 dark:text-zinc-100 block">
             {t('specialInstructions')}
@@ -258,7 +230,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
             value={specialInstructions}
             onChange={(e) => setSpecialInstructions(e.target.value)}
             placeholder={language === 'km' ? 'បញ្ចូលចំណាំបន្ថែមលើមុខម្ហូប...' : 'Enter special instructions...'}
-            className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors"
+            className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-base sm:text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors"
           />
         </div>
 

@@ -1,4 +1,5 @@
 import { useState, useEffect, type FC } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import {
   Menu as MenuIcon,
@@ -34,6 +35,7 @@ export interface RealBranch {
 }
 
 export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSidebar }) => {
+  const navigate = useNavigate()
   const { language } = useLanguageStore()
   const user = useAuthStore((s) => s.user)
 
@@ -180,6 +182,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
       )
       queryClient.invalidateQueries()
       window.dispatchEvent(new CustomEvent('emenu:branch-changed', { detail: { branchId: 'all' } }))
+      navigate('/admin')
       return
     }
 

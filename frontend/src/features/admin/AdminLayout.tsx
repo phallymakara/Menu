@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type FC } from 'react'
-import { Outlet, Navigate } from 'react-router-dom'
+import { Outlet, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
 import { AdminHeader } from './components/AdminHeader'
 import { AdminSidebar } from './components/AdminSidebar'
@@ -17,10 +17,36 @@ export const AdminLayout: FC = () => {
   const queryClient = useQueryClient()
   const { token: accessToken } = useAuthStore()
 
+  const location = useLocation()
+  const navigate = useNavigate()
+
   const [activeBranchId, setActiveBranchId] = useState<string | null>(() => {
     const saved = localStorage.getItem('emenu_branch_id')
     return saved && saved !== 'all' && isUuid(saved) ? saved : null
   })
+
+  // When "All Branches" is selected, only allow viewing the Overview/Analytics page (/admin)
+  useEffect(() => {
+    const enforceBranchRestriction = () => {
+      const saved = localStorage.getItem('emenu_branch_id')
+      if (saved === 'all' && location.pathname !== '/admin') {
+        navigate('/admin', { replace: true })
+      }
+    }
+    enforceBranchRestriction()
+    const handleBranchChange = (e: any) => {
+      const bId = e.detail?.branchId ?? localStorage.getItem('emenu_branch_id')
+      if (bId === 'all' && location.pathname !== '/admin') {
+        navigate('/admin', { replace: true })
+      }
+    }
+    window.addEventListener('emenu:branch-changed', handleBranchChange)
+    window.addEventListener('branch-changed', handleBranchChange)
+    return () => {
+      window.removeEventListener('emenu:branch-changed', handleBranchChange)
+      window.removeEventListener('branch-changed', handleBranchChange)
+    }
+  }, [location.pathname, navigate])
 
   useEffect(() => {
     const onBranchChange = (e: any) => {

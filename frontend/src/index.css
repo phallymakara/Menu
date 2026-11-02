@@ -53,6 +53,15 @@
   html[lang="km"] textarea::placeholder {
     font-family: var(--font-kantumruy), var(--font-inter), system-ui, -apple-system, sans-serif !important;
   }
+
+  /* Prevent iOS / mobile browsers from zooming in on input focus */
+  @media screen and (max-width: 768px) {
+    input,
+    textarea,
+    select {
+      font-size: 16px !important;
+    }
+  }
 }
 
 @layer utilities {

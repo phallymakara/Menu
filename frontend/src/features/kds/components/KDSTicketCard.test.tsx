@@ -6,33 +6,49 @@ import { KDSTicket } from '../types/kds.types'
 const mockTicket: KDSTicket = {
   order_id: 'order-123',
   order_number: 'ORD-E346',
+  order_type: 'dine_in',
   table_number: 'BAR-03',
   round_number: 1,
   order_status: 'pending',
   order_source: 'guest_qr',
   created_at: new Date(Date.now() - 5 * 60 * 1000).toISOString(), // 5 mins ago (<15 mins, Green)
+  elapsed_minutes: 5,
+  max_target_prep_minutes: 20,
+  is_ticket_overdue: false,
+  ticket_urgency: 'normal',
   items: [
     {
       id: 'item-1',
       menu_item_id: 'mi-1',
-      name_en: 'Grilled Beef Skewers',
-      name_km: 'សាច់គោអាំង',
+      item_name_en: 'Grilled Beef Skewers',
+      item_name_km: 'សាច់គោអាំង',
       quantity: 2,
+      course_stage: 'mains',
       status: 'pending',
       special_instructions: 'Less spicy',
-      modifiers: [{ name_en: 'Extra sauce', name_km: 'ទឹកជ្រលក់បន្ថែម', price: 0.5 }],
+      modifiers: [{ id: 'mod-1', modifier_option_id: 'opt-1', name_en: 'Extra sauce', name_km: 'ទឹកជ្រលក់បន្ថែម', quantity: 1, price: 0.5 }],
+      elapsed_minutes: 5,
+      target_prep_time_minutes: 15,
+      is_overdue: false,
+      urgency_level: 'normal',
     },
     {
       id: 'item-2',
       menu_item_id: 'mi-2',
-      name_en: 'Iced Lemon Tea',
-      name_km: 'តែក្រូចឆ្មាទឹកកក',
+      item_name_en: 'Iced Lemon Tea',
+      item_name_km: 'តែក្រូចឆ្មាទឹកកក',
       quantity: 1,
+      course_stage: 'drinks',
       status: 'pending',
+      modifiers: [],
+      elapsed_minutes: 5,
+      target_prep_time_minutes: 10,
+      is_overdue: false,
+      urgency_level: 'normal',
     },
   ],
   notes: 'Customer requests napkins',
-}
+} as unknown as KDSTicket
 
 describe('KDSTicketCard - Incoming Order Redesign', () => {
   it('renders simple filled container button for incoming order with green tier (< 15 mins)', () => {
@@ -61,7 +77,7 @@ describe('KDSTicketCard - Incoming Order Redesign', () => {
     expect(cardEl).toBeDefined()
   })
 
-  it('renders large Accepted text and emerald border when order is accepted', () => {
+  it('renders Ready button and emerald border when order is accepted', () => {
     const acceptedTicket: KDSTicket = {
       ...mockTicket,
       order_status: 'preparing',
@@ -69,12 +85,14 @@ describe('KDSTicketCard - Incoming Order Redesign', () => {
         {
           id: 'item-1',
           menu_item_id: 'mi-1',
-          name_en: 'Grilled Beef Skewers',
+          item_name_en: 'Grilled Beef Skewers',
           quantity: 2,
+          course_stage: 'mains',
           status: 'cooking',
+          modifiers: [],
         },
       ],
-    }
+    } as unknown as KDSTicket
 
     render(
       <KDSTicketCard
@@ -86,9 +104,45 @@ describe('KDSTicketCard - Incoming Order Redesign', () => {
       />
     )
 
-    expect(screen.getByText('Accepted')).toBeDefined()
+    expect(screen.getByRole('button', { name: /ready/i })).toBeDefined()
     const cardEl = screen.getByText('Table BAR-03').closest('.border-emerald-500')
     expect(cardEl).toBeDefined()
+  })
+
+  it('marks items ready_to_serve when Ready button is clicked', async () => {
+    const onBumpItem = vi.fn().mockResolvedValue(undefined)
+    const acceptedTicket: KDSTicket = {
+      ...mockTicket,
+      order_status: 'preparing',
+      items: [
+        {
+          id: 'item-1',
+          menu_item_id: 'mi-1',
+          item_name_en: 'Grilled Beef Skewers',
+          quantity: 2,
+          course_stage: 'mains',
+          status: 'cooking',
+          modifiers: [],
+        },
+      ],
+    } as unknown as KDSTicket
+
+    render(
+      <KDSTicketCard
+        ticket={acceptedTicket}
+        onBumpItem={onBumpItem}
+        onBumpTicket={vi.fn()}
+        onAcceptOrder={vi.fn()}
+        onRejectOrder={vi.fn()}
+      />
+    )
+
+    const readyBtn = screen.getByRole('button', { name: /ready/i })
+    fireEvent.click(readyBtn)
+
+    await waitFor(() => {
+      expect(onBumpItem).toHaveBeenCalledWith('item-1', 'ready_to_serve')
+    })
   })
 
   it('renders large Rejected text and rose border when order is cancelled', () => {
@@ -99,13 +153,15 @@ describe('KDSTicketCard - Incoming Order Redesign', () => {
         {
           id: 'item-1',
           menu_item_id: 'mi-1',
-          name_en: 'Grilled Beef Skewers',
+          item_name_en: 'Grilled Beef Skewers',
           quantity: 2,
+          course_stage: 'mains',
           status: 'voided',
           void_reason: 'Out of ingredients',
+          modifiers: [],
         },
       ],
-    }
+    } as unknown as KDSTicket
 
     render(
       <KDSTicketCard

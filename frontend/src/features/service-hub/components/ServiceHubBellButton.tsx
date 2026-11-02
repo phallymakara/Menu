@@ -23,11 +23,7 @@ export const ServiceHubBellButton: FC<ServiceHubBellButtonProps> = ({ businessId
     <button
       type="button"
       onClick={toggleDrawer}
-      className={`relative p-2 rounded-lg border transition-colors ${
-        openCount > 0
-          ? 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300'
-          : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
-      }`}
+      className="relative w-9 h-9 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center transition-colors shrink-0"
       title={label}
       aria-label={totalCount > 0 ? `${label} (${totalCount})` : label}
     >

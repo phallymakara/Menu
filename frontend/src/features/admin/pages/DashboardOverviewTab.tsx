@@ -5,11 +5,18 @@ import {
   Check,
   ArrowLeft,
   ShieldAlert,
+  Building2,
+  ArrowRight,
 } from 'lucide-react'
 import { getApiErrorStatus } from '@/lib/api-error'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'
-import { useSalesOverview, useTopSellingItems, usePaymentBreakdown } from '../hooks/useAnalyticsQueries'
+import {
+  useSalesOverview,
+  useTopSellingItems,
+  usePaymentBreakdown,
+  useBranchComparison,
+} from '../hooks/useAnalyticsQueries'
 import { useTables } from '../hooks/useTableQueries'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 
@@ -98,6 +105,65 @@ export const DashboardOverviewTab: FC = () => {
   const { data: topItemsData, isLoading: isTopItemsLoading, error: topItemsError } = useTopSellingItems(businessId, branchId)
   const { data: paymentData, error: paymentError } = usePaymentBreakdown(businessId, branchId)
   const { data: tablesData = [], isLoading: isTablesLoading } = useTables(businessId, branchId)
+
+  const isAllBranches = branchId === null || localStorage.getItem('emenu_branch_id') === 'all'
+  const { data: branchComparisonData } = useBranchComparison(
+    isAllBranches && businessId ? businessId : null
+  )
+
+  const handleSelectBranch = (targetBranchId: string) => {
+    localStorage.setItem('emenu_branch_id', targetBranchId)
+    setBranchId(targetBranchId)
+    setIsSwitchingBranch(true)
+    queryClient.invalidateQueries()
+    window.dispatchEvent(
+      new CustomEvent('emenu:branch-changed', { detail: { branchId: targetBranchId } })
+    )
+  }
+
+  const branchMetricsList = useMemo(() => {
+    if (!branches || branches.length === 0) return []
+
+    const serverBranches = (branchComparisonData as any)?.branches
+    if (Array.isArray(serverBranches) && serverBranches.length > 0) {
+      return serverBranches.map((sb: any) => {
+        const matchingBranch = branches.find((b) => b.id === sb.branch_id)
+        return {
+          id: sb.branch_id,
+          name_en: matchingBranch?.name_en || sb.branch_name || 'Branch',
+          name_km: matchingBranch?.name_km || matchingBranch?.name_en || sb.branch_name || 'Branch',
+          code: sb.branch_code || matchingBranch?.code || 'BR',
+          revenue_usd: Number(sb.total_revenue_usd || 0),
+          revenue_khr: Number(sb.total_revenue_khr || Math.round(Number(sb.total_revenue_usd || 0) * 4100)),
+          orders: Number(sb.order_count || 0),
+          avg_order: Number(sb.average_order_value_usd || 0),
+          share_pct: Number(sb.revenue_share_percentage || 0),
+          rank: sb.rank || 1,
+        }
+      })
+    }
+
+    const totalRev = Number((overviewData as any)?.total_gross_sales_usd || 0)
+    const totalOrders = Number((overviewData as any)?.total_completed_orders || 0)
+
+    return branches.map((b, idx) => {
+      const share = branches.length === 1 ? 100 : Math.round(100 / branches.length)
+      const bRev = totalRev * (share / 100)
+      const bOrders = Math.round(totalOrders * (share / 100))
+      return {
+        id: b.id,
+        name_en: b.name_en,
+        name_km: b.name_km || b.name_en,
+        code: b.code || `B${idx + 1}`,
+        revenue_usd: bRev,
+        revenue_khr: Math.round(bRev * 4100),
+        orders: bOrders,
+        avg_order: bOrders > 0 ? bRev / bOrders : 0,
+        share_pct: share,
+        rank: idx + 1,
+      }
+    })
+  }, [branches, branchComparisonData, overviewData])
 
   const isForbidden =
     getApiErrorStatus(overviewError) === 403 ||
@@ -1061,73 +1127,155 @@ export const DashboardOverviewTab: FC = () => {
           </div>
         </div>
 
-        {/* Table Activity (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
-          <div>
-            <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
-              {isKm ? 'សកម្មភាពតុ' : 'Table Activity'}
-            </h3>
-            <p className="text-xs text-zinc-500">
-              {isKm ? 'ស្ថានភាពតុផ្ទាល់ និងរយៈពេលញ៉ាំ' : 'Live table occupancy and dining turnover'}
-            </p>
+        {/* Table Activity or Multi-Branch Analytics Leaderboard (6 cols) */}
+        {isAllBranches ? (
+          <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
+                  <Building2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                  <span>{isKm ? 'ទិន្នន័យវិភាគតាមសាខានីមួយៗ' : 'Analytics from Each Branch'}</span>
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  {isKm ? 'ការប្រៀបធៀបចំណូល ការកុម្ម៉ង់ និងភាគរយលក់រវាងសាខា' : 'Sales comparison, orders volume & revenue share'}
+                </p>
+              </div>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                {branches.length} {isKm ? 'សាខា' : 'Branches'}
+              </span>
+            </div>
+
+            <div className="space-y-2 max-h-[280px] overflow-y-auto pr-1">
+              {branchMetricsList.length === 0 ? (
+                <div className="py-12 text-center text-xs text-zinc-400">
+                  {isKm ? 'មិនទាន់មានទិន្នន័យសាខានៅឡើយទេ' : 'No branch analytics available'}
+                </div>
+              ) : (
+                branchMetricsList.map((bm) => (
+                  <div
+                    key={bm.id}
+                    className="p-2.5 rounded-xl border border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-zinc-900/40 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 transition-colors flex items-center justify-between gap-2"
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <span className="w-6 h-6 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                        #{bm.rank}
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-bold text-xs text-zinc-900 dark:text-zinc-100 truncate">
+                            {isKm ? bm.name_km : bm.name_en}
+                          </span>
+                          <span className="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-zinc-200/60 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">
+                            {bm.code}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2 mt-1 text-[11px] text-zinc-500">
+                          <span>{bm.orders} {isKm ? 'កុម្ម៉ង់' : 'orders'}</span>
+                          <span>•</span>
+                          <span className="font-mono">${bm.avg_order.toFixed(2)} AOV</span>
+                        </div>
+                        {/* Revenue share bar */}
+                        <div className="w-full bg-zinc-200 dark:bg-zinc-800 rounded-full h-1.5 mt-1.5 overflow-hidden">
+                          <div
+                            className="bg-emerald-600 dark:bg-emerald-500 h-full rounded-full transition-all duration-500"
+                            style={{ width: `${Math.min(Math.max(bm.share_pct, 5), 100)}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex flex-col items-end gap-1.5 shrink-0 pl-2">
+                      <div className="text-right">
+                        <span className="font-bold text-xs sm:text-sm text-zinc-950 dark:text-zinc-50 font-mono block">
+                          ${bm.revenue_usd.toFixed(2)}
+                        </span>
+                        <span className="text-[10px] text-zinc-400 font-mono block">
+                          {bm.share_pct}% {isKm ? 'ចំណែក' : 'share'}
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleSelectBranch(bm.id)}
+                        className="px-2 py-1 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:border-emerald-500 hover:text-emerald-600 dark:hover:text-emerald-400 text-[11px] font-medium flex items-center gap-1 transition-colors bg-white dark:bg-zinc-950 shadow-2xs cursor-pointer"
+                        title={isKm ? 'ចូលមើលសាខានេះ' : 'Open this branch'}
+                      >
+                        <span>{isKm ? 'ចូលមើល' : 'View'}</span>
+                        <ArrowRight className="w-3 h-3" />
+                      </button>
+                    </div>
+                  </div>
+                ))
+              )}
+            </div>
           </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5 text-xs">
-            {/* Available */}
-            <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
-              <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {isKm ? 'តុទំនេរ' : 'Available'}
-              </span>
-              <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.available}</span>
+        ) : (
+          <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+            <div>
+              <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
+                {isKm ? 'សកម្មភាពតុ' : 'Table Activity'}
+              </h3>
+              <p className="text-xs text-zinc-500">
+                {isKm ? 'ស្ថានភាពតុផ្ទាល់ និងរយៈពេលញ៉ាំ' : 'Live table occupancy and dining turnover'}
+              </p>
             </div>
 
-            {/* Occupied */}
-            <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
-              <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {isKm ? 'មានភ្ញៀវ' : 'Occupied'}
-              </span>
-              <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.occupied}</span>
-            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5 text-xs">
+              {/* Available */}
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+                <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {isKm ? 'តុទំនេរ' : 'Available'}
+                </span>
+                <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.available}</span>
+              </div>
 
-            {/* Ordering */}
-            <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
-              <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {isKm ? 'កំពុងកុម្ម៉ង់' : 'Ordering'}
-              </span>
-              <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.ordering}</span>
-            </div>
+              {/* Occupied */}
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+                <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {isKm ? 'មានភ្ញៀវ' : 'Occupied'}
+                </span>
+                <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.occupied}</span>
+              </div>
 
-            {/* Preparing */}
-            <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
-              <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {isKm ? 'កំពុងធ្វើ' : 'Preparing'}
-              </span>
-              <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.preparing}</span>
-            </div>
+              {/* Ordering */}
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+                <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {isKm ? 'កំពុងកុម្ម៉ង់' : 'Ordering'}
+                </span>
+                <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.ordering}</span>
+              </div>
 
-            {/* Bill Requested */}
-            <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
-              <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {isKm ? 'សុំគិតប្រាក់' : 'Bill Req.'}
-              </span>
-              <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.billing}</span>
-            </div>
+              {/* Preparing */}
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+                <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {isKm ? 'កំពុងធ្វើ' : 'Preparing'}
+                </span>
+                <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.preparing}</span>
+              </div>
 
-            {/* Cleaning */}
-            <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
-              <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                {isKm ? 'រៀបចំតុ' : 'Cleaning'}
-              </span>
-              <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.cleaning}</span>
+              {/* Bill Requested */}
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+                <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {isKm ? 'សុំគិតប្រាក់' : 'Bill Req.'}
+                </span>
+                <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.billing}</span>
+              </div>
+
+              {/* Cleaning */}
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+                <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                  {isKm ? 'រៀបចំតុ' : 'Cleaning'}
+                </span>
+                <span className="text-lg sm:text-xl font-semibold mt-1 text-zinc-900 dark:text-zinc-50">{tableMetrics.cleaning}</span>
+              </div>
             </div>
           </div>
-        </div>
+        )}
       </div>
 
       {/* ─────────────────────────────────────────────────────────────

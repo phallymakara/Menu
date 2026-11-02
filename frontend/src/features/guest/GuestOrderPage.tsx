@@ -757,16 +757,44 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
 
   // 4. Handle Request Bill
   const handleRequestBill = async () => {
-    if (!isDemo && effectiveBranchId && effectiveTableId && effectiveToken) {
-      await requestBillMutation
-        .mutateAsync({
-          branchId: effectiveBranchId,
-          tableId: effectiveTableId,
-          token: effectiveToken,
+    try {
+      if (isDemo) {
+        setDemoServiceRequest({
+          id: `demo-request-${Date.now()}`,
+          table_id: table?.table_id || 'demo-table',
+          table_number: table?.table_number || '08',
+          request_type: 'bill',
+          note: null,
+          status: 'open',
+          created_at: new Date().toISOString(),
+          acknowledged_at: null,
+          resolved_at: null,
         })
-        .catch(() => null)
+      } else {
+        if (effectiveBranchId && effectiveTableId && effectiveToken) {
+          await requestBillMutation
+            .mutateAsync({
+              branchId: effectiveBranchId,
+              tableId: effectiveTableId,
+              token: effectiveToken,
+            })
+            .catch(() => null)
+        }
+        await createServiceRequestMutation
+          .mutateAsync({ request_type: 'bill', note: null })
+          .catch(() => null)
+      }
+      playSuccessSound()
+      setNotificationType('success')
+      setNotificationMsg(
+        language === 'km'
+          ? 'បានផ្ញើសំណើសុំគិតប្រាក់ទៅកាន់អ្នកគិតប្រាក់រួចរាល់'
+          : 'Bill request sent to cashier.'
+      )
+      setTimeout(() => setNotificationMsg(null), 5000)
+    } catch (err) {
+      console.warn('Failed to request bill', err)
     }
-    setIsPayModalOpen(true)
   }
 
   // Service Hub Store (UI state only; requests come from the API)

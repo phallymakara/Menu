@@ -1,4 +1,4 @@
-import { type FC } from 'react'
+import { useState, useEffect, type FC } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
   LayoutDashboard,
@@ -17,69 +17,104 @@ export const AdminSidebar: FC<{
   const { language } = useLanguageStore()
   const location = useLocation()
 
-  const navSections = [
-    {
-      titleEn: 'OPERATIONS',
-      titleKm: 'ប្រតិបត្តិការប្រចាំថ្ងៃ',
-      items: [
+  const [activeBranchId, setActiveBranchId] = useState<string | null>(() =>
+    localStorage.getItem('emenu_branch_id')
+  )
+
+  useEffect(() => {
+    const handleBranchChange = (e: any) => {
+      const bId = e?.detail?.branchId ?? localStorage.getItem('emenu_branch_id')
+      setActiveBranchId(bId)
+    }
+    window.addEventListener('emenu:branch-changed', handleBranchChange)
+    window.addEventListener('branch-changed', handleBranchChange)
+    return () => {
+      window.removeEventListener('emenu:branch-changed', handleBranchChange)
+      window.removeEventListener('branch-changed', handleBranchChange)
+    }
+  }, [])
+
+  const isAllBranches = activeBranchId === 'all'
+
+  const navSections = isAllBranches
+    ? [
         {
-          path: '/admin',
-          exact: true,
-          icon: LayoutDashboard,
-          labelKm: 'ផ្ទាំងសង្ខេប',
-          labelEn: 'Dashboard Overview',
+          titleEn: 'MULTI-BRANCH ANALYTICS',
+          titleKm: 'ស្ថិតិវិភាគសាខាទាំងអស់',
+          items: [
+            {
+              path: '/admin',
+              exact: true,
+              icon: LayoutDashboard,
+              labelKm: 'ផ្ទាំងសង្ខេប & ការវិភាគ',
+              labelEn: 'Dashboard Overview',
+            },
+          ],
+        },
+      ]
+    : [
+        {
+          titleEn: 'OPERATIONS',
+          titleKm: 'ប្រតិបត្តិការប្រចាំថ្ងៃ',
+          items: [
+            {
+              path: '/admin',
+              exact: true,
+              icon: LayoutDashboard,
+              labelKm: 'ផ្ទាំងសង្ខេប',
+              labelEn: 'Dashboard Overview',
+            },
+            {
+              path: '/pos',
+              icon: LayoutGrid,
+              labelKm: 'ផ្ទាំងគិតប្រាក់ POS',
+              labelEn: 'Live POS Register',
+            },
+            {
+              path: '/kds',
+              icon: UtensilsCrossed,
+              labelKm: 'អេក្រង់ផ្ទះបាយ KDS',
+              labelEn: 'Kitchen KDS Display',
+            },
+          ],
         },
         {
-          path: '/pos',
-          icon: LayoutGrid,
-          labelKm: 'ផ្ទាំងគិតប្រាក់ POS',
-          labelEn: 'Live POS Register',
+          titleEn: 'CATALOG & FLOOR',
+          titleKm: 'កាតាឡុក & ប្លង់តុ',
+          items: [
+            {
+              path: '/admin/menu',
+              icon: UtensilsCrossed,
+              labelKm: 'មុខម្ហូប & ប្រភេទ',
+              labelEn: 'Menu & Categories',
+            },
+            {
+              path: '/admin/tables',
+              icon: Grid3X3,
+              labelKm: 'ប្លង់តុ & QR កូដ',
+              labelEn: 'Tables & QR Stands',
+            },
+          ],
         },
         {
-          path: '/kds',
-          icon: UtensilsCrossed,
-          labelKm: 'អេក្រង់ផ្ទះបាយ KDS',
-          labelEn: 'Kitchen KDS Display',
+          titleEn: 'SETTINGS & ACCESS',
+          titleKm: 'ការកំណត់ & សិទ្ធិ',
+          items: [
+            {
+              path: '/admin/staff',
+              icon: Users,
+              labelKm: 'បុគ្គលិក & សិទ្ធិ (RBAC)',
+              labelEn: 'Staff & Roles (RBAC)',
+            },
+            {
+              path: '/admin/settings',
+              icon: Settings,
+              labelKm: 'ការកំណត់ហាង & KHQR',
+              labelEn: 'Store & KHQR Setup',
+            },
+          ],
         },
-      ],
-    },
-    {
-      titleEn: 'CATALOG & FLOOR',
-      titleKm: 'កាតាឡុក & ប្លង់តុ',
-      items: [
-        {
-          path: '/admin/menu',
-          icon: UtensilsCrossed,
-          labelKm: 'មុខម្ហូប & ប្រភេទ',
-          labelEn: 'Menu & Categories',
-        },
-        {
-          path: '/admin/tables',
-          icon: Grid3X3,
-          labelKm: 'ប្លង់តុ & QR កូដ',
-          labelEn: 'Tables & QR Stands',
-        },
-      ],
-    },
-    {
-      titleEn: 'SETTINGS & ACCESS',
-      titleKm: 'ការកំណត់ & សិទ្ធិ',
-      items: [
-        {
-          path: '/admin/staff',
-          icon: Users,
-          labelKm: 'បុគ្គលិក & សិទ្ធិ (RBAC)',
-          labelEn: 'Staff & Roles (RBAC)',
-        },
-        {
-          path: '/admin/settings',
-          icon: Settings,
-          labelKm: 'ការកំណត់ហាង & KHQR',
-          labelEn: 'Store & KHQR Setup',
-        },
-      ],
-    },
-  ]
+      ]
 
   const isCurrentPath = (path: string, exact?: boolean) => {
     if (exact) {
@@ -141,6 +176,7 @@ export const AdminSidebar: FC<{
             </div>
           </div>
         ))}
+
       </div>
     </nav>
   )

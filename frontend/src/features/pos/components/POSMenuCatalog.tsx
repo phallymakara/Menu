@@ -524,7 +524,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
             <span>
               {isSubmitting
                 ? (language === 'km' ? 'កំពុងបញ្ជូន...' : 'Sending to Kitchen...')
-                : (language === 'km' ? 'បញ្ជូនទៅផ្ទះបាយ (Send Order)' : 'Send to Kitchen (Fire)')}
+                : 'Order'}
             </span>
           </button>
         </div>

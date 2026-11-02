@@ -22,7 +22,7 @@ export const serviceRequestKeys = {
   all: ['service-requests'] as const,
   branch: (businessId: string | null, branchId: string | null) =>
     ['service-requests', 'branch', businessId, branchId] as const,
-  guest: (sessionId: string | null) => ['service-requests', 'guest', sessionId] as const,
+  guest: (sessionId: string | null | undefined) => ['service-requests', 'guest', sessionId ?? null] as const,
 }
 
 // ------------------------------------------------------------------------------

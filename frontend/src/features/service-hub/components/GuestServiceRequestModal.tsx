@@ -1,4 +1,4 @@
-import { useState, type FC } from 'react'
+import { useState, useRef, type FC } from 'react'
 import { Check, Send } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -42,10 +42,21 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
   const [note, setNote] = useState('')
   const [errorKey, setErrorKey] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
+  const noteInputRef = useRef<HTMLInputElement>(null)
 
   const noteRequired = requiresNote(selectedType)
   const busy = isSubmitting || isSending
   const canSend = !busy && (!noteRequired || normalizeServiceRequestNote(note) !== null)
+
+  const handleSelectType = (type: ServiceRequestType) => {
+    setSelectedType(type)
+    setErrorKey(null)
+    if (type === 'custom') {
+      setTimeout(() => {
+        noteInputRef.current?.focus()
+      }, 50)
+    }
+  }
 
   const handleSubmit = async () => {
     if (!canSend) return
@@ -86,10 +97,7 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
                 key={type}
                 type="button"
                 aria-pressed={isSelected}
-                onClick={() => {
-                  setSelectedType(type)
-                  setErrorKey(null)
-                }}
+                onClick={() => handleSelectType(type)}
                 className={`w-full p-3 rounded-2xl border text-left transition-colors flex items-center justify-between gap-3 ${
                   isSelected
                     ? 'border-emerald-600 bg-emerald-50/50 dark:bg-emerald-950/30 text-emerald-950 dark:text-emerald-50'
@@ -139,6 +147,7 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
             {t(noteRequired ? 'serviceHub.guest.noteRequiredLabel' : 'serviceHub.guest.noteLabel')}
           </label>
           <input
+            ref={noteInputRef}
             id="service-request-note"
             type="text"
             value={note}
@@ -150,7 +159,7 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
             placeholder={t(
               noteRequired ? 'serviceHub.guest.customNotePlaceholder' : 'serviceHub.guest.notePlaceholder'
             )}
-            className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs outline-none focus:ring-1 focus:ring-emerald-500 transition-colors"
+            className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-base sm:text-xs outline-none focus:ring-1 focus:ring-emerald-500 transition-colors"
           />
         </div>
 

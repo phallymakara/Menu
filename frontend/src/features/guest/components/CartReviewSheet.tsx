@@ -169,7 +169,7 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
               size="lg"
             >
               <SendHorizontal className="w-4 h-4" />
-              <span>{language === 'km' ? 'បញ្ជូនទៅផ្ទះបាយ (Send Order)' : 'Send Order to Kitchen'}</span>
+              <span>Order</span>
             </Button>
           </div>
         )}
