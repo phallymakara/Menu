@@ -152,32 +152,32 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
 
       {/* Dialog Body */}
       <div
-        className={`relative w-full max-w-lg z-10 bg-white rounded-[28px] sm:rounded-[32px] border border-zinc-200 p-6 sm:p-8 my-auto shadow-2xl ${isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate'}`}
+        className={`relative w-full max-w-lg z-10 bg-white rounded-[28px] sm:rounded-[32px] border border-zinc-200 p-5 sm:p-6 my-auto shadow-2xl ${isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate'}`}
       >
         {/* Close Button Top-Right */}
         <button
           type="button"
           onClick={onClose}
           aria-label={t('close')}
-          className="absolute top-5 right-5 sm:top-6 sm:right-6 rounded-full p-2 text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors z-20"
+          className="absolute top-4 right-4 sm:top-5 sm:right-5 rounded-full p-2 text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors z-20"
         >
           <X className="w-5 h-5" />
         </button>
 
         {/* Centered Logo and Title */}
-        <div className="flex flex-col items-center justify-center text-center pt-2 mb-6">
+        <div className="flex flex-col items-center justify-center text-center mb-4">
           <img
             src="/logo-mark.svg"
             alt="E-Menu Cambodia"
-            className="w-14 h-14 object-contain mb-3"
+            className="w-11 h-11 object-contain mb-2"
           />
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-950">
             {t('createAccount')}
           </h2>
         </div>
 
         {/* Form Fields */}
-        <form onSubmit={handleSubmit} className="space-y-3.5">
+        <form onSubmit={handleSubmit} className="space-y-2.5">
           {/* 1. Full Name */}
           <div className="space-y-1">
             <label className="text-xs sm:text-sm font-semibold text-zinc-800 block">
@@ -193,7 +193,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
                   if (fieldErrors.fullName) setFieldErrors((prev) => ({ ...prev, fullName: undefined }))
                 }}
                 placeholder={t('fullNamePlaceholder')}
-                className={`w-full pl-11 pr-5 py-2.5 sm:py-3 rounded-full border ${
+                className={`w-full pl-11 pr-5 py-2 sm:py-2.5 rounded-full border ${
                   fieldErrors.fullName
                     ? 'border-red-500 focus:border-red-500'
                     : 'border-zinc-300 focus:border-zinc-900'
@@ -222,7 +222,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
                   if (fieldErrors.emailOrPhone) setFieldErrors((prev) => ({ ...prev, emailOrPhone: undefined }))
                 }}
                 placeholder={t('emailOrPhonePlaceholder')}
-                className={`w-full pl-11 pr-5 py-2.5 sm:py-3 rounded-full border ${
+                className={`w-full pl-11 pr-5 py-2 sm:py-2.5 rounded-full border ${
                   fieldErrors.emailOrPhone
                     ? 'border-red-500 focus:border-red-500'
                     : 'border-zinc-300 focus:border-zinc-900'
@@ -259,7 +259,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
                   if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }))
                 }}
                 placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់' : 'Enter password'}
-                className={`w-full pl-11 pr-11 py-2.5 sm:py-3 rounded-full border ${
+                className={`w-full pl-11 pr-11 py-2 sm:py-2.5 rounded-full border ${
                   fieldErrors.password
                     ? 'border-red-500 focus:border-red-500'
                     : 'border-zinc-300 focus:border-zinc-900'
@@ -303,7 +303,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
                   if (fieldErrors.confirmPassword) setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }))
                 }}
                 placeholder={isKm ? 'បញ្ជាក់ពាក្យសម្ងាត់ឡើងវិញ' : 'Confirm your password'}
-                className={`w-full pl-11 pr-5 py-2.5 sm:py-3 rounded-full border ${
+                className={`w-full pl-11 pr-5 py-2 sm:py-2.5 rounded-full border ${
                   fieldErrors.confirmPassword
                     ? 'border-red-500 focus:border-red-500'
                     : 'border-zinc-300 focus:border-zinc-900'
@@ -325,11 +325,11 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
           )}
 
           {/* Submit Button */}
-          <div className="pt-2">
+          <div className="pt-1">
             <Button
               type="submit"
               variant="primary"
-              className="w-full h-11 sm:h-12 rounded-full text-sm sm:text-base font-semibold justify-center shadow-md shadow-emerald-900/10"
+              className="w-full h-10 sm:h-11 rounded-full text-sm sm:text-base font-semibold justify-center shadow-md shadow-emerald-900/10"
               isLoading={isLoading}
             >
               {t('signUpButton')}
@@ -337,7 +337,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
           </div>
 
           {/* Divider with Or */}
-          <div className="relative my-2 text-center text-xs text-zinc-400">
+          <div className="relative my-1 text-center text-xs text-zinc-400">
             <span>{t('or')}</span>
           </div>
 
@@ -345,7 +345,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
           <button
             type="button"
             onClick={handleGoogleAuth}
-            className="w-full h-11 sm:h-12 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 font-semibold text-sm sm:text-base flex items-center justify-center gap-3 transition-colors"
+            className="w-full h-10 sm:h-11 rounded-full border border-zinc-300 bg-white hover:bg-zinc-50 text-zinc-800 font-semibold text-sm sm:text-base flex items-center justify-center gap-3 transition-colors"
           >
             <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
@@ -374,7 +374,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
           )}
 
           {/* Switch to Login Link */}
-          <div className="pt-2 text-center text-xs sm:text-sm text-zinc-500">
+          <div className="pt-1 text-center text-xs sm:text-sm text-zinc-500">
             <span>{t('alreadyHaveAccount')} </span>
             <button
               type="button"

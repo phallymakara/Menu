@@ -254,7 +254,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       type="text"
                       value={editDraft.name_en}
                       onChange={(e) => setEditDraft({ ...editDraft, name_en: e.target.value })}
-                      placeholder="e.g. Regular, Large"
+                      placeholder={isKm ? 'បញ្ចូលឈ្មោះទំហំ (អង់គ្លេស)' : 'Enter size name (English)'}
                       className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
@@ -267,7 +267,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       type="text"
                       value={editDraft.name_km}
                       onChange={(e) => setEditDraft({ ...editDraft, name_km: e.target.value })}
-                      placeholder="ឧទាហរណ៍ ធំ, កណ្តាល"
+                      placeholder="បញ្ចូលឈ្មោះទំហំជាភាសាខ្មែរ"
                       className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
@@ -387,7 +387,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 type="text"
                 value={draft.name_en}
                 onChange={(e) => setDraft({ ...draft, name_en: e.target.value })}
-                placeholder="e.g. Regular, Large"
+                placeholder={isKm ? 'បញ្ចូលឈ្មោះទំហំ (អង់គ្លេស)' : 'Enter size name (English)'}
                 className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>
@@ -400,7 +400,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 type="text"
                 value={draft.name_km}
                 onChange={(e) => setDraft({ ...draft, name_km: e.target.value })}
-                placeholder="ឧទាហរណ៍ ធំ, កណ្តាល"
+                placeholder="បញ្ចូលឈ្មោះទំហំជាភាសាខ្មែរ"
                 className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>

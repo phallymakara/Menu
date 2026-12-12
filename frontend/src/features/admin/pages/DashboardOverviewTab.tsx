@@ -501,7 +501,7 @@ export const DashboardOverviewTab: FC = () => {
   }
 
   return (
-    <div className="space-y-2 animate-in fade-in duration-200">
+    <div className="min-h-full flex flex-col gap-2 animate-in fade-in duration-200">
       {/* ─────────────────────────────────────────────────────────────
           1. Top KPI Cards (6 Cards - Full width, clean metrics, no comparison subtitles)
       ───────────────────────────────────────────────────────────── */}
@@ -1281,9 +1281,9 @@ export const DashboardOverviewTab: FC = () => {
       {/* ─────────────────────────────────────────────────────────────
           4. Bottom Row: Top Selling Items + Kitchen + Smart Insight
       ───────────────────────────────────────────────────────────── */}
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
+      <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
         {/* Top Selling Items (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col gap-2.5 min-w-0">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'មុខម្ហូបលក់ដាច់បំផុត' : 'Top Selling Items'}
@@ -1294,11 +1294,11 @@ export const DashboardOverviewTab: FC = () => {
           </div>
 
           {topDishes.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-400">
+            <div className="flex-1 py-12 flex items-center justify-center text-center text-xs text-zinc-400">
               {isKm ? 'មិនទាន់មានទិន្នន័យមុខម្ហូបលក់នៅឡើយទេ' : 'No top selling items yet'}
             </div>
           ) : (
-            <div className="overflow-y-auto overflow-x-auto max-h-[230px] sm:max-h-[250px]">
+            <div className="flex-1 overflow-y-auto overflow-x-auto max-h-[280px] sm:max-h-none">
               <table className="w-full text-xs text-left border-collapse min-w-[420px] sm:min-w-full">
                 <thead className="sticky top-0 z-10 bg-white dark:bg-zinc-950">
                   <tr className="border-b border-zinc-100 dark:border-zinc-800 text-zinc-400 font-medium bg-white dark:bg-zinc-950">
@@ -1334,7 +1334,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Kitchen Performance & Orders Requiring Attention (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col gap-2.5 min-w-0">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'ដំណើរការផ្ទះបាយ' : 'Kitchen Performance'}
@@ -1376,15 +1376,17 @@ export const DashboardOverviewTab: FC = () => {
           </div>
 
           {/* Orders Requiring Attention Sub-table */}
-          <div className="space-y-1.5 pt-1 border-t border-zinc-100 dark:border-zinc-800">
+          <div className="flex-1 flex flex-col gap-1.5 pt-1 border-t border-zinc-100 dark:border-zinc-800">
             <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
               {isKm ? 'ការកុម្ម៉ង់ត្រូវពិនិត្យបន្ទាន់' : 'Orders Requiring Attention'}
             </span>
 
             {delayedOrders.length === 0 ? (
-              <p className="text-xs text-zinc-400 py-3 text-center">
-                {isKm ? 'គ្មានការកុម្ម៉ង់ត្រូវពិនិត្យបន្ទាន់ទេ' : 'No urgent kitchen orders'}
-              </p>
+              <div className="flex-1 flex items-center justify-center py-3">
+                <p className="text-xs text-zinc-400 text-center">
+                  {isKm ? 'គ្មានការកុម្ម៉ង់ត្រូវពិនិត្យបន្ទាន់ទេ' : 'No urgent kitchen orders'}
+                </p>
+              </div>
             ) : (
               <div className="space-y-1 text-xs">
                 {delayedOrders.map((ord: any, idx: number) => {

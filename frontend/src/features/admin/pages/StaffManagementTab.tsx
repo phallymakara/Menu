@@ -409,7 +409,7 @@ export const StaffManagementTab: FC = () => {
             })
             setIsAddStaffModalOpen(true)
           }}
-          className="text-xs sm:text-sm font-semibold px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-none w-fit shrink-0"
+          className="text-xs sm:text-sm font-semibold px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-full shadow-lg shadow-emerald-950/25 hover:shadow-xl hover:shadow-emerald-950/30 transition-all w-fit shrink-0"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           {language === 'km' ? 'បន្ថែមបុគ្គលិកថ្មី' : 'Add Staff Member'}
@@ -427,7 +427,7 @@ export const StaffManagementTab: FC = () => {
                 ? 'ស្វែងរកបុគ្គលិក...'
                 : 'Search staff...'
             }
-            className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-none"
+            className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-all shadow-md shadow-zinc-900/10 focus:shadow-lg"
           />
         </div>
       </div>

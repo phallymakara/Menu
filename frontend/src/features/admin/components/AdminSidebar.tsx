@@ -1,14 +1,16 @@
 import { useState, useEffect, type FC } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import {
-  LayoutDashboard,
-  LayoutGrid,
-  UtensilsCrossed,
-  Grid3X3,
-  Users,
-  Settings,
-} from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
+import {
+  SidebarDashboardIcon,
+  SidebarPosIcon,
+  SidebarKdsIcon,
+  SidebarMenuIcon,
+  SidebarTablesIcon,
+  SidebarStaffIcon,
+  SidebarSettingsIcon,
+  SidebarAuditLogsIcon,
+} from './AdminSidebarIcons'
 
 export const AdminSidebar: FC<{
   onCloseMobile?: () => void
@@ -45,9 +47,11 @@ export const AdminSidebar: FC<{
             {
               path: '/admin',
               exact: true,
-              icon: LayoutDashboard,
+              icon: SidebarDashboardIcon,
               labelKm: 'ផ្ទាំងសង្ខេប & ការវិភាគ',
               labelEn: 'Dashboard Overview',
+              shortKm: 'សង្ខេប',
+              shortEn: 'Overview',
             },
           ],
         },
@@ -60,21 +64,27 @@ export const AdminSidebar: FC<{
             {
               path: '/admin',
               exact: true,
-              icon: LayoutDashboard,
+              icon: SidebarDashboardIcon,
               labelKm: 'ផ្ទាំងសង្ខេប',
               labelEn: 'Dashboard Overview',
+              shortKm: 'សង្ខេប',
+              shortEn: 'Overview',
             },
             {
               path: '/pos',
-              icon: LayoutGrid,
+              icon: SidebarPosIcon,
               labelKm: 'ផ្ទាំងគិតប្រាក់ POS',
               labelEn: 'Live POS Register',
+              shortKm: 'POS',
+              shortEn: 'POS',
             },
             {
               path: '/kds',
-              icon: UtensilsCrossed,
+              icon: SidebarKdsIcon,
               labelKm: 'អេក្រង់ផ្ទះបាយ KDS',
               labelEn: 'Kitchen KDS Display',
+              shortKm: 'KDS',
+              shortEn: 'KDS',
             },
           ],
         },
@@ -84,15 +94,19 @@ export const AdminSidebar: FC<{
           items: [
             {
               path: '/admin/menu',
-              icon: UtensilsCrossed,
+              icon: SidebarMenuIcon,
               labelKm: 'មុខម្ហូប & ប្រភេទ',
               labelEn: 'Menu & Categories',
+              shortKm: 'មុខម្ហូប',
+              shortEn: 'Menu',
             },
             {
               path: '/admin/tables',
-              icon: Grid3X3,
+              icon: SidebarTablesIcon,
               labelKm: 'ប្លង់តុ & QR កូដ',
               labelEn: 'Tables & QR Stands',
+              shortKm: 'ប្លង់តុ',
+              shortEn: 'Tables',
             },
           ],
         },
@@ -102,15 +116,27 @@ export const AdminSidebar: FC<{
           items: [
             {
               path: '/admin/staff',
-              icon: Users,
+              icon: SidebarStaffIcon,
               labelKm: 'បុគ្គលិក & សិទ្ធិ (RBAC)',
               labelEn: 'Staff & Roles (RBAC)',
+              shortKm: 'បុគ្គលិក',
+              shortEn: 'Staff',
             },
             {
               path: '/admin/settings',
-              icon: Settings,
+              icon: SidebarSettingsIcon,
               labelKm: 'ការកំណត់ហាង & KHQR',
               labelEn: 'Store & KHQR Setup',
+              shortKm: 'កំណត់',
+              shortEn: 'Settings',
+            },
+            {
+              path: '/admin/audit-logs',
+              icon: SidebarAuditLogsIcon,
+              labelKm: 'កំណត់ត្រាសវនកម្ម',
+              labelEn: 'Audit Logs',
+              shortKm: 'កំណត់ត្រា',
+              shortEn: 'Logs',
             },
           ],
         },
@@ -145,31 +171,55 @@ export const AdminSidebar: FC<{
                 const Icon = item.icon
                 const isActive = isCurrentPath(item.path, item.exact)
                 const label = language === 'km' ? item.labelKm : item.labelEn
+                const shortLabel = language === 'km' ? item.shortKm : item.shortEn
 
-                return (
+                return isCollapsed ? (
                   <Link
                     key={item.path}
                     to={item.path}
                     onClick={onCloseMobile}
                     title={label}
-                    className={`flex items-center rounded-full text-sm font-semibold transition-all group ${
-                      isCollapsed
-                        ? 'w-10 h-10 justify-center mx-auto'
-                        : 'gap-3 px-3.5 py-1.5'
-                    } ${
+                    className="flex flex-col items-center justify-center gap-1 w-full py-1 transition-all group"
+                  >
+                    <span
+                      className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                        isActive
+                          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-none'
+                          : 'text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900'
+                      }`}
+                    >
+                      <Icon className="w-[22px] h-[22px] shrink-0" />
+                    </span>
+                    <span
+                      className={`text-[10px] leading-tight truncate max-w-full text-center transition-colors ${
+                        isActive
+                          ? 'font-bold text-zinc-950 dark:text-zinc-100'
+                          : 'font-medium text-zinc-600 dark:text-zinc-400 group-hover:text-zinc-950 dark:group-hover:text-zinc-100'
+                      }`}
+                    >
+                      {shortLabel}
+                    </span>
+                  </Link>
+                ) : (
+                  <Link
+                    key={item.path}
+                    to={item.path}
+                    onClick={onCloseMobile}
+                    title={label}
+                    className={`flex items-center gap-3 px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all group ${
                       isActive
                         ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-bold shadow-none'
                         : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900'
                     }`}
                   >
                     <Icon
-                      className={`${isCollapsed ? 'w-4 h-4' : 'w-4 h-4'} shrink-0 ${
+                      className={`w-5 h-5 shrink-0 ${
                         isActive
                           ? 'text-white dark:text-zinc-950'
                           : 'text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-zinc-100'
                       }`}
                     />
-                    {!isCollapsed && <span className="truncate">{label}</span>}
+                    <span className="truncate">{label}</span>
                   </Link>
                 )
               })}

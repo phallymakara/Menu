@@ -69,7 +69,7 @@ export const OnboardingWizardPage: FC = () => {
 
   const stepsMeta = [
     { num: 1, labelKm: 'ប្រភេទអាជីវកម្ម', labelEn: 'Business Type' },
-    { num: 2, labelKm: 'ព័ត៌មានហាង & សាខា', labelEn: 'Store & Branch' },
+    { num: 2, labelKm: 'ព័ត៌មានហាង', labelEn: 'Store Info' },
     { num: 3, labelKm: 'ផ្ទៀងផ្ទាត់ព័ត៌មាន', labelEn: 'Verify Information' },
   ]
 
@@ -79,16 +79,7 @@ export const OnboardingWizardPage: FC = () => {
     const isKm = language === 'km'
     const errs: Record<string, string> = {}
     if (!businessProfile.name_en?.trim()) {
-      errs.name_en = isKm ? 'សូមបញ្ចូលឈ្មោះអាជីវកម្ម (អង់គ្លេស)' : 'Store name (English) is required'
-    }
-    if (!businessProfile.name_km?.trim()) {
-      errs.name_km = isKm ? 'សូមបញ្ចូលឈ្មោះអាជីវកម្ម (ខ្មែរ)' : 'Store name (Khmer) is required'
-    }
-    if (!branch.name_en?.trim()) {
-      errs.branch_name_en = isKm ? 'សូមបញ្ចូលឈ្មោះសាខា (អង់គ្លេស)' : 'Branch name (English) is required'
-    }
-    if (!branch.name_km?.trim()) {
-      errs.branch_name_km = isKm ? 'សូមបញ្ចូលឈ្មោះសាខា (ខ្មែរ)' : 'Branch name (Khmer) is required'
+      errs.name_en = isKm ? 'សូមបញ្ចូលឈ្មោះហាង / អាជីវកម្ម' : 'Store name is required'
     }
     if (!branch.phone?.trim()) {
       errs.branch_phone = isKm ? 'សូមបញ្ចូលលេខទូរស័ព្ទទំនាក់ទំនង' : 'Contact phone number is required'
@@ -161,7 +152,7 @@ export const OnboardingWizardPage: FC = () => {
           localStorage.setItem('emenu_branch_id', branchId)
         }
 
-        // Sync Business Profile to backend
+        // Sync Business Profile to backend (retry without logo_url if payload fails)
         await updateBusiness
           .mutateAsync({
             businessId: bizId,
@@ -172,17 +163,29 @@ export const OnboardingWizardPage: FC = () => {
               logo_url: businessProfile.logo_url || undefined,
             },
           })
-          .catch(() => null)
+          .catch(() =>
+            updateBusiness
+              .mutateAsync({
+                businessId: bizId,
+                payload: {
+                  name_en: businessProfile.name_en || undefined,
+                  name_km: businessProfile.name_km || undefined,
+                  business_type: businessProfile.business_type || undefined,
+                },
+              })
+              .catch(() => null)
+          )
 
         if (branchId) {
-          // Sync Branch to backend
+          // Sync Branch to backend (first branch defaults to the store name)
+          const firstBranchName = branch.name_en?.trim() || businessProfile.name_en?.trim()
           await updateBranch
             .mutateAsync({
               businessId: bizId,
               branchId,
               payload: {
-                name_en: branch.name_en || undefined,
-                name_km: branch.name_km || undefined,
+                name_en: firstBranchName || undefined,
+                name_km: branch.name_km?.trim() || firstBranchName || undefined,
                 phone: branch.phone || undefined,
                 address: branch.address || undefined,
                 operating_hours: {
@@ -197,11 +200,10 @@ export const OnboardingWizardPage: FC = () => {
         queryClient.invalidateQueries({ queryKey: ['branches'] })
       }
 
-      if (branch.name_en) {
-        localStorage.setItem('emenu_branch_name_en', branch.name_en)
-      }
-      if (branch.name_km) {
-        localStorage.setItem('emenu_branch_name_km', branch.name_km)
+      const resolvedBranchName = branch.name_en?.trim() || businessProfile.name_en?.trim()
+      if (resolvedBranchName) {
+        localStorage.setItem('emenu_branch_name_en', resolvedBranchName)
+        localStorage.setItem('emenu_branch_name_km', branch.name_km?.trim() || resolvedBranchName)
       }
       if (businessProfile.name_en) {
         localStorage.setItem('emenu_business_name_en', businessProfile.name_en)
@@ -336,7 +338,7 @@ export const OnboardingWizardPage: FC = () => {
             <button
               type="button"
               onClick={handlePrevStep}
-              className="group h-11 px-6 rounded-full text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center shadow-none hover:border-zinc-400"
+              className="group h-11 px-6 rounded-full text-sm font-semibold border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center shadow-md shadow-zinc-900/10 hover:shadow-lg hover:shadow-zinc-900/15 hover:border-zinc-400"
             >
               <ArrowLeft className="w-4 h-4 mr-2 transition-transform duration-200 group-hover:-translate-x-1" />
               <span>{language === 'km' ? 'ថយក្រោយ' : 'Back'}</span>
@@ -359,7 +361,7 @@ export const OnboardingWizardPage: FC = () => {
               type="button"
               onClick={handleCompleteOnboarding}
               disabled={isSubmitting}
-              className="group h-11 px-7 rounded-full text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-md shadow-emerald-900/10 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center hover:shadow-lg hover:shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed"
+              className="group h-11 px-7 rounded-full text-sm font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-900/20 active:scale-95 transition-all duration-200 cursor-pointer flex items-center justify-center hover:shadow-xl hover:shadow-emerald-600/30 disabled:opacity-50 disabled:cursor-not-allowed"
             >
               <Check className="w-4 h-4 mr-2 transition-transform duration-200 group-hover:scale-125" />
               <span>{language === 'km' ? 'ចាប់ផ្តើម' : 'Start'}</span>

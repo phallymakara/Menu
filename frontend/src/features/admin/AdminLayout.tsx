@@ -259,7 +259,7 @@ export const AdminLayout: FC = () => {
         )}
 
         {/* Main Content Viewport - independently scrollable, dynamically stretches */}
-        <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden px-2.5 pt-2 pb-6 sm:px-3 sm:pt-2.5 lg:px-3.5 lg:pt-2.5 w-full max-w-full">
+        <main className="flex-1 min-w-0 h-full overflow-y-auto overflow-x-hidden px-2.5 pt-2 pb-2.5 sm:px-3 sm:pt-2.5 sm:pb-3 lg:px-3.5 lg:pt-2.5 lg:pb-3.5 w-full max-w-full">
           <Outlet />
         </main>
       </div>

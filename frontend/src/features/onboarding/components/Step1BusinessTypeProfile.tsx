@@ -1,8 +1,16 @@
 import { type FC } from 'react'
-import { Utensils, Coffee, Croissant, CupSoda, Store, Check } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'
 import { BusinessType } from '../types/onboarding.types'
+import {
+  RestaurantBizIcon,
+  CafeBizIcon,
+  BakeryBizIcon,
+  DrinkShopBizIcon,
+  FoodStallBizIcon,
+  type BusinessIconProps,
+} from './BusinessTypeIcons'
 
 export const Step1BusinessTypeProfile: FC = () => {
   const { language } = useLanguageStore()
@@ -10,7 +18,7 @@ export const Step1BusinessTypeProfile: FC = () => {
 
   const businessTypes: {
     type: BusinessType
-    icon: any
+    icon: FC<BusinessIconProps>
     titleEn: string
     titleKm: string
     descEn: string
@@ -18,7 +26,7 @@ export const Step1BusinessTypeProfile: FC = () => {
   }[] = [
     {
       type: 'RESTAURANT',
-      icon: Utensils,
+      icon: RestaurantBizIcon,
       titleEn: 'Restaurant',
       titleKm: 'ភោជនីយដ្ឋាន',
       descEn: 'Full dine-in, multi-course stages & table QR',
@@ -26,7 +34,7 @@ export const Step1BusinessTypeProfile: FC = () => {
     },
     {
       type: 'CAFE',
-      icon: Coffee,
+      icon: CafeBizIcon,
       titleEn: 'Café & Coffee',
       titleKm: 'ហាងកាហ្វេ',
       descEn: 'Cup sizing, sweetness/ice mods & quick checkout',
@@ -34,7 +42,7 @@ export const Step1BusinessTypeProfile: FC = () => {
     },
     {
       type: 'BAKERY',
-      icon: Croissant,
+      icon: BakeryBizIcon,
       titleEn: 'Bakery & Pastry',
       titleKm: 'ហាងនំប៉័ង',
       descEn: 'Packaged items, fresh daily batches & counter POS',
@@ -42,7 +50,7 @@ export const Step1BusinessTypeProfile: FC = () => {
     },
     {
       type: 'DRINK_SHOP',
-      icon: CupSoda,
+      icon: DrinkShopBizIcon,
       titleEn: 'Beverage / Tea',
       titleKm: 'ហាងភេសជ្ជៈ / តែគុជ',
       descEn: 'Topping modifiers (Boba, Jelly) & fast service',
@@ -50,7 +58,7 @@ export const Step1BusinessTypeProfile: FC = () => {
     },
     {
       type: 'FOOD_STALL',
-      icon: Store,
+      icon: FoodStallBizIcon,
       titleEn: 'Food Stall / Fast Food',
       titleKm: 'តូបអាហារ / អាហាររហ័ស',
       descEn: 'Rapid 1-tap counter ordering & buzzer pickup',
@@ -87,13 +95,7 @@ export const Step1BusinessTypeProfile: FC = () => {
                 }`}
               >
                 <div className="flex items-start justify-between">
-                  <div className={`w-10 h-10 rounded-lg flex items-center justify-center ${
-                    isSelected
-                      ? 'bg-emerald-600 text-white'
-                      : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300'
-                  }`}>
-                    <Icon className="w-5 h-5" />
-                  </div>
+                  <Icon className="w-10 h-10 shrink-0 text-zinc-900 dark:text-zinc-100 transition-transform duration-200 group-hover:scale-105" />
                   {isSelected && (
                     <div className="w-5 h-5 rounded-full bg-emerald-600 text-white flex items-center justify-center">
                       <Check className="w-3.5 h-3.5" />

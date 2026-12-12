@@ -58,7 +58,7 @@ export const Modal: FC<ModalProps> = ({
       {/* Dialog Body */}
       <div
         className={cn(
-          'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xl my-auto',
+          'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xl shadow-zinc-950/25 dark:shadow-black/60 my-auto',
           isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate',
           sizeClasses[size],
           isBottomSheet && 'max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-b-0 max-sm:p-5'

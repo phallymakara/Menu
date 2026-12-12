@@ -119,7 +119,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 required
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                placeholder="e.g. Signature Iced Latte"
+                placeholder={isKm ? 'បញ្ចូលឈ្មោះមុខម្ហូប (អង់គ្លេស)' : 'Enter item name (English)'}
                 className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
@@ -132,7 +132,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 type="text"
                 value={nameKm}
                 onChange={(e) => setNameKm(e.target.value)}
-                placeholder="ឧ. កាហ្វេទឹកដោះគោទឹកកកពិសេស"
+                placeholder="បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាខ្មែរ"
                 className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>

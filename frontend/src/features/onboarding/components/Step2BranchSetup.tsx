@@ -77,21 +77,25 @@ export const Step2BranchSetup: FC = () => {
           </p>
         </div>
 
-        {/* Row 2: Store Names */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        {/* Row 2: Store Name (single field synced to both name_en and name_km) */}
+        <div className="pt-1">
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 block">
-              {language === 'km' ? 'ឈ្មោះអាជីវកម្ម (អង់គ្លេស)' : 'Store Name (English)'} *
+              {language === 'km' ? 'ឈ្មោះហាង / អាជីវកម្ម' : 'Store Name'} *
             </label>
             <input
               type="text"
               required
               value={businessProfile.name_en}
               onChange={(e) => {
-                updateBusinessProfile({ name_en: e.target.value })
+                const val = e.target.value
+                updateBusinessProfile({ name_en: val, name_km: val })
+                const autoCode = val.trim().slice(0, 3).toUpperCase() + '-01'
+                updateBranch({ name_en: val, name_km: val, branch_code: autoCode || 'MAIN-01' })
                 if (step2Errors.name_en) clearStep2Error('name_en')
+                if (step2Errors.name_km) clearStep2Error('name_km')
               }}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះអាជីវកម្ម (អង់គ្លេស)' : 'Enter business name (English)'}
+              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះហាង / អាជីវកម្ម' : 'Enter store name'}
               className={`w-full px-5 py-3 rounded-full border ${
                 step2Errors.name_en
                   ? 'border-red-500 focus:border-red-500'
@@ -104,98 +108,16 @@ export const Step2BranchSetup: FC = () => {
               </p>
             )}
           </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 block">
-              {language === 'km' ? 'ឈ្មោះអាជីវកម្ម (ខ្មែរ)' : 'Store Name (Khmer)'} *
-            </label>
-            <input
-              type="text"
-              required
-              value={businessProfile.name_km}
-              onChange={(e) => {
-                updateBusinessProfile({ name_km: e.target.value })
-                if (step2Errors.name_km) clearStep2Error('name_km')
-              }}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះអាជីវកម្ម (ខ្មែរ)' : 'Enter business name (Khmer)'}
-              className={`w-full px-5 py-3 rounded-full border ${
-                step2Errors.name_km
-                  ? 'border-red-500 focus:border-red-500'
-                  : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-300'
-              } bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-base outline-none shadow-none transition-colors`}
-            />
-            {step2Errors.name_km && (
-              <p className="text-xs text-red-500 mt-1 pl-3 font-medium">
-                {step2Errors.name_km}
-              </p>
-            )}
-          </div>
         </div>
       </div>
 
-      {/* 2. Branch Info */}
+      {/* 2. Contact & Location */}
       <div className="space-y-4 pt-2">
         <label className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 block">
-          {language === 'km' ? '២. ព័ត៌មានសាខាដំបូង' : '2. First Branch Outlet Information'}
+          {language === 'km' ? '២. ព័ត៌មានទំនាក់ទំនង និងទីតាំង' : '2. Contact & Location'}
         </label>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 block">
-              {language === 'km' ? 'ឈ្មោះសាខា (អង់គ្លេស)' : 'Branch Name (English)'} *
-            </label>
-            <input
-              type="text"
-              required
-              value={branch.name_en}
-              onChange={(e) => {
-                const nameEn = e.target.value
-                const autoCode = nameEn.trim().slice(0, 3).toUpperCase() + '-01'
-                updateBranch({ name_en: nameEn, branch_code: autoCode || 'MAIN-01' })
-                if (step2Errors.branch_name_en) clearStep2Error('branch_name_en')
-              }}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះសាខា (អង់គ្លេស)' : 'Enter branch name (English)'}
-              className={`w-full px-5 py-3 rounded-full border ${
-                step2Errors.branch_name_en
-                  ? 'border-red-500 focus:border-red-500'
-                  : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-300'
-              } bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-base outline-none shadow-none transition-colors`}
-            />
-            {step2Errors.branch_name_en && (
-              <p className="text-xs text-red-500 mt-1 pl-3 font-medium">
-                {step2Errors.branch_name_en}
-              </p>
-            )}
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 block">
-              {language === 'km' ? 'ឈ្មោះសាខា (ខ្មែរ)' : 'Branch Name (Khmer)'} *
-            </label>
-            <input
-              type="text"
-              required
-              value={branch.name_km}
-              onChange={(e) => {
-                updateBranch({ name_km: e.target.value })
-                if (step2Errors.branch_name_km) clearStep2Error('branch_name_km')
-              }}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះសាខា (ខ្មែរ)' : 'Enter branch name (Khmer)'}
-              className={`w-full px-5 py-3 rounded-full border ${
-                step2Errors.branch_name_km
-                  ? 'border-red-500 focus:border-red-500'
-                  : 'border-zinc-300 dark:border-zinc-700 focus:border-zinc-900 dark:focus:border-zinc-300'
-              } bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 text-base outline-none shadow-none transition-colors`}
-            />
-            {step2Errors.branch_name_km && (
-              <p className="text-xs text-red-500 mt-1 pl-3 font-medium">
-                {step2Errors.branch_name_km}
-              </p>
-            )}
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
+        <div className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-sm font-semibold text-zinc-800 dark:text-zinc-200 block">
               {language === 'km' ? 'លេខទូរស័ព្ទទំនាក់ទំនង' : 'Store Contact Phone'} *

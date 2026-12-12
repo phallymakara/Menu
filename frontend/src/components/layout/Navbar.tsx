@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { Menu as MenuIcon, X } from 'lucide-react'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -9,6 +9,23 @@ export const Navbar: FC = () => {
   const { t, language } = useLanguageStore()
   const { openLoginModal } = useAuthModalStore()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const location = useLocation()
+
+  const handleLogoClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    setMobileMenuOpen(false)
+    if (location.pathname === '/') {
+      e.preventDefault()
+      const heroEl = document.getElementById('hero')
+      if (heroEl) {
+        heroEl.scrollIntoView({ behavior: 'smooth', block: 'start' })
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' })
+      }
+      window.history.pushState(null, '', '/')
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, targetId: string) => {
     e.preventDefault()
@@ -22,9 +39,9 @@ export const Navbar: FC = () => {
 
   return (
     <header className="bg-white/75 sticky top-0 z-40 backdrop-blur-xl border-b border-zinc-200/60 shadow-[0_1px_3px_rgba(0,0,0,0.04)] supports-[backdrop-filter]:bg-white/70">
-      <div className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%] h-16 flex items-center justify-between">
+      <div className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%] h-16 flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr]">
         {/* Brand Logo */}
-        <Link to="/" className="flex items-center gap-2.5 group shrink-0">
+        <Link to="/" onClick={handleLogoClick} className="flex items-center gap-2.5 group shrink-0 justify-self-start">
           <img
             src="/logo-mark.svg"
             alt="E-Menu Cambodia"
@@ -41,7 +58,7 @@ export const Navbar: FC = () => {
         </Link>
 
         {/* Desktop / Laptop Center Nav Links */}
-        <nav className="hidden md:flex items-center gap-7 lg:gap-9 text-base sm:text-lg font-semibold text-zinc-600">
+        <nav className="hidden md:flex items-center justify-self-center gap-7 lg:gap-9 text-base sm:text-lg font-semibold text-zinc-600 whitespace-nowrap">
           <a
             href="#features"
             onClick={(e) => handleNavClick(e, 'features')}
@@ -66,7 +83,7 @@ export const Navbar: FC = () => {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-3 sm:gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 justify-self-end">
           <LanguageSwitcher />
 
           {/* Desktop Auth Buttons */}
@@ -74,7 +91,7 @@ export const Navbar: FC = () => {
             <button
               type="button"
               onClick={openLoginModal}
-              className="text-base sm:text-lg font-bold text-zinc-700 hover:text-emerald-600 transition-colors px-4 py-2 rounded-full hover:bg-zinc-100 cursor-pointer"
+              className="inline-flex items-center justify-center min-w-[136px] whitespace-nowrap text-base sm:text-lg font-bold text-zinc-700 hover:text-emerald-600 transition-colors px-4 py-2 -mr-4 rounded-full hover:bg-zinc-100 cursor-pointer"
             >
               {language === 'km' ? 'ចូលប្រើប្រាស់' : 'Sign In'}
             </button>

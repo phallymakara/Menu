@@ -875,8 +875,8 @@ export const PlatformUsersTab: FC = () => {
                   onChange={(e) => setStatusReason(e.target.value)}
                   placeholder={
                     isKm
-                      ? 'ឧទាហរណ៍៖ សំណើពីម្ចាស់ភោជនីយដ្ឋាន ឬបំពានគោលការណ៍...'
-                      : 'e.g., Requested by tenant owner, policy violation...'
+                      ? 'បញ្ចូលមូលហេតុនៃការផ្លាស់ប្តូរស្ថានភាពគណនី...'
+                      : 'Enter reason for account status change...'
                   }
                   className="w-full px-3 py-2 rounded-2xl text-xs bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 resize-none"
                 />
@@ -989,8 +989,8 @@ export const PlatformUsersTab: FC = () => {
                   onChange={(e) => setAdminReason(e.target.value)}
                   placeholder={
                     isKm
-                      ? 'ឧទាហរណ៍៖ ការផ្ទេរតួនាទីគ្រប់គ្រងបច្ចេកវិទ្យា...'
-                      : 'e.g., Assigned to technical operations team...'
+                      ? 'បញ្ចូលមូលហេតុនៃការផ្លាស់ប្តូរសិទ្ធិអ្នកគ្រប់គ្រង...'
+                      : 'Enter reason for platform admin change...'
                   }
                   className="w-full px-3 py-2 rounded-2xl text-xs bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 resize-none"
                 />

@@ -541,7 +541,7 @@ export const KDSPage: FC = () => {
             </button>
           </div>
         ) : filteredTickets.length === 0 ? (
-          <div className="flex-1 min-h-[calc(100vh-200px)] flex flex-col items-center justify-center gap-2 text-center">
+          <div className="flex-1 min-h-[calc(100vh-180px)] min-h-[calc(100svh-180px)] flex flex-col items-center justify-center gap-2 px-4 text-center">
             <p className="text-base font-bold text-zinc-800 dark:text-zinc-200">
               {language === 'km' ? 'គ្មានការកុម្ម៉ង់សកម្មក្នុងផ្ទះបាយទេ' : 'No Active Kitchen Orders'}
             </p>

@@ -768,7 +768,7 @@ export const PlatformPlansTab: FC = () => {
                     value={formCode}
                     disabled={!!editingPlan}
                     onChange={(e) => setFormCode(e.target.value)}
-                    placeholder="e.g. enterprise_tier"
+                    placeholder={isKm ? 'បញ្ចូលកូដសម្គាល់គម្រោង' : 'Enter plan code'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 disabled:opacity-50"
                   />
@@ -785,7 +785,7 @@ export const PlatformPlansTab: FC = () => {
                     type="text"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    placeholder="e.g. Enterprise Tier"
+                    placeholder={isKm ? 'បញ្ចូលឈ្មោះគម្រោង' : 'Enter plan display name'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />

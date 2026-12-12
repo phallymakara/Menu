@@ -655,7 +655,7 @@ export const MenuManagementTab: FC = () => {
           variant="outline"
           size="sm"
           onClick={openCreateCategoryModal}
-          className="h-8 text-xs font-semibold px-3 py-1 rounded-full border-zinc-300 dark:border-zinc-700"
+          className="h-8 text-xs font-semibold px-3 py-1 rounded-full border-zinc-300 dark:border-zinc-700 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           <Plus className="w-3 h-3 mr-1" />
           {language === 'km' ? 'បង្កើតប្រភេទ' : 'New Category'}
@@ -666,7 +666,7 @@ export const MenuManagementTab: FC = () => {
           variant="primary"
           size="sm"
           onClick={openCreateItemModal}
-          className="h-8 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs"
+          className="h-8 text-xs font-semibold px-3 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-950/25 hover:shadow-xl hover:shadow-emerald-950/30 transition-all"
         >
           <Plus className="w-3 h-3 mr-1" />
           {language === 'km' ? 'បន្ថែមមុខម្ហូបថ្មី' : 'Add Menu Item'}
@@ -762,7 +762,7 @@ export const MenuManagementTab: FC = () => {
 
         {/* Empty State */}
         {!isLoading && filteredItems.length === 0 && (
-          <div className="py-16 text-center space-y-2">
+          <div className="min-h-[calc(100vh-280px)] min-h-[calc(100svh-280px)] flex flex-col items-center justify-center px-4 text-center space-y-2">
             <p className="text-base font-semibold text-zinc-700 dark:text-zinc-300">
               {language === 'km'
                 ? 'មិនទាន់មានមុខម្ហូបក្នុងសាខានេះនៅឡើយទេ'

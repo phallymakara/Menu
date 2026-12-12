@@ -131,27 +131,27 @@ export const POSTableGrid: FC<POSTableGridProps> = ({
         })}
       </div>
 
-      {/* Grid of Tables - Dedicated Scroll Container with consistent card sizing */}
-      <div className="overflow-y-auto max-h-[calc(100vh-210px)] pr-1 sm:pr-2 overscroll-contain">
-        <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(145px,185px))] gap-2.5 sm:gap-3 pb-8">
-          {filteredTables.map((table) => (
-            <POSTableCard
-              key={table.id}
-              table={table}
-              isSelected={selectedTableId === table.id}
-              onSelect={onSelectTable}
-              onTakeOrder={onTakeOrder}
-              onMarkCleaned={onMarkCleaned}
-            />
-          ))}
-        </div>
-      </div>
-
-      {filteredTables.length === 0 && (
-        <div className="p-12 text-center rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800">
-          <p className="text-sm text-zinc-500">
+      {filteredTables.length === 0 ? (
+        <div className="min-h-[calc(100vh-220px)] min-h-[calc(100svh-220px)] flex items-center justify-center px-4">
+          <p className="text-center text-sm text-zinc-500">
             {isKm ? 'មិនមានតុនៅក្នុងប្រភេទនេះទេ' : 'No tables match the selected category.'}
           </p>
+        </div>
+      ) : (
+        /* Grid of Tables - Dedicated Scroll Container with consistent card sizing */
+        <div className="overflow-y-auto max-h-[calc(100vh-210px)] pr-1 sm:pr-2 overscroll-contain">
+          <div className="grid grid-cols-2 sm:grid-cols-[repeat(auto-fill,minmax(145px,185px))] gap-2.5 sm:gap-3 pb-8">
+            {filteredTables.map((table) => (
+              <POSTableCard
+                key={table.id}
+                table={table}
+                isSelected={selectedTableId === table.id}
+                onSelect={onSelectTable}
+                onTakeOrder={onTakeOrder}
+                onMarkCleaned={onMarkCleaned}
+              />
+            ))}
+          </div>
         </div>
       )}
     </div>

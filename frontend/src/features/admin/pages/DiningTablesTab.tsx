@@ -631,7 +631,7 @@ export const DiningTablesTab: FC = () => {
           size="sm"
           onClick={handleDownloadBatchZip}
           disabled={isDownloadingZip || tables.length === 0}
-          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5"
+          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           {isDownloadingZip ? (
             <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />
@@ -646,7 +646,7 @@ export const DiningTablesTab: FC = () => {
           variant="outline"
           size="sm"
           onClick={() => setIsZoneModalOpen(true)}
-          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5"
+          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           {language === 'km' ? '+ តំបន់' : '+ Area'}
         </Button>
@@ -657,7 +657,7 @@ export const DiningTablesTab: FC = () => {
             variant="outline"
             size="sm"
             onClick={handleOpenReorderModal}
-            className="text-xs sm:text-sm font-semibold px-3.5 py-1.5"
+            className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
           >
             <ArrowUpDown className="w-3.5 h-3.5 mr-1.5" />
             {language === 'km' ? 'រៀបចំតំបន់' : 'Manage Areas'}
@@ -669,7 +669,7 @@ export const DiningTablesTab: FC = () => {
           variant="outline"
           size="sm"
           onClick={handleOpenSingleTableModal}
-          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5"
+          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           <Plus className="w-3.5 h-3.5 mr-1.5" />
           {language === 'km' ? '+ តុ' : '+ Add Table'}
@@ -683,7 +683,7 @@ export const DiningTablesTab: FC = () => {
             setBatchErrors({})
             setIsBatchModalOpen(true)
           }}
-          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+          className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white shadow-lg shadow-emerald-950/25 hover:shadow-xl hover:shadow-emerald-950/30 transition-all"
         >
           <Plus className="w-3.5 h-3.5 mr-1.5" />
           {language === 'km' ? 'បង្កើតជាក្រុម' : 'Batch Generate'}
@@ -736,7 +736,7 @@ export const DiningTablesTab: FC = () => {
           />
         </div>
       ) : filteredTables.length === 0 ? (
-        <div className="py-12 text-center">
+        <div className="min-h-[calc(100vh-280px)] min-h-[calc(100svh-280px)] flex items-center justify-center px-4 text-center">
           <p className="text-sm font-medium text-zinc-500">
             {language === 'km' ? 'មិនទាន់មានតុនៅក្នុងតំបន់នេះទេ' : 'No tables in this area yet'}
           </p>
@@ -1594,7 +1594,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'ឧ. T-01, VIP-1' : 'e.g. T-01, VIP-1'}
+                  placeholder={language === 'km' ? 'បញ្ចូលលេខតុ ឬឈ្មោះតុ' : 'Enter table number or label'}
                   value={singleTableForm.table_number}
                   onChange={(e) => {
                     setSingleTableForm({ ...singleTableForm, table_number: e.target.value })

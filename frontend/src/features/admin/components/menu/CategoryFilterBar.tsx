@@ -27,14 +27,14 @@ export const CategoryFilterBar: FC<CategoryFilterBarProps> = ({
   return (
     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       {/* Category Pills & Reorder Button */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      <div className="flex items-center gap-2 overflow-x-auto py-1.5 px-0.5 no-scrollbar">
         <button
           type="button"
           onClick={() => onCategoryChange('all')}
-          className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+          className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-zinc-900/10 hover:shadow-lg ${
             activeCategory === 'all'
               ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-              : 'border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              : 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
           }`}
         >
           {isKm ? 'ទាំងអស់' : 'All Items'}
@@ -45,10 +45,10 @@ export const CategoryFilterBar: FC<CategoryFilterBarProps> = ({
             <button
               type="button"
               onClick={() => onCategoryChange(c.id)}
-              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors ${
+              className={`px-3.5 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shadow-md shadow-zinc-900/10 hover:shadow-lg ${
                 activeCategory === c.id
                   ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                  : 'border border-zinc-300 dark:border-zinc-700 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  : 'border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
               }`}
             >
               {isKm ? c.name_km : c.name_en}
@@ -75,7 +75,7 @@ export const CategoryFilterBar: FC<CategoryFilterBarProps> = ({
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
           placeholder={isKm ? 'ស្វែងរកមុខម្ហូប...' : 'Search menu...'}
-          className="w-full h-9 pl-10 pr-8 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 placeholder:text-xs leading-normal outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors shadow-2xs"
+          className="w-full h-9 pl-10 pr-8 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 placeholder:text-xs leading-normal outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-all shadow-md shadow-zinc-900/10 focus:shadow-lg"
         />
         {searchQuery && (
           <button

@@ -7,6 +7,7 @@ import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'
 import { usePublicPlans } from '@/features/admin/hooks/useSubscriptionQueries'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 
 interface DisplayPlan {
   id?: string
@@ -25,13 +26,16 @@ interface DisplayPlan {
   isPopular: boolean
 }
 
+const calcAnnualPrice = (monthly: number): number =>
+  Math.round(monthly * 12 * 0.95 * 100) / 100
+
 const FALLBACK_PLANS: DisplayPlan[] = [
   {
     code: 'starter',
     name_en: 'Starter',
     name_km: 'Starter',
     priceMonthly: 10,
-    priceAnnual: 100,
+    priceAnnual: calcAnnualPrice(10),
     badge: null,
     desc_en: 'Ideal for small cafés, bakeries, or single food stalls.',
     desc_km: 'ល្អបំផុតសម្រាប់ហាងកាហ្វេតូចៗ ប៊ូទិកនំ ឬតូបអាហារទោល។',
@@ -58,7 +62,7 @@ const FALLBACK_PLANS: DisplayPlan[] = [
     name_en: 'Standard',
     name_km: 'Standard',
     priceMonthly: 25,
-    priceAnnual: 250,
+    priceAnnual: calcAnnualPrice(25),
     badge: 'Popular',
     desc_en: 'Complete operations with QR ordering, Kitchen Display & KHQR.',
     desc_km: 'ដំណោះស្រាយ F&B ពេញលេញជាមួយ QR កុម្ម៉ង់ អេក្រង់ផ្ទះបាយ និងបាគង KHQR។',
@@ -87,7 +91,7 @@ const FALLBACK_PLANS: DisplayPlan[] = [
     name_en: 'Growth',
     name_km: 'Growth',
     priceMonthly: 50,
-    priceAnnual: 500,
+    priceAnnual: calcAnnualPrice(50),
     badge: null,
     desc_en: 'Multi-branch operations with centralized reporting.',
     desc_km: 'ប្រតិបត្តិការពហុសាខាជាមួយរបាយការណ៍គ្រប់គ្រងរួមមជ្ឈមណ្ឌល។',
@@ -192,13 +196,15 @@ export const PricingTable: FC = () => {
             features_km.push('ការតភ្ជាប់ API & Webhooks')
           }
 
+          const priceMonthly = Number(plan.price_usd_monthly)
+
           return {
             id: plan.id,
             code: plan.code,
             name_en: plan.name,
             name_km: plan.name,
-            priceMonthly: Number(plan.price_usd_monthly),
-            priceAnnual: Number(plan.price_usd_annually),
+            priceMonthly,
+            priceAnnual: calcAnnualPrice(priceMonthly),
             badge: isPopular ? (isKm ? 'ពេញនិយម' : 'Popular') : null,
             desc_en: plan.description || '',
             desc_km: plan.description || '',
@@ -213,7 +219,7 @@ export const PricingTable: FC = () => {
 
   return (
     <section id="pricing" className="py-6 sm:py-10 space-y-6 sm:space-y-8 scroll-mt-20">
-      <div className="text-center max-w-3xl mx-auto space-y-4">
+      <RevealOnScroll className="text-center max-w-3xl mx-auto space-y-4">
         <h2 className="text-3xl sm:text-4xl font-bold tracking-tight text-zinc-950">
           {t('pricing')}
         </h2>
@@ -242,10 +248,10 @@ export const PricingTable: FC = () => {
             />
           </button>
           <span className={isAnnual ? 'text-emerald-600 font-bold' : 'text-zinc-400'}>
-            {isKm ? 'បង់ប្រចាំឆ្នាំ (សន្សំ ២ ខែ)' : 'Annually (Save 2 Months)'}
+            {isKm ? 'បង់ប្រចាំឆ្នាំ (សន្សំ 5%)' : 'Annually (Save 5%)'}
           </span>
         </div>
-      </div>
+      </RevealOnScroll>
 
       {isLoading && (!dbPlans || dbPlans.length === 0) ? (
         <div className="py-20 flex flex-col items-center justify-center">
@@ -255,59 +261,69 @@ export const PricingTable: FC = () => {
           />
         </div>
       ) : (
-        <div className={`grid grid-cols-1 ${plans.length === 2 ? 'md:grid-cols-2 max-w-4xl mx-auto' : 'md:grid-cols-3'} gap-6`}>
+        <div className={`grid grid-cols-1 ${plans.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-3'} gap-6`}>
           {plans.map((p, i) => {
             const price = isAnnual ? p.priceAnnual : p.priceMonthly
             const period = isAnnual ? (isKm ? '/ឆ្នាំ' : '/year') : (isKm ? '/ខែ' : '/month')
 
             return (
-              <Card
-                key={p.id || p.code || i}
-                className={`p-5 sm:p-6 rounded-[28px] sm:rounded-[32px] flex flex-col justify-between space-y-4 shadow-sm hover:shadow-md transition-all duration-300 ${
-                  p.isPopular ? 'border-emerald-600 ring-2 ring-emerald-600/20' : 'border-zinc-200/90'
-                }`}
-              >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h3 className="font-bold text-lg sm:text-xl text-zinc-900 leading-snug">
-                      {isKm ? p.name_km : p.name_en}
-                    </h3>
-                    {p.badge && <Badge variant="brand" size="sm">{p.badge}</Badge>}
-                  </div>
-
-                  {p.desc_en && (
-                    <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
-                      {isKm ? p.desc_km : p.desc_en}
-                    </p>
+              <RevealOnScroll key={p.id || p.code || i} delay={i * 90} className="h-full">
+                <Card
+                  className={`relative h-full p-5 sm:p-6 pt-7 sm:pt-8 rounded-[28px] sm:rounded-[32px] flex flex-col justify-between space-y-4 hover:-translate-y-1 transition-all duration-300 ${
+                    p.isPopular
+                      ? 'border-emerald-600 ring-2 ring-emerald-600/20 shadow-[0_18px_42px_-10px_rgba(5,150,105,0.22),0_6px_16px_-4px_rgba(0,0,0,0.06)] hover:shadow-[0_26px_54px_-10px_rgba(5,150,105,0.28),0_10px_24px_-6px_rgba(0,0,0,0.08)]'
+                      : 'border-zinc-200/90 shadow-[0_14px_36px_-10px_rgba(0,0,0,0.09),0_4px_14px_-4px_rgba(0,0,0,0.04)] hover:shadow-[0_22px_48px_-10px_rgba(0,0,0,0.14),0_8px_20px_-6px_rgba(0,0,0,0.06)]'
+                  }`}
+                >
+                  {p.badge && (
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10">
+                      <Badge variant="brand" size="sm" className="px-3.5 py-1 shadow-sm whitespace-nowrap">
+                        {p.badge}
+                      </Badge>
+                    </div>
                   )}
 
-                  <div className="pt-1 pb-0.5 font-mono">
-                    <span className="text-3xl sm:text-4xl font-black text-zinc-950">
-                      ${price}
-                    </span>
-                    <span className="text-sm text-zinc-500 font-sans ml-1.5">{period}</span>
+                  <div className="space-y-3">
+                    <div>
+                      <h3 className="font-bold text-lg sm:text-xl text-zinc-900 leading-snug">
+                        {isKm ? p.name_km : p.name_en}
+                      </h3>
+                    </div>
+
+                    {p.desc_en && (
+                      <p className="text-sm sm:text-base text-zinc-600 leading-relaxed">
+                        {isKm ? p.desc_km : p.desc_en}
+                      </p>
+                    )}
+
+                    <div className="pt-1 pb-0.5 font-mono">
+                      <span className="text-3xl sm:text-4xl font-black text-zinc-950">
+                        ${price}
+                      </span>
+                      <span className="text-sm text-zinc-500 font-sans ml-1.5">{period}</span>
+                    </div>
+
+                    {/* Feature List */}
+                    <div className="pt-2 space-y-2">
+                      {(isKm ? p.features_km : p.features_en).map((f, fi) => (
+                        <div key={fi} className="flex items-center gap-2.5 text-sm sm:text-base text-zinc-800 font-medium">
+                          <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                          <span>{f}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
-                  {/* Feature List */}
-                  <div className="pt-2 space-y-2">
-                    {(isKm ? p.features_km : p.features_en).map((f, fi) => (
-                      <div key={fi} className="flex items-center gap-2.5 text-sm sm:text-base text-zinc-800 font-medium">
-                        <Check className="w-4 h-4 text-emerald-600 shrink-0" />
-                        <span>{f}</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-
-                <Button
-                  variant={p.isPopular ? 'primary' : 'outline'}
-                  className="w-full h-11 text-sm sm:text-base font-semibold rounded-full mt-2"
-                  size="md"
-                  onClick={openRegisterModal}
-                >
-                  {isKm ? p.cta_km : p.cta_en}
-                </Button>
-              </Card>
+                  <Button
+                    variant={p.isPopular ? 'primary' : 'outline'}
+                    className="w-full h-11 text-sm sm:text-base font-semibold rounded-full mt-2"
+                    size="md"
+                    onClick={openRegisterModal}
+                  >
+                    {isKm ? p.cta_km : p.cta_en}
+                  </Button>
+                </Card>
+              </RevealOnScroll>
             )
           })}
         </div>

@@ -305,7 +305,17 @@ async def get_branch_published_menu(
     )
     business = biz_result.scalar_one()
 
-    # 1. Determine active categories assigned to this branch
+    # 1. Fetch all branch item overrides
+    overrides_result = await session.execute(
+        select(BranchItemOverride).where(
+            BranchItemOverride.branch_id == branch_id,
+            BranchItemOverride.business_id == business_id,
+            BranchItemOverride.organization_id == tenant.organization_id,
+        )
+    )
+    overrides = {o.menu_item_id: o for o in overrides_result.scalars().all()}
+
+    # 2. Determine active categories scoped to this branch (isolated by default)
     cat_assign_result = await session.execute(
         select(BranchCategoryAssignment)
         .where(
@@ -325,39 +335,52 @@ async def get_branch_published_menu(
         cat_result = await session.execute(
             select(Category)
             .where(
-                Category.id.in_(cat_ids),
                 Category.business_id == business_id,
                 Category.organization_id == tenant.organization_id,
                 Category.is_active.is_(True),
-                or_(Category.branch_id.is_(None), Category.branch_id == branch_id),
+                or_(Category.id.in_(cat_ids), Category.branch_id == branch_id),
             )
             .order_by(Category.display_order.asc())
         )
         categories = cat_result.scalars().all()
     else:
-        # If no explicit category assignments,
-        # publish all active master & local categories
+        # Strict branch isolation: only branch-local categories or categories containing
+        # branch-local items or overridden master items
+        override_item_ids = list(overrides.keys())
+        item_scope_filter = (
+            or_(MenuItem.branch_id == branch_id, MenuItem.id.in_(override_item_ids))
+            if override_item_ids
+            else (MenuItem.branch_id == branch_id)
+        )
+        scoped_cat_result = await session.execute(
+            select(MenuItem.category_id)
+            .where(
+                item_scope_filter,
+                MenuItem.business_id == business_id,
+                MenuItem.organization_id == tenant.organization_id,
+                MenuItem.is_active.is_(True),
+                MenuItem.category_id.is_not(None),
+            )
+            .distinct()
+        )
+        scoped_cat_ids = [cid for cid in scoped_cat_result.scalars().all() if cid is not None]
+
+        cat_filter = (
+            or_(Category.branch_id == branch_id, Category.id.in_(scoped_cat_ids))
+            if scoped_cat_ids
+            else (Category.branch_id == branch_id)
+        )
         cat_result = await session.execute(
             select(Category)
             .where(
                 Category.business_id == business_id,
                 Category.organization_id == tenant.organization_id,
                 Category.is_active.is_(True),
-                or_(Category.branch_id.is_(None), Category.branch_id == branch_id),
+                cat_filter,
             )
             .order_by(Category.display_order.asc())
         )
         categories = cat_result.scalars().all()
-
-    # 2. Fetch all branch item overrides
-    overrides_result = await session.execute(
-        select(BranchItemOverride).where(
-            BranchItemOverride.branch_id == branch_id,
-            BranchItemOverride.business_id == business_id,
-            BranchItemOverride.organization_id == tenant.organization_id,
-        )
-    )
-    overrides = {o.menu_item_id: o for o in overrides_result.scalars().all()}
 
     # 3. Fetch all active menu items (Central Master + Local Branch Items)
     cat_ids_list = [c.id for c in categories]

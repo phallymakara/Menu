@@ -1,5 +1,6 @@
 import { type FC } from 'react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
+import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 
 export const Footer: FC = () => {
   const { t, language } = useLanguageStore()
@@ -27,10 +28,10 @@ export const Footer: FC = () => {
   ]
 
   return (
-    <footer className="w-full bg-white pt-6 pb-6 sm:pb-8">
-      <div className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%]">
+    <footer className="w-full bg-gradient-to-b from-zinc-50 to-emerald-50/40 border-t border-zinc-200/70 pt-10 sm:pt-12 pb-8 sm:pb-10">
+      <RevealOnScroll className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%]">
         {/* 4 Columns Top Section */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12 pb-6 sm:pb-8">
+        <div className="grid grid-cols-2 gap-8 md:flex md:items-start md:justify-between pb-6 sm:pb-8">
           {/* Column 1: Product */}
           <div className="space-y-4">
             <h4 className="font-bold text-zinc-950 text-base sm:text-lg tracking-tight">
@@ -89,11 +90,11 @@ export const Footer: FC = () => {
           </div>
 
           {/* Column 4: Social Media */}
-          <div className="space-y-4">
+          <div className="space-y-4 md:text-right md:flex md:flex-col md:items-end">
             <h4 className="font-bold text-zinc-950 text-base sm:text-lg tracking-tight">
               Social Media
             </h4>
-            <div className="flex items-center gap-4 pt-1">
+            <div className="flex items-center md:justify-end gap-4 pt-1">
               {/* Facebook */}
               <a
                 href="https://facebook.com"
@@ -150,7 +151,7 @@ export const Footer: FC = () => {
         </div>
 
         {/* Bottom Copyright & Brand Section */}
-        <div className="pt-2 flex flex-col md:flex-row items-center justify-between gap-4">
+        <div className="pt-6 border-t border-zinc-200/70 flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <img
               src="/logo-mark.svg"
@@ -172,7 +173,7 @@ export const Footer: FC = () => {
             <p className="mt-1 text-zinc-400">{t('poweredBy')}</p>
           </div>
         </div>
-      </div>
+      </RevealOnScroll>
     </footer>
   )
 }

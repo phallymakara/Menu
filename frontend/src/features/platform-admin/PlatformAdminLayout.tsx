@@ -48,30 +48,40 @@ export const PlatformAdminLayout: FC = () => {
       labelEn: 'Overview & Stats',
       labelKm: 'ទិដ្ឋភាពទូទៅ & ស្ថិតិ',
       icon: BarChart3,
+      shortEn: 'Overview',
+      shortKm: 'សង្ខេប',
     },
     {
       to: '/superadmin/organizations',
       labelEn: 'Organizations',
       labelKm: 'អាជីវកម្ម & ហាង',
       icon: Building2,
+      shortEn: 'Orgs',
+      shortKm: 'ហាង',
     },
     {
       to: '/superadmin/plans',
       labelEn: 'Subscription Plans',
       labelKm: 'គម្រោង Subscription',
       icon: CreditCard,
+      shortEn: 'Plans',
+      shortKm: 'គម្រោង',
     },
     {
       to: '/superadmin/users',
       labelEn: 'User Accounts',
       labelKm: 'គណនីអ្នកប្រើប្រាស់',
       icon: Users,
+      shortEn: 'Users',
+      shortKm: 'គណនី',
     },
     {
       to: '/superadmin/audit-logs',
       labelEn: 'System Audit Logs',
       labelKm: 'កំណត់ត្រាសវនកម្ម',
       icon: FileText,
+      shortEn: 'Logs',
+      shortKm: 'កំណត់ត្រា',
     },
   ]
 
@@ -153,32 +163,55 @@ export const PlatformAdminLayout: FC = () => {
           </div>
 
           {/* Navigation Links */}
-          <nav className="flex-1 min-h-0 p-3 space-y-1 overflow-y-auto">
+          <nav className={`flex-1 min-h-0 space-y-1 overflow-y-auto ${sidebarCollapsed ? 'px-2 py-3' : 'p-3'}`}>
             {navItems.map((item) => {
               const Icon = item.icon
-              return (
+              return sidebarCollapsed ? (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  title={isKm ? item.labelKm : item.labelEn}
+                  className="flex flex-col items-center justify-center gap-1 w-full py-1 transition-all group relative"
+                >
+                  {({ isActive }) => (
+                    <>
+                      <span
+                        className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
+                          isActive
+                            ? 'bg-[#167e61] text-white shadow-sm shadow-[#167e61]/25'
+                            : 'text-zinc-600 dark:text-zinc-400 group-hover:bg-[#167e61]/10 group-hover:text-[#167e61] dark:group-hover:text-[#167e61]'
+                        }`}
+                      >
+                        <Icon className="w-4 h-4 shrink-0" />
+                      </span>
+                      <span
+                        className={`text-[10px] leading-tight truncate max-w-full text-center transition-colors ${
+                          isActive
+                            ? 'font-bold text-[#167e61]'
+                            : 'font-medium text-zinc-600 dark:text-zinc-400 group-hover:text-[#167e61]'
+                        }`}
+                      >
+                        {isKm ? item.shortKm : item.shortEn}
+                      </span>
+                    </>
+                  )}
+                </NavLink>
+              ) : (
                 <NavLink
                   key={item.to}
                   to={item.to}
                   className={({ isActive }) =>
-                    `flex items-center gap-3 rounded-full text-sm font-semibold transition-all group relative ${
+                    `flex items-center gap-3 px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all group relative ${
                       isActive
                         ? 'bg-[#167e61] text-white shadow-sm shadow-[#167e61]/25 font-bold'
                         : 'text-zinc-600 dark:text-zinc-400 hover:bg-[#167e61]/5 hover:text-[#167e61] dark:hover:text-[#167e61]'
-                    } ${
-                      sidebarCollapsed
-                        ? 'w-10 h-10 justify-center mx-auto'
-                        : 'px-3.5 py-1.5'
                     }`
                   }
-                  title={sidebarCollapsed ? (isKm ? item.labelKm : item.labelEn) : undefined}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
-                  {!sidebarCollapsed && (
-                    <span className="truncate">
-                      {isKm ? item.labelKm : item.labelEn}
-                    </span>
-                  )}
+                  <span className="truncate">
+                    {isKm ? item.labelKm : item.labelEn}
+                  </span>
                 </NavLink>
               )
             })}
