@@ -22,6 +22,7 @@ import {
   type SlaLevel,
 } from '../utils/serviceRequests'
 import { SERVICE_REQUEST_TYPE_ICONS } from './serviceRequestIcons'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 
 export interface ServiceHubDrawerProps {
   businessId: string | null
@@ -37,12 +38,17 @@ const SLA_CARD_STYLES: Record<SlaLevel, string> = {
 /** POS slide-over listing the branch's guest service requests, live. */
 export const ServiceHubDrawer: FC<ServiceHubDrawerProps> = ({ businessId, branchId }) => {
   const isDrawerOpen = useServiceHubStore((state) => state.isDrawerOpen)
-  // Mount the panel only while open, so its one-second timer does not tick in the background.
-  if (!isDrawerOpen) return null
-  return <ServiceHubDrawerPanel businessId={businessId} branchId={branchId} />
+  const { shouldRender, isClosing } = useAnimatedMount(isDrawerOpen, 200)
+  // Mount the panel only while open (or animating out), so its one-second timer does not tick in the background.
+  if (!shouldRender) return null
+  return <ServiceHubDrawerPanel businessId={businessId} branchId={branchId} isClosing={isClosing} />
 }
 
-const ServiceHubDrawerPanel: FC<ServiceHubDrawerProps> = ({ businessId, branchId }) => {
+const ServiceHubDrawerPanel: FC<ServiceHubDrawerProps & { isClosing: boolean }> = ({
+  businessId,
+  branchId,
+  isClosing,
+}) => {
   const { language, t } = useLanguageStore()
   const { toggleDrawer, isMuted, toggleMute } = useServiceHubStore()
   const { data, isLoading, isError, refetch } = useBranchServiceRequests(businessId, branchId)
@@ -77,7 +83,7 @@ const ServiceHubDrawerPanel: FC<ServiceHubDrawerProps> = ({ businessId, branchId
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        className={`fixed inset-0 bg-black/40 backdrop-blur-sm ${isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'}`}
         onClick={toggleDrawer}
       />
 
@@ -86,7 +92,7 @@ const ServiceHubDrawerPanel: FC<ServiceHubDrawerProps> = ({ businessId, branchId
         role="dialog"
         aria-modal="true"
         aria-labelledby="service-hub-title"
-        className="relative w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-10 flex flex-col justify-between h-full animate-in slide-in-from-right duration-200"
+        className={`relative w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-10 flex flex-col justify-between h-full ${isClosing ? 'drawer-panel-exit' : 'drawer-panel-animate'}`}
       >
         {/* Header */}
         <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">

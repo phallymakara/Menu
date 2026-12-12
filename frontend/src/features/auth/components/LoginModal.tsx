@@ -7,6 +7,7 @@ import { useAuthModalStore } from '@/stores/useAuthModalStore'
 import { useLogin } from '../hooks/useAuthMutations'
 import { getLoginErrorMessage } from '../utils/authErrors'
 import { getRoleBasedRedirectPath } from '../utils/roleRedirect'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 
 export interface LoginModalProps {
   isOpen: boolean
@@ -19,6 +20,7 @@ export const LoginModal: FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const navigate = useNavigate()
   const { switchToRegister } = useAuthModalStore()
   const login = useLogin()
+  const { shouldRender, isClosing } = useAnimatedMount(isOpen, 200)
 
   const [emailOrPhone, setEmailOrPhone] = useState('')
   const [password, setPassword] = useState('')
@@ -29,19 +31,21 @@ export const LoginModal: FC<LoginModalProps> = ({ isOpen, onClose }) => {
   const [googleNotice, setGoogleNotice] = useState<string | null>(null)
 
   useEffect(() => {
-    if (isOpen) {
+    if (shouldRender) {
       document.body.style.overflow = 'hidden'
-      setErrorMessage(null)
-      setGoogleNotice(null)
+      if (isOpen) {
+        setErrorMessage(null)
+        setGoogleNotice(null)
+      }
     } else {
       document.body.style.overflow = 'unset'
     }
     return () => {
       document.body.style.overflow = 'unset'
     }
-  }, [isOpen])
+  }, [shouldRender, isOpen])
 
-  if (!isOpen) return null
+  if (!shouldRender) return null
 
   const handleGoogleAuth = () => {
     setGoogleNotice(t('googleComingSoon'))
@@ -72,12 +76,14 @@ export const LoginModal: FC<LoginModalProps> = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+        className={`fixed inset-0 bg-black/50 backdrop-blur-sm ${isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'}`}
         onClick={onClose}
       />
 
       {/* Dialog Body */}
-      <div className="relative w-full max-w-lg z-10 bg-white rounded-[28px] sm:rounded-[32px] border border-zinc-200 p-6 sm:p-8 my-auto shadow-2xl modal-dialog-animate">
+      <div
+        className={`relative w-full max-w-lg z-10 bg-white rounded-[28px] sm:rounded-[32px] border border-zinc-200 p-6 sm:p-8 my-auto shadow-2xl ${isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate'}`}
+      >
         {/* Close Button Top-Right */}
         <button
           type="button"

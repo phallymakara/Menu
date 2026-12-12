@@ -10,28 +10,22 @@ export const HeroSection: FC = () => {
 
   return (
     <section
-      className="relative w-full overflow-hidden bg-white flex flex-col items-center justify-start pt-8 sm:pt-12 lg:pt-14 pb-32 sm:pb-44 md:pb-52 lg:pb-60 min-h-[480px] sm:min-h-[560px] lg:min-h-[640px]"
-      style={{
-        backgroundImage: `url(${heroBgImage})`,
-        backgroundPosition: 'bottom center',
-        backgroundRepeat: 'no-repeat',
-        backgroundSize: 'cover',
-      }}
+      className="relative w-full overflow-hidden bg-white flex flex-col items-center justify-start pt-[6vh] sm:pt-[8vh] lg:pt-[9vh] pb-[36vw] sm:pb-[28vh] min-h-[calc(100vh-4rem)] min-h-[calc(100svh-4rem)]"
     >
-      {/* 1. Full-Width Background Image Layer wrapping 100% entire width of the page */}
-      <div className="absolute inset-0 w-full h-full z-0 pointer-events-none select-none overflow-hidden">
+      {/* 1. Full-Width Background Image Layer anchored cleanly to the bottom */}
+      <div className="absolute inset-0 w-full h-full z-0 pointer-events-none select-none overflow-hidden bg-white">
         <img
           src={heroBgImage}
           alt="E-Menu Restaurant Workflow Background"
-          className="w-full h-full object-cover object-bottom block"
+          className="w-full h-full object-contain object-bottom xl:object-cover xl:object-bottom block"
           loading="eager"
         />
         {/* Soft bottom edge blend into the page */}
-        <div className="absolute inset-x-0 bottom-0 h-12 sm:h-20 bg-gradient-to-t from-white via-white/20 to-transparent pointer-events-none" />
+        <div className="absolute inset-x-0 bottom-0 h-10 sm:h-16 bg-gradient-to-t from-white via-white/20 to-transparent pointer-events-none" />
       </div>
 
       {/* 2. Text & CTA Buttons Layer Rendered DIRECTLY ON TOP of the Background Image */}
-      <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-4 sm:space-y-6">
+      <div className="relative z-10 max-w-4xl mx-auto px-[5%] sm:px-[6%] lg:px-[8%] text-center space-y-4 sm:space-y-6">
         {/* Main Headline (2 lines matching reference image) */}
         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-zinc-950 leading-[1.25] sm:leading-[1.18] drop-shadow-sm">
           {isKm ? (

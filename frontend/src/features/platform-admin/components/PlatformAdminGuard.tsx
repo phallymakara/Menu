@@ -31,7 +31,7 @@ export const PlatformAdminGuard: FC<PlatformAdminGuardProps> = ({ children }) =>
   }, [userData, updateUser])
 
   if (!hasToken || isError) {
-    return <Navigate to="/login" replace />
+    return <Navigate to="/" replace />
   }
 
   // If token is present but user profile is still loading, display custom animated EmenuLoader

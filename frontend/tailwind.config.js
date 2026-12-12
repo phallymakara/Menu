@@ -23,8 +23,8 @@ export default {
         },
       },
       fontFamily: {
-        sans: ['"Kantumruy Pro"', 'Inter', 'system-ui', 'sans-serif'],
-        khmer: ['"Kantumruy Pro"', 'Inter', 'system-ui', 'sans-serif'],
+        sans: ['Poppins', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],
+        khmer: ['Poppins', '"Kantumruy Pro"', 'system-ui', 'sans-serif'],
       },
     },
   },

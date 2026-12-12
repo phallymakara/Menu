@@ -2,6 +2,7 @@ import { type FC } from 'react'
 import { X, RotateCcw, Clock, CheckCircle2 } from 'lucide-react'
 import { KDSTicket } from '../types/kds.types'
 import { useLanguageStore } from '@/stores/useLanguageStore'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 
 export interface KDSRecallDrawerProps {
   isOpen: boolean
@@ -17,19 +18,20 @@ export const KDSRecallDrawer: FC<KDSRecallDrawerProps> = ({
   onRecallTicket,
 }) => {
   const { language } = useLanguageStore()
+  const { shouldRender, isClosing } = useAnimatedMount(isOpen, 200)
 
-  if (!isOpen) return null
+  if (!shouldRender) return null
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/40 backdrop-blur-sm transition-opacity"
+        className={`fixed inset-0 bg-black/40 backdrop-blur-sm ${isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'}`}
         onClick={onClose}
       />
 
       {/* Drawer Body (Zero Shadow, Clean Flat Borders) */}
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-10 flex flex-col justify-between h-full animate-in slide-in-from-right duration-200">
+      <div className={`relative w-full max-w-md bg-white dark:bg-zinc-900 border-l border-zinc-200 dark:border-zinc-800 z-10 flex flex-col justify-between h-full ${isClosing ? 'drawer-panel-exit' : 'drawer-panel-animate'}`}>
         {/* Header */}
         <div className="p-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between">
           <div className="flex items-center gap-2">

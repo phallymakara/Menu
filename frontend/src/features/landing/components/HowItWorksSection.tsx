@@ -48,7 +48,7 @@ export const HowItWorksSection: FC = () => {
   ]
 
   return (
-    <section id="how-it-works" className="py-6 sm:py-8 space-y-6 sm:space-y-8 scroll-mt-20">
+    <section id="how-it-works" className="pt-10 sm:pt-14 pb-6 sm:pb-8 space-y-6 sm:space-y-8 scroll-mt-20">
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto space-y-3 px-4">
         <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-zinc-950">

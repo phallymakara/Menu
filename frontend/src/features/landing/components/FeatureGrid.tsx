@@ -76,7 +76,7 @@ export const FeatureGrid: FC = () => {
       <div className="absolute inset-0 bg-white/75 backdrop-blur-[1px] pointer-events-none z-0" />
 
       {/* Centered Section Content */}
-      <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 space-y-6 sm:space-y-8">
+      <div className="relative z-10 w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%] space-y-6 sm:space-y-8">
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto space-y-3 px-4">
           <div className="text-xs sm:text-sm font-extrabold text-emerald-600 uppercase tracking-widest font-mono">

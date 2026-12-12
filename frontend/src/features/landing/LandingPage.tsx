@@ -51,7 +51,7 @@ export const LandingPage: FC = () => {
   }, [searchParams, openRegisterModal, openLoginModal, setSearchParams])
 
   return (
-    <div className="min-h-screen bg-white text-zinc-900 antialiased selection:bg-emerald-600 selection:text-white flex flex-col justify-between overflow-x-hidden">
+    <div className="min-h-screen bg-white text-zinc-900 antialiased selection:bg-emerald-600 selection:text-white flex flex-col justify-between overflow-x-clip">
       <Navbar />
 
       {/* Hero Section spreads across the entire width of the page */}
@@ -60,7 +60,7 @@ export const LandingPage: FC = () => {
       </div>
 
       {/* How It Works Section */}
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 w-full">
+      <div className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%]">
         <HowItWorksSection />
       </div>
 
@@ -70,7 +70,7 @@ export const LandingPage: FC = () => {
       </div>
 
       {/* Main Container for rest of sections */}
-      <main className="max-w-6xl mx-auto px-4 sm:px-6 flex-1 w-full space-y-2 sm:space-y-4">
+      <main className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%] flex-1 space-y-2 sm:space-y-4">
         <PricingTable />
         <EmailSignupSection />
       </main>

@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom'
 import { LogOut } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { logout } from '@/lib/auth-session'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 
 export interface LogoutButtonProps {
   className?: string
@@ -29,6 +30,7 @@ export const LogoutButton: FC<LogoutButtonProps> = ({
   const navigate = useNavigate()
   const [isOpen, setIsOpen] = useState(false)
   const [isLoggingOut, setIsLoggingOut] = useState(false)
+  const { shouldRender, isClosing } = useAnimatedMount(isOpen, 160)
 
   // Close on Escape key press
   useEffect(() => {
@@ -49,10 +51,10 @@ export const LogoutButton: FC<LogoutButtonProps> = ({
       if (onLoggedOut) {
         onLoggedOut()
       } else {
-        navigate('/login')
+        navigate('/', { replace: true })
       }
     } catch {
-      navigate('/login')
+      navigate('/', { replace: true })
     } finally {
       setIsLoggingOut(false)
       setIsOpen(false)
@@ -74,11 +76,11 @@ export const LogoutButton: FC<LogoutButtonProps> = ({
         {children || <LogOut className="w-4 h-4" />}
       </button>
 
-      {isOpen && (
+      {shouldRender && (
         <>
           {/* Subtle click-outside backdrop */}
           <div
-            className="fixed inset-0 z-40 bg-black/10 dark:bg-black/30 backdrop-blur-[0.5px]"
+            className={`fixed inset-0 z-40 bg-black/10 dark:bg-black/30 backdrop-blur-[0.5px] ${isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'}`}
             onClick={() => !isLoggingOut && setIsOpen(false)}
           />
 
@@ -90,7 +92,7 @@ export const LogoutButton: FC<LogoutButtonProps> = ({
               align === 'left' ? 'left-0' : 'right-0'
             } ${
               direction === 'top' ? 'bottom-full mb-2' : 'top-full mt-2'
-            } w-64 sm:w-72 p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl ring-1 ring-black/5 dark:ring-white/5 animate-in fade-in zoom-in-95 duration-150`}
+            } w-64 sm:w-72 p-3.5 rounded-2xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-xl ring-1 ring-black/5 dark:ring-white/5 ${isClosing ? 'popover-exit' : 'popover-animate'}`}
           >
             <div className="mb-3">
               <h4 className="text-xs sm:text-sm font-bold text-zinc-900 dark:text-zinc-100 leading-snug">

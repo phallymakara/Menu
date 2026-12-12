@@ -1,6 +1,7 @@
 import { useEffect, type FC, type ReactNode } from 'react'
 import { X } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 
 export interface ModalProps {
   isOpen: boolean
@@ -21,8 +22,10 @@ export const Modal: FC<ModalProps> = ({
   size = 'md',
   isBottomSheet = false,
 }) => {
+  const { shouldRender, isClosing } = useAnimatedMount(isOpen, 200)
+
   useEffect(() => {
-    if (isOpen) {
+    if (shouldRender) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = 'unset'
@@ -30,9 +33,9 @@ export const Modal: FC<ModalProps> = ({
     return () => {
       document.body.style.overflow = 'unset'
     }
-  }, [isOpen])
+  }, [shouldRender])
 
-  if (!isOpen) return null
+  if (!shouldRender) return null
 
   const sizeClasses = {
     sm: 'max-w-md',
@@ -45,14 +48,18 @@ export const Modal: FC<ModalProps> = ({
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity modal-backdrop-animate"
+        className={cn(
+          'fixed inset-0 bg-black/50 backdrop-blur-sm',
+          isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'
+        )}
         onClick={onClose}
       />
 
       {/* Dialog Body */}
       <div
         className={cn(
-          'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xl transition-all modal-dialog-animate my-auto',
+          'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xl my-auto',
+          isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate',
           sizeClasses[size],
           isBottomSheet && 'max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-b-0 max-sm:p-5'
         )}

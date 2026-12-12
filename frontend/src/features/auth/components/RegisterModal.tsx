@@ -6,6 +6,7 @@ import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'
 import { getApiErrorMessage, getApiErrorStatus } from '@/lib/api-error'
 import { useRegisterOwner } from '../hooks/useAuthMutations'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 
 export interface RegisterModalProps {
   isOpen: boolean
@@ -18,6 +19,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
   const navigate = useNavigate()
   const registerOwner = useRegisterOwner()
   const { switchToLogin } = useAuthModalStore()
+  const { shouldRender, isClosing } = useAnimatedMount(isOpen, 200)
 
   const [fullName, setFullName] = useState('')
   const [emailOrPhone, setEmailOrPhone] = useState('')
@@ -35,7 +37,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
   }>({})
 
   useEffect(() => {
-    if (isOpen) {
+    if (shouldRender) {
       document.body.style.overflow = 'hidden'
     } else {
       document.body.style.overflow = 'unset'
@@ -43,9 +45,9 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
     return () => {
       document.body.style.overflow = 'unset'
     }
-  }, [isOpen])
+  }, [shouldRender])
 
-  if (!isOpen) return null
+  if (!shouldRender) return null
 
   const isPasswordValid = password.length >= 8
   const doPasswordsMatch = password === confirmPassword && confirmPassword.length > 0
@@ -144,12 +146,14 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
       {/* Backdrop */}
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+        className={`fixed inset-0 bg-black/50 backdrop-blur-sm ${isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'}`}
         onClick={onClose}
       />
 
       {/* Dialog Body */}
-      <div className="relative w-full max-w-lg z-10 bg-white rounded-[28px] sm:rounded-[32px] border border-zinc-200 p-6 sm:p-8 my-auto shadow-2xl modal-dialog-animate">
+      <div
+        className={`relative w-full max-w-lg z-10 bg-white rounded-[28px] sm:rounded-[32px] border border-zinc-200 p-6 sm:p-8 my-auto shadow-2xl ${isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate'}`}
+      >
         {/* Close Button Top-Right */}
         <button
           type="button"

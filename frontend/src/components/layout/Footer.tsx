@@ -28,7 +28,7 @@ export const Footer: FC = () => {
 
   return (
     <footer className="w-full bg-white pt-6 pb-6 sm:pb-8">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      <div className="w-full max-w-[1680px] mx-auto px-[5%] sm:px-[6%] lg:px-[8%] 2xl:px-[10%]">
         {/* 4 Columns Top Section */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-8 lg:gap-12 pb-6 sm:pb-8">
           {/* Column 1: Product */}
