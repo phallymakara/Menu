@@ -48,7 +48,7 @@ export const KDSRecallDrawer: FC<KDSRecallDrawerProps> = ({
 
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors"
+            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-all shadow-xs hover:shadow-sm"
           >
             <X className="w-4 h-4" />
           </button>
@@ -77,7 +77,7 @@ export const KDSRecallDrawer: FC<KDSRecallDrawerProps> = ({
                       onRecallTicket(ticket)
                       onClose()
                     }}
-                    className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1 transition-colors"
+                    className="px-2.5 py-1 rounded-lg border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-700 text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1 transition-all select-text shadow-sm hover:shadow-md cursor-pointer"
                   >
                     <RotateCcw className="w-3 h-3 text-emerald-600" />
                     <span>{language === 'km' ? 'ហៅសំបុត្រមកវិញ' : 'Recall to Screen'}</span>

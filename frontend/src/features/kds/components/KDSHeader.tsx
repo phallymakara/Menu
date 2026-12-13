@@ -86,7 +86,7 @@ export const KDSHeader: FC<KDSHeaderProps> = ({
             <Link
               to="/admin"
               onClick={onLock}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition-colors"
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition-all shadow-sm hover:shadow-md"
               title={language === 'km' ? 'ផ្ទាំងគ្រប់គ្រង' : 'Dashboard'}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -121,7 +121,7 @@ export const KDSHeader: FC<KDSHeaderProps> = ({
           {onOpenStations && (
             <button
               onClick={onOpenStations}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition-colors"
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition-all shadow-sm hover:shadow-md"
               title={language === 'km' ? 'កំណត់ស្ថានីយផ្ទះបាយ' : 'Configure Kitchen Stations'}
             >
               <Settings2 className="w-4 h-4" />
@@ -131,10 +131,10 @@ export const KDSHeader: FC<KDSHeaderProps> = ({
           {/* Audio Chime Mute Toggle */}
           <button
             onClick={toggleMute}
-            className={`p-2 rounded-lg border transition-colors ${
+            className={`p-2 rounded-lg border transition-all shadow-sm hover:shadow-md ${
               isMuted
                 ? 'border-amber-300 dark:border-amber-800 bg-amber-50 dark:bg-amber-950/30 text-amber-700 dark:text-amber-300'
-                : 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
+                : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400'
             }`}
             title={isMuted ? 'Unmute Audio Chime' : 'Mute Audio Chime'}
           >
@@ -165,7 +165,7 @@ export const KDSHeader: FC<KDSHeaderProps> = ({
                 <button
                   type="button"
                   onClick={onLock}
-                  className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                  className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-all shadow-sm hover:shadow-md"
                   title={language === 'km' ? 'ចាក់សោ KDS / ប្តូរបុគ្គលិក' : 'Lock KDS / Switch Staff'}
                 >
                   <Lock className="w-4 h-4" />
@@ -174,7 +174,7 @@ export const KDSHeader: FC<KDSHeaderProps> = ({
               <LogoutButton
                 align="right"
                 direction="bottom"
-                className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-all shadow-sm hover:shadow-md"
               />
             </div>
           )}

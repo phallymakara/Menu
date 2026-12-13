@@ -1,8 +1,10 @@
 import { useState, type FC } from 'react'
-import { CheckCircle2, ArrowRight, Loader2, X } from 'lucide-react'
+import { Check, CheckCircle2, ArrowRight, Loader2, X } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Badge } from '@/components/ui/Badge'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import { calcAnnualPrice, getPlanFeatures } from '@/lib/planDisplay'
 import {
   useTenantSubscription,
   usePublicPlans,
@@ -29,7 +31,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
 
   const handleOpenPlanModal = () => {
     setSelectedPlanCode(subscription?.plan?.code || 'starter')
-    setBillingCycle((subscription?.billing_cycle as 'monthly' | 'annual') || 'monthly')
+    setBillingCycle('monthly')
     setErrorMessage(null)
     setIsPlanModalOpen(true)
   }
@@ -66,7 +68,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
   const isTrial = subscription.status === 'trial'
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-none">
+    <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
       {/* Card Header */}
       <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 flex items-center justify-between gap-3 flex-wrap">
         <div>
@@ -96,22 +98,26 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
           variant="outline"
           size="sm"
           onClick={handleOpenPlanModal}
-          className="rounded-xl text-xs font-medium px-4 py-1.5 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 shadow-none"
+          className="rounded-xl text-xs font-medium px-4 py-1.5 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 shadow-md shadow-zinc-900/10 hover:shadow-lg transition-all"
         >
           {isKm ? 'ប្តូរគម្រោង (Change Plan)' : 'Change Plan'}
         </Button>
       </div>
 
       <div className="p-5 sm:p-6 space-y-4">
-        {/* Trial Alert Banner if in trial */}
+        {/* Trial Notice (yellow text normally, turns red when <= 7 days remaining) */}
         {isTrial && (
-          <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/40 text-xs text-amber-900 dark:text-amber-300">
-            <span>
-              {isKm
-                ? `អ្នកកំពុងស្ថិតក្នុងការសាកល្បងឥតគិតថ្លៃ។ នៅសល់ ${subscription.days_remaining_in_trial ?? 0} ថ្ងៃទៀត។`
-                : `You are on free trial. ${subscription.days_remaining_in_trial ?? 0} days remaining.`}
-            </span>
-          </div>
+          <p
+            className={`text-xs font-medium ${
+              (subscription.days_remaining_in_trial ?? 0) <= 7
+                ? 'text-red-600 dark:text-red-400'
+                : 'text-amber-600 dark:text-amber-400'
+            }`}
+          >
+            {isKm
+              ? `អ្នកកំពុងស្ថិតក្នុងការសាកល្បងឥតគិតថ្លៃ។ នៅសល់ ${subscription.days_remaining_in_trial ?? 0} ថ្ងៃទៀត។`
+              : `You are on free trial. ${subscription.days_remaining_in_trial ?? 0} days remaining.`}
+          </p>
         )}
 
         {/* Metrics Grid */}
@@ -167,7 +173,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
             className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
             onClick={() => setIsPlanModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-2xl w-full p-6 sm:p-7 space-y-5 shadow-none modal-dialog-animate z-10 my-auto">
+          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-5xl w-full p-6 sm:p-8 space-y-6 shadow-2xl shadow-zinc-950/25 dark:shadow-black/60 modal-dialog-animate z-10 my-auto max-h-[90vh] overflow-y-auto">
             {/* Modal Header */}
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div>
@@ -212,7 +218,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
                       : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
                   }`}
                 >
-                  {isKm ? 'ប្រចាំឆ្នាំ (សន្សំ ២០%)' : 'Annual (Save 20%)'}
+                  {isKm ? 'ប្រចាំឆ្នាំ (សន្សំ ៥%)' : 'Annual (Save 5%)'}
                 </button>
               </div>
             </div>
@@ -223,44 +229,80 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
               </div>
             )}
 
-            {/* Plans List */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              {(plans || []).map((p: PlanResponse) => {
+            {/* Plans List (matching Landing Page pricing model) */}
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+              {(plans || []).map((p: PlanResponse, idx: number) => {
                 const isSelected = selectedPlanCode === p.code
-                const price =
-                  billingCycle === 'annual'
-                    ? parseFloat(p.price_usd_annually || '0')
-                    : parseFloat(p.price_usd_monthly || '0')
+                const isCurrent = p.code === subscription.plan?.code
+                const isPopular = p.code === 'standard' || ((plans?.length ?? 0) > 1 && idx === 1)
+                const monthlyPrice = parseFloat(p.price_usd_monthly || '0')
+                const price = billingCycle === 'annual' ? calcAnnualPrice(monthlyPrice) : monthlyPrice
+                const features = getPlanFeatures(p, isKm)
 
                 return (
                   <div
                     key={p.code}
                     onClick={() => setSelectedPlanCode(p.code)}
-                    className={`p-4 rounded-2xl border cursor-pointer transition-all ${
+                    className={`relative p-5 pt-7 rounded-2xl border cursor-pointer transition-all flex flex-col justify-between space-y-4 ${
                       isSelected
-                        ? 'border-emerald-500 bg-emerald-50/20 dark:bg-emerald-950/20 ring-2 ring-emerald-500/20'
-                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700'
+                        ? 'border-emerald-600 bg-emerald-50/20 dark:bg-emerald-950/20 ring-2 ring-emerald-600/25 shadow-lg shadow-emerald-950/10'
+                        : isPopular
+                        ? 'border-emerald-600/50 bg-white dark:bg-zinc-900 hover:border-emerald-600 shadow-md shadow-zinc-900/5'
+                        : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:border-zinc-300 dark:hover:border-zinc-700 shadow-sm'
                     }`}
                   >
-                    <div className="flex justify-between items-center mb-2">
-                      <h4 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">{p.name}</h4>
-                      {isSelected && <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />}
-                    </div>
-                    <div className="mb-2">
-                      <span className="text-xl font-bold text-zinc-950 dark:text-zinc-50 font-mono">
-                        ${price.toFixed(0)}
-                      </span>
-                      <span className="text-[11px] text-zinc-400">
-                        /{billingCycle === 'annual' ? 'yr' : 'mo'}
-                      </span>
-                    </div>
-                    <p className="text-[11px] text-zinc-500 mb-3 min-h-[28px]">{p.description}</p>
-                    <div className="text-[11px] text-zinc-600 dark:text-zinc-400 space-y-1 border-t border-zinc-100 dark:border-zinc-800 pt-2">
-                      <div>
-                        Max Branches: <strong>{p.max_branches}</strong>
+                    {isPopular && (
+                      <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10">
+                        <Badge
+                          variant="brand"
+                          size="md"
+                          className="bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-600 dark:text-white dark:border-emerald-600 px-3.5 py-1 text-xs font-semibold rounded-full shadow-md shadow-emerald-950/20 whitespace-nowrap"
+                        >
+                          {isKm ? 'ពេញនិយម' : 'Popular'}
+                        </Badge>
                       </div>
-                      <div>
-                        Max Staff: <strong>{p.max_staff}</strong>
+                    )}
+
+                    <div className="space-y-3">
+                      <div className="flex justify-between items-center gap-2">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-bold text-base sm:text-lg text-zinc-950 dark:text-zinc-50">
+                            {p.name}
+                          </h4>
+                          {isCurrent && (
+                            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-300">
+                              {isKm ? 'បច្ចុប្បន្ន' : 'Current'}
+                            </span>
+                          )}
+                        </div>
+                        {isSelected && <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />}
+                      </div>
+
+                      {p.description && (
+                        <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
+                          {p.description}
+                        </p>
+                      )}
+
+                      <div className="pt-1 font-mono">
+                        <span className="text-2xl sm:text-3xl font-black text-zinc-950 dark:text-zinc-50">
+                          ${price.toFixed(0)}
+                        </span>
+                        <span className="text-xs sm:text-sm text-zinc-500 font-sans ml-1">
+                          /{billingCycle === 'annual' ? (isKm ? 'ឆ្នាំ' : 'yr') : (isKm ? 'ខែ' : 'mo')}
+                        </span>
+                      </div>
+
+                      <div className="pt-2 space-y-2 border-t border-zinc-100 dark:border-zinc-800">
+                        {features.map((f, fi) => (
+                          <div
+                            key={fi}
+                            className="flex items-start gap-2 text-xs sm:text-sm text-zinc-700 dark:text-zinc-300 font-medium"
+                          >
+                            <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                            <span>{f}</span>
+                          </div>
+                        ))}
                       </div>
                     </div>
                   </div>

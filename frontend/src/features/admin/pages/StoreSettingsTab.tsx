@@ -49,7 +49,7 @@ export const StoreSettingsTab: FC = () => {
 
       {/* Active Branch Overview */}
       {directBranch && (
-        <div className="flex items-center justify-between px-5 py-3 rounded-2xl bg-zinc-50/60 dark:bg-zinc-900/40 border border-zinc-200/80 dark:border-zinc-800/80 text-xs">
+        <div className="flex items-center justify-between px-5 py-3 rounded-2xl bg-zinc-50/60 dark:bg-zinc-900/40 border border-zinc-200/80 dark:border-zinc-800/80 text-xs shadow-md shadow-zinc-900/8 dark:shadow-black/25">
           <div className="flex items-center gap-2">
             <span className="font-medium text-zinc-900 dark:text-zinc-100">
               {language === 'km' ? directBranch.name_km || directBranch.name_en : directBranch.name_en}
@@ -200,7 +200,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
   return (
     <form onSubmit={handleSave} className="w-full space-y-6">
       {/* 1. Store Identity & Logo */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-none">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
         <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40">
           <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
             {language === 'km' ? '១. ព័ត៌មាន និងរូបសញ្ញាហាង (Store Identity & Logo)' : '1. Store Identity & Logo'}
@@ -267,7 +267,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
       </div>
 
       {/* 2. Currency & Exchange Rates */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-none">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
         <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40">
           <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
             {language === 'km' ? '២. រូបិយប័ណ្ណ និងអត្រាប្តូរប្រាក់ (USD / KHR)' : '2. Currency & Exchange Rates'}
@@ -397,7 +397,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
       </div>
 
       {/* 3. Telegram Bot Alert */}
-      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-none">
+      <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
         <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40">
           <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
             {language === 'km' ? '៣. ប្រព័ន្ធជូនដំណឹង Telegram (Bot Alert)' : '3. Telegram Alert Bot'}
@@ -436,7 +436,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
           variant="primary"
           size="sm"
           disabled={isSaving}
-          className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl shadow-none transition-colors"
+          className="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium rounded-xl shadow-lg shadow-emerald-950/25 hover:shadow-xl hover:shadow-emerald-950/30 transition-all"
         >
           {isSaving
             ? (language === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...')

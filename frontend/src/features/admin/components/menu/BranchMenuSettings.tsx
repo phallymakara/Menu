@@ -321,7 +321,7 @@ export const BranchMenuSettings: FC = () => {
     (isFetchingBranchMenu && branchItemsMap.size === 0)
 
   return (
-    <div className="w-full min-h-[420px] p-5 sm:p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col space-y-5 shadow-none">
+    <div className="w-full min-h-[420px] p-5 sm:p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col space-y-5 shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
       {/* Toast Alert Feedback */}
       {feedbackMessage && (
         <div
@@ -365,7 +365,7 @@ export const BranchMenuSettings: FC = () => {
                   )
                 }
               }}
-              className="text-xs sm:text-sm font-medium py-1.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-none cursor-pointer"
+              className="text-xs sm:text-sm font-medium py-1.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-sm cursor-pointer"
             >
               {branches.map((b) => (
                 <option key={b.id} value={b.id}>
@@ -450,7 +450,7 @@ export const BranchMenuSettings: FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isKm ? 'ស្វែងរកមុខម្ហូប...' : 'Search items...'}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-none"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-sm"
                 />
               </div>
             </div>

@@ -216,7 +216,7 @@ export const AdminLayout: FC = () => {
                   : (language === 'km' ? 'ពង្រីកម៉ឺនុយ' : 'Expand sidebar')
               }
               aria-label={desktopSidebarOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-              className="absolute top-5 -right-3.5 z-40 w-7 h-7 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 flex items-center justify-center transition-all cursor-pointer shadow-sm hover:scale-110 active:scale-95"
+              className="absolute top-5 -right-3.5 z-40 w-7 h-7 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-50 flex items-center justify-center transition-all cursor-pointer shadow-md shadow-zinc-900/15 hover:shadow-lg hover:scale-110 active:scale-95"
             >
               {desktopSidebarOpen ? (
                 <ChevronLeft className="w-4 h-4" />

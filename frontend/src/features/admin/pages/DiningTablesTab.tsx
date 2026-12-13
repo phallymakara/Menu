@@ -1417,31 +1417,63 @@ export const DiningTablesTab: FC = () => {
               </button>
             </div>
 
-            <div className="p-6 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white text-zinc-900 space-y-3">
-              <p className="text-xs uppercase tracking-widest text-zinc-500 font-bold">
-                Scan to Order
-              </p>
-              <div className="flex justify-center">
-                <img
-                  src={qrCodes?.get(selectedTableForPrint.id)?.qr_base64}
-                  alt="QR Code"
-                  className="w-40 h-40"
-                />
-              </div>
-              <div>
-                <p className="text-2xl font-black font-mono tracking-tight">
-                  {selectedTableForPrint.table_number}
-                </p>
-                <p className="text-xs text-zinc-500 font-medium">
-                  {selectedTableForPrint.zone_name} • {selectedTableForPrint.capacity} Seats
-                </p>
-                {selectedTableForPrint.qr_token && (
-                  <p className="text-[10px] font-mono text-zinc-400 mt-1 truncate">
-                    Token: ...{selectedTableForPrint.qr_token.slice(-8)}
-                  </p>
-                )}
-              </div>
-            </div>
+            {(() => {
+              const activeBiz = businesses.find((b: any) => b.id === businessId) || businesses[0]
+              const storeLogo = activeBiz?.logo_url || localStorage.getItem('emenu_business_logo')
+              const storeTitle =
+                (language === 'km' && activeBiz?.name_km) ||
+                activeBiz?.name_en ||
+                localStorage.getItem('emenu_business_name_en') ||
+                ''
+
+              return (
+                <div
+                  className={`relative px-6 pb-6 rounded-3xl border-2 border-emerald-600 bg-white text-zinc-900 space-y-3 shadow-md shadow-emerald-950/10 ${
+                    storeLogo ? 'mt-8 pt-10' : 'pt-6'
+                  }`}
+                >
+                  {storeLogo && (
+                    <div className="absolute -top-7 left-1/2 -translate-x-1/2 flex items-center gap-1.5 bg-white px-2">
+                      <span className="w-6 border-t-2 border-dashed border-emerald-600" />
+                      <img
+                        src={storeLogo}
+                        alt={storeTitle || 'Store Logo'}
+                        className="w-14 h-14 rounded-full object-cover border-2 border-emerald-500 p-0.5 bg-white shadow-xs shrink-0"
+                      />
+                      <span className="w-6 border-t-2 border-dashed border-emerald-600" />
+                    </div>
+                  )}
+                  {storeTitle && (
+                    <p className="text-sm font-extrabold text-zinc-900 tracking-tight">
+                      {storeTitle}
+                    </p>
+                  )}
+                  <div className="flex justify-center">
+                    <img
+                      src={qrCodes?.get(selectedTableForPrint.id)?.qr_base64}
+                      alt="QR Code"
+                      className="w-40 h-40"
+                    />
+                  </div>
+                  <div>
+                    <p className="text-2xl font-black font-mono tracking-tight">
+                      Table {selectedTableForPrint.table_number}
+                    </p>
+                    <p className="text-sm sm:text-base uppercase tracking-widest text-emerald-600 font-extrabold mt-1">
+                      Scan to Order
+                    </p>
+                    <p className="text-xs text-zinc-500 font-medium mt-1">
+                      {selectedTableForPrint.zone_name} • {selectedTableForPrint.capacity} Seats
+                    </p>
+                    {selectedTableForPrint.qr_token && (
+                      <p className="text-[10px] font-mono text-zinc-400 mt-1 truncate">
+                        Token: ...{selectedTableForPrint.qr_token.slice(-8)}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )
+            })()}
 
             <div className="flex items-center justify-between gap-2 flex-wrap pt-1">
               <div className="flex items-center gap-1.5">

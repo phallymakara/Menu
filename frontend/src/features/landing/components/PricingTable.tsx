@@ -8,6 +8,7 @@ import { useAuthModalStore } from '@/stores/useAuthModalStore'
 import { usePublicPlans } from '@/features/admin/hooks/useSubscriptionQueries'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
+import { calcAnnualPrice, getPlanFeatures } from '@/lib/planDisplay'
 
 interface DisplayPlan {
   id?: string
@@ -25,9 +26,6 @@ interface DisplayPlan {
   cta_km: string
   isPopular: boolean
 }
-
-const calcAnnualPrice = (monthly: number): number =>
-  Math.round(monthly * 12 * 0.95 * 100) / 100
 
 const FALLBACK_PLANS: DisplayPlan[] = [
   {
@@ -134,67 +132,13 @@ export const PricingTable: FC = () => {
   const plans: DisplayPlan[] =
     dbPlans && dbPlans.length > 0
       ? dbPlans.map((plan, index) => {
-          const flags = (plan.feature_flags as Record<string, boolean>) || {}
           const isPopular =
             plan.code === 'standard' ||
             (dbPlans.length === 3 && index === 1) ||
             (dbPlans.length > 1 && index === 1)
 
-          // Build dynamic feature checklist in English and Khmer
-          const features_en: string[] = []
-          const features_km: string[] = []
-
-          // 1. Branches limit
-          if (plan.max_branches === -1) {
-            features_en.push('Unlimited Branch Outlets')
-            features_km.push('សាខាគ្មានដែនកំណត់')
-          } else {
-            features_en.push(`Up to ${plan.max_branches} Branch Outlets`)
-            features_km.push(`រហូតដល់ ${plan.max_branches} សាខា`)
-          }
-
-          // 2. Staff limit
-          if (plan.max_staff === -1) {
-            features_en.push('Unlimited Staff Accounts')
-            features_km.push('គណនីបុគ្គលិកមិនកំណត់')
-          } else {
-            features_en.push(`Up to ${plan.max_staff} Staff Accounts`)
-            features_km.push(`បុគ្គលិករហូតដល់ ${plan.max_staff} នាក់`)
-          }
-
-          // 3. Feature Gates derived directly from plan flags
-          if (flags.qr_ordering ?? flags.has_qr_ordering) {
-            features_en.push('Bilingual Digital QR Menu & Self-Ordering')
-            features_km.push('មីនុយ QR ពីរសភា & ភ្ញៀវកុម្ម៉ង់ផ្ទាល់ខ្លួន')
-          }
-          if (flags.khqr ?? flags.has_khqr) {
-            features_en.push('Dynamic Bakong KHQR Payments')
-            features_km.push('ទូទាត់បាគង KHQR ស្វ័យប្រវត្តិ')
-          }
-          if (flags.kds ?? flags.has_kds) {
-            features_en.push('Kitchen Display System (KDS)')
-            features_km.push('ប្រព័ន្ធអេក្រង់ផ្ទះបាយ (KDS)')
-          }
-          if (flags.analytics ?? flags.has_analytics) {
-            features_en.push('Advanced Analytics & Sales Reports')
-            features_km.push('ការវិភាគកម្រិតខ្ពស់ & របាយការណ៍លក់')
-          }
-          if (flags.inventory ?? flags.has_inventory) {
-            features_en.push('Multi-Branch Inventory & Stock Alerts')
-            features_km.push('គ្រប់គ្រងស្តុកតាមសាខា & ការជូនដំណឹង')
-          }
-          if (flags.multi_branch ?? flags.multi_branch_reports ?? flags.has_multi_branch) {
-            features_en.push('Multi-Branch Network & Centralized Reports')
-            features_km.push('បណ្តាញពហុសាខា & របាយការណ៍រួម')
-          }
-          if (flags.promotions) {
-            features_en.push('Promotions & Discounts Engine')
-            features_km.push('ប្រព័ន្ធប្រូម៉ូសិន & បញ្ចុះតម្លៃ')
-          }
-          if (flags.api_access ?? flags.has_api_access) {
-            features_en.push('Direct REST API & Webhooks Access')
-            features_km.push('ការតភ្ជាប់ API & Webhooks')
-          }
+          const features_en = getPlanFeatures(plan, false)
+          const features_km = getPlanFeatures(plan, true)
 
           const priceMonthly = Number(plan.price_usd_monthly)
 
@@ -276,8 +220,12 @@ export const PricingTable: FC = () => {
                   }`}
                 >
                   {p.badge && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10">
-                      <Badge variant="brand" size="sm" className="px-3.5 py-1 shadow-sm whitespace-nowrap">
+                    <div className="absolute -top-4 left-1/2 -translate-x-1/2 z-10">
+                      <Badge
+                        variant="brand"
+                        size="md"
+                        className="bg-emerald-600 text-white border-emerald-600 dark:bg-emerald-600 dark:text-white dark:border-emerald-600 px-4 py-1.5 text-xs sm:text-sm font-semibold rounded-full shadow-md shadow-emerald-950/20 whitespace-nowrap"
+                      >
                         {p.badge}
                       </Badge>
                     </div>

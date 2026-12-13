@@ -83,7 +83,7 @@ export const Navbar: FC = () => {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-3 sm:gap-4 justify-self-end">
+        <div className="flex items-center gap-1 sm:gap-1.5 justify-self-end">
           <LanguageSwitcher />
 
           {/* Desktop Auth Buttons */}
@@ -91,7 +91,7 @@ export const Navbar: FC = () => {
             <button
               type="button"
               onClick={openLoginModal}
-              className="inline-flex items-center justify-center min-w-[136px] whitespace-nowrap text-base sm:text-lg font-bold text-zinc-700 hover:text-emerald-600 transition-colors px-4 py-2 -mr-4 rounded-full hover:bg-zinc-100 cursor-pointer"
+              className="inline-flex items-center justify-center whitespace-nowrap text-base sm:text-lg font-bold text-zinc-700 hover:text-emerald-600 transition-colors px-3 py-2 -mr-3 rounded-full hover:bg-zinc-100 cursor-pointer"
             >
               {language === 'km' ? 'ចូលប្រើប្រាស់' : 'Sign In'}
             </button>

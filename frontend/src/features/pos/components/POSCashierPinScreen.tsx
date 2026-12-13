@@ -255,7 +255,7 @@ export const POSCashierPinScreen: FC<POSCashierPinScreenProps> = ({
                 type="button"
                 disabled={isVerifying}
                 onClick={() => handleDigitPress(digit)}
-                className="h-14 sm:h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-700/80 active:scale-95 transition-all text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 shadow-sm flex items-center justify-center select-none"
+                className="h-14 sm:h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/60 hover:bg-zinc-100 dark:hover:bg-zinc-700/80 active:scale-95 transition-all text-xl sm:text-2xl font-bold text-zinc-900 dark:text-zinc-100 shadow-md hover:shadow-lg flex items-center justify-center select-text"
               >
                 {digit}
               </button>
@@ -266,7 +266,7 @@ export const POSCashierPinScreen: FC<POSCashierPinScreenProps> = ({
               type="button"
               disabled={isVerifying || pin.length === 0}
               onClick={handleClear}
-              className="h-14 sm:h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-800/30 hover:bg-zinc-200 dark:hover:bg-zinc-800 active:scale-95 transition-all text-xs sm:text-sm font-bold text-zinc-500 dark:text-zinc-400 flex items-center justify-center select-none disabled:opacity-40 disabled:hover:scale-100"
+              className="h-14 sm:h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-800/30 hover:bg-zinc-200 dark:hover:bg-zinc-800 active:scale-95 transition-all text-xs sm:text-sm font-bold text-zinc-500 dark:text-zinc-400 shadow-md hover:shadow-lg flex items-center justify-center select-text disabled:opacity-40 disabled:hover:scale-100"
               title={language === 'km' ? 'សម្អាតទាំងអស់' : 'Clear all'}
             >
               {language === 'km' ? 'សម្អាត' : 'Clear'}
@@ -287,7 +287,7 @@ export const POSCashierPinScreen: FC<POSCashierPinScreenProps> = ({
               type="button"
               disabled={isVerifying || pin.length === 0}
               onClick={handleBackspace}
-              className="h-14 sm:h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-800/30 hover:bg-zinc-200 dark:hover:bg-zinc-800 active:scale-95 transition-all text-zinc-700 dark:text-zinc-300 flex items-center justify-center select-none disabled:opacity-40 disabled:hover:scale-100"
+              className="h-14 sm:h-16 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-100/60 dark:bg-zinc-800/30 hover:bg-zinc-200 dark:hover:bg-zinc-800 active:scale-95 transition-all text-zinc-700 dark:text-zinc-300 shadow-md hover:shadow-lg flex items-center justify-center select-text disabled:opacity-40 disabled:hover:scale-100"
               title={language === 'km' ? 'លុបមួយខ្ទង់' : 'Backspace'}
             >
               <Delete className="w-5 h-5" />

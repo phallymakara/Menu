@@ -63,8 +63,8 @@ export const POSTableCard: FC<POSTableCardProps> = ({
   return (
     <div
       className={`relative flex flex-col justify-between rounded-[18px] sm:rounded-[20px] border ${
-        isSelected ? selectedStyle : `${borderColor} shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700`
-      } bg-white dark:bg-zinc-900 transition-all duration-200 overflow-hidden select-none`}
+        isSelected ? selectedStyle : `${borderColor} shadow-md shadow-zinc-900/8 dark:shadow-black/30 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700`
+      } bg-white dark:bg-zinc-900 transition-all duration-200 overflow-hidden select-text`}
     >
       <div>
         {/* 1. Top Visual Container - compact aspect-[16/8.5] */}
@@ -110,7 +110,7 @@ export const POSTableCard: FC<POSTableCardProps> = ({
               onSelect(table)
             }
           }}
-          className={`w-full py-1.5 px-2 rounded-lg sm:rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all active:scale-[0.98] shadow-xs ${
+          className={`w-full py-1.5 px-2 rounded-lg sm:rounded-xl text-[11px] font-bold flex items-center justify-center gap-1 transition-all active:scale-[0.98] shadow-md hover:shadow-lg select-text cursor-pointer ${
             isAvailable
               ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
               : isOccupied

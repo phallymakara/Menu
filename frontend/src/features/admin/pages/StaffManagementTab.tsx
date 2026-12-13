@@ -10,6 +10,7 @@ import {
   Search,
   ShieldCheck,
   Info,
+  MoreHorizontal,
 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -23,7 +24,11 @@ import {
   useRevokeStaffMember,
   type InviteResponse,
 } from '../hooks/useStaffQueries'
-import { StaffMemberDetailModal } from '../components/staff/StaffMemberDetailModal'
+import {
+  StaffMemberDetailModal,
+  getAnchoredModalStyle,
+  type AnchorRect,
+} from '../components/staff/StaffMemberDetailModal'
 import { StaffInvitationSuccessModal } from '../components/staff/StaffInvitationSuccessModal'
 import { useUploadMedia } from '../hooks/useMediaQueries'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'
@@ -42,6 +47,40 @@ interface BranchOption {
   name_en: string
   name_km: string
 }
+
+/** Custom emerald-branded icon for the POS Order Permissions modal header. */
+const PosPermissionsBrandIcon: FC = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className="w-6 h-6 shrink-0"
+    aria-hidden="true"
+  >
+    {/* Shield / POS Ticket Guard */}
+    <path
+      d="M12 3.2L5.2 5.9v5.4c0 4.3 2.9 8.1 6.8 9.5 3.9-1.4 6.8-5.2 6.8-9.5V5.9L12 3.2z"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    {/* Checkmark inside Shield */}
+    <path
+      d="M9.1 12.1l2 2 3.9-4.1"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Brand Control Dot */}
+    <circle
+      cx="17.8"
+      cy="6.2"
+      r="2"
+      className="fill-emerald-500 stroke-white dark:stroke-zinc-950"
+      strokeWidth="1.2"
+    />
+  </svg>
+)
 
 export const StaffManagementTab: FC = () => {
   const { language } = useLanguageStore()
@@ -65,6 +104,17 @@ export const StaffManagementTab: FC = () => {
   const [creationMode, setCreationMode] = useState<'invite_link' | 'direct'>('invite_link')
   const [createdInvite, setCreatedInvite] = useState<InviteResponse | null>(null)
   const [selectedDetailMemberId, setSelectedDetailMemberId] = useState<string | null>(null)
+  const [detailAnchorRect, setDetailAnchorRect] = useState<AnchorRect | null>(null)
+  const [permissionsAnchorRect, setPermissionsAnchorRect] = useState<AnchorRect | null>(null)
+  const [openActionMenu, setOpenActionMenu] = useState<{
+    staff: StaffMember
+    anchorRect: AnchorRect
+  } | null>(null)
+  const [deleteConfirmTarget, setDeleteConfirmTarget] = useState<{
+    staff: StaffMember
+    anchorRect: AnchorRect
+  } | null>(null)
+  const [isDeletingStaff, setIsDeletingStaff] = useState(false)
   const [revealedPins, setRevealedPins] = useState<Record<string, boolean>>({})
   const [selectedStaffIdForPhoto, setSelectedStaffIdForPhoto] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
@@ -159,7 +209,7 @@ export const StaffManagementTab: FC = () => {
       const branchObj = branches.find((b) => b.id === staff.branch_id)
       const branchMatch = branchObj
         ? (branchObj.name_en && branchObj.name_en.toLowerCase().includes(q)) ||
-          (branchObj.name_km && branchObj.name_km.includes(q))
+        (branchObj.name_km && branchObj.name_km.includes(q))
         : false
       return nameMatch || emailMatch || phoneMatch || roleMatch || branchMatch
     })
@@ -321,19 +371,20 @@ export const StaffManagementTab: FC = () => {
   }
 
   // 4. Delete / Revoke Staff Member
-  const handleDeleteStaff = async (memberId: string) => {
-    if (!isUuid(memberId)) return
+  const handleConfirmDeleteStaff = async () => {
+    const memberId = deleteConfirmTarget?.staff.id
+    if (!memberId || !isUuid(memberId)) return
 
-    if (!confirm(language === 'km' ? 'តើអ្នកប្រាកដជាចង់លុបបុគ្គលិកនេះទេ?' : 'Are you sure you want to remove this staff member?')) {
-      return
-    }
-
+    setIsDeletingStaff(true)
     try {
       if (isUuid(orgId)) {
         await revokeStaffMutation.mutateAsync(memberId)
       }
+      setDeleteConfirmTarget(null)
     } catch {
       alert(language === 'km' ? 'មិនអាចលុបបុគ្គលិកបានទេ' : 'Failed to delete staff member')
+    } finally {
+      setIsDeletingStaff(false)
     }
   }
 
@@ -375,7 +426,7 @@ export const StaffManagementTab: FC = () => {
   }
 
   return (
-    <div className="space-y-4 w-full max-w-7xl mx-auto">
+    <div className="space-y-4 w-full max-w-7xl mx-auto h-full min-h-0 flex flex-col">
       {/* Hidden File input for changing photo directly on row */}
       <input
         id="change-staff-avatar-input"
@@ -386,7 +437,7 @@ export const StaffManagementTab: FC = () => {
       />
 
       {/* Primary Actions & Search Bar */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-start gap-3">
+      <div className="shrink-0 flex flex-col sm:flex-row sm:items-center justify-start gap-3">
         <Button
           type="button"
           variant="primary"
@@ -459,158 +510,181 @@ export const StaffManagementTab: FC = () => {
           </p>
         </div>
       ) : (
-        <div className="space-y-1.5 w-full max-h-[calc(100vh-13rem)] sm:max-h-[calc(100vh-10.5rem)] overflow-y-auto overflow-x-auto pb-2 pr-1.5 sm:pr-2 scroll-smooth">
-          {filteredStaffList.map((staff) => {
-            const isPinVisible = !!revealedPins[staff.id]
-            const branchObj = branches.find((b) => b.id === staff.branch_id)
-
-            return (
-              <div
-                key={staff.id}
-                className="w-full min-w-[920px] px-4 py-1.5 sm:px-6 sm:py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 grid grid-cols-[minmax(240px,1.5fr)_minmax(220px,1.4fr)_minmax(140px,1.1fr)_minmax(150px,1.1fr)_minmax(90px,auto)_84px] items-center gap-3 sm:gap-4 hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors shadow-none"
-              >
-                {/* 1. Identity & Role under Name (Clean text, no badge container) */}
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="relative group shrink-0">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-zinc-700 dark:text-zinc-200 font-normal text-sm sm:text-base">
-                      {staff.avatar_url ? (
-                        <img
-                          src={staff.avatar_url}
-                          alt={staff.full_name}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        staff.full_name.charAt(0).toUpperCase()
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSelectedStaffIdForPhoto(staff.id)
-                        document.getElementById('change-staff-avatar-input')?.click()
-                      }}
-                      className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white cursor-pointer shadow-none"
-                      title={language === 'km' ? 'ប្តូររូបថត' : 'Change photo'}
-                    >
-                      <Camera className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <div className="font-normal text-base sm:text-lg text-zinc-950 dark:text-zinc-50 truncate leading-tight">
-                      {staff.full_name}
-                    </div>
-                    {/* Role directly as clean text without container badge */}
-                    <div className="text-xs sm:text-sm font-normal text-zinc-500 dark:text-zinc-400 truncate leading-none">
-                      {staff.is_owner || staff.role?.toUpperCase() === 'OWNER'
-                        ? language === 'km'
-                          ? 'ម្ចាស់ហាង (Owner)'
-                          : 'Owner'
-                        : staff.role?.toUpperCase() === 'MANAGER'
+        <div className="flex-1 min-h-0 flex flex-col w-full rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
+          <div className="flex-1 min-h-0 w-full overflow-auto">
+            <table className="w-full min-w-[920px] text-left border-collapse">
+              <thead className="sticky top-0 z-10 bg-zinc-50/95 dark:bg-zinc-900/95 backdrop-blur-xs border-b border-zinc-200/80 dark:border-zinc-800 text-zinc-600 dark:text-zinc-300 uppercase text-sm tracking-wide">
+                <tr>
+                  <th className="py-3 pl-5 pr-4 font-semibold whitespace-nowrap">
+                    {language === 'km' ? 'បុគ្គលិក' : 'Staff Member'}
+                  </th>
+                  <th className="py-3 px-4 font-semibold whitespace-nowrap">
+                    {language === 'km' ? 'អ៊ីមែល' : 'Email'}
+                  </th>
+                  <th className="py-3 px-4 font-semibold whitespace-nowrap">
+                    {language === 'km' ? 'លេខទូរស័ព្ទ' : 'Phone'}
+                  </th>
+                  <th className="py-3 px-4 font-semibold whitespace-nowrap">
+                    {language === 'km' ? 'សាខា' : 'Branch'}
+                  </th>
+                  <th className="py-3 px-4 font-semibold whitespace-nowrap w-44">
+                    {language === 'km' ? 'លេខកូដ PIN' : 'POS PIN'}
+                  </th>
+                  <th className="py-3 pl-4 pr-5 font-semibold text-right whitespace-nowrap">
+                    {language === 'km' ? 'សកម្មភាព' : 'Actions'}
+                  </th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60">
+                {filteredStaffList.map((staff) => {
+                  const isPinVisible = !!revealedPins[staff.id]
+                  const branchObj = branches.find((b) => b.id === staff.branch_id)
+                  const roleUpper = staff.role?.toUpperCase()
+                  const roleLabel =
+                    staff.is_owner || roleUpper === 'OWNER'
+                      ? language === 'km'
+                        ? 'ម្ចាស់ហាង (Owner)'
+                        : 'Owner'
+                      : roleUpper === 'MANAGER'
                         ? language === 'km'
                           ? 'អ្នកគ្រប់គ្រង (Manager)'
                           : 'Manager'
-                        : staff.role?.toUpperCase() === 'CASHIER'
-                        ? language === 'km'
-                          ? 'បេឡា (Cashier)'
-                          : 'Cashier'
-                        : staff.role?.toUpperCase() === 'WAITER'
-                        ? language === 'km'
-                          ? 'អ្នករត់តុ (Waiter)'
-                          : 'Waiter'
-                        : staff.role?.toUpperCase() === 'KITCHEN' || staff.role?.toUpperCase() === 'CHEF'
-                        ? language === 'km'
-                          ? 'ចុងភៅ (Kitchen)'
-                          : 'Kitchen'
-                        : staff.role?.toUpperCase() === 'INVENTORY'
-                        ? language === 'km'
-                          ? 'គ្រប់គ្រងស្តុក (Inventory)'
-                          : 'Inventory'
-                        : staff.role?.toUpperCase() === 'MENU_EDITOR'
-                        ? language === 'km'
-                          ? 'រៀបចំម៉ឺនុយ (Menu Editor)'
-                          : 'Menu Editor'
-                        : staff.role?.toUpperCase() === 'REPORT_VIEWER'
-                        ? language === 'km'
-                          ? 'មើលរបាយការណ៍ (Report Viewer)'
-                          : 'Report Viewer'
-                        : staff.role}
-                    </div>
-                  </div>
-                </div>
+                        : roleUpper === 'CASHIER'
+                          ? language === 'km'
+                            ? 'បេឡា (Cashier)'
+                            : 'Cashier'
+                          : roleUpper === 'WAITER'
+                            ? language === 'km'
+                              ? 'អ្នករត់តុ (Waiter)'
+                              : 'Waiter'
+                            : roleUpper === 'KITCHEN' || roleUpper === 'CHEF'
+                              ? language === 'km'
+                                ? 'ចុងភៅ (Kitchen)'
+                                : 'Kitchen'
+                              : roleUpper === 'INVENTORY'
+                                ? language === 'km'
+                                  ? 'គ្រប់គ្រងស្តុក (Inventory)'
+                                  : 'Inventory'
+                                : roleUpper === 'MENU_EDITOR'
+                                  ? language === 'km'
+                                    ? 'រៀបចំម៉ឺនុយ (Menu Editor)'
+                                    : 'Menu Editor'
+                                  : roleUpper === 'REPORT_VIEWER'
+                                    ? language === 'km'
+                                      ? 'មើលរបាយការណ៍ (Report Viewer)'
+                                      : 'Report Viewer'
+                                    : staff.role
 
-                {/* 2. Email Column - Clean text, enlarged */}
-                <div className="text-base sm:text-lg text-zinc-800 dark:text-zinc-200 min-w-0 truncate font-normal">
-                  {staff.email || '—'}
-                </div>
-
-                {/* 3. Phone Column - Clean text, enlarged */}
-                <div className="text-sm sm:text-base text-zinc-800 dark:text-zinc-200 min-w-0 truncate font-mono font-normal">
-                  {staff.phone || '—'}
-                </div>
-
-                {/* 4. Branch Assignment - Clean text, enlarged */}
-                <div className="text-sm sm:text-base text-zinc-800 dark:text-zinc-200 min-w-0 truncate font-normal">
-                  {branchObj ? (language === 'km' ? branchObj.name_km : branchObj.name_en) : '—'}
-                </div>
-
-                {/* 5. POS PIN Code with Reveal Toggle - Clean text, enlarged */}
-                <div className="flex items-center gap-2">
-                  <span className="text-base sm:text-lg font-mono font-normal tracking-widest text-zinc-800 dark:text-zinc-200">
-                    {isPinVisible ? staff.pos_pin || (language === 'km' ? 'មិនទាន់កំណត់' : 'Not set') : '••••'}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => togglePinVisibility(staff.id)}
-                    className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer shadow-none"
-                    title={isPinVisible ? 'Hide PIN' : 'Show PIN'}
-                  >
-                    {isPinVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-
-                {/* 6. Action: Details, Permissions Shield & Delete Buttons */}
-                <div className="flex items-center justify-end gap-1">
-                  <button
-                    type="button"
-                    onClick={() => setSelectedDetailMemberId(staff.id)}
-                    className="p-1.5 text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors rounded-full hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer shadow-none"
-                    title={language === 'km' ? 'មើលព័ត៌មានលម្អិត' : 'View Profile Details'}
-                  >
-                    <Info className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setPermissionsStaff(staff)
-                      const isLead = staff.is_owner || staff.role === 'OWNER' || staff.role === 'MANAGER'
-                      setPermissionsForm({
-                        can_void_item: staff.pos_permissions?.can_void_item ?? isLead,
-                        can_cancel_order: staff.pos_permissions?.can_cancel_order ?? isLead,
-                        can_override_price: staff.pos_permissions?.can_override_price ?? isLead,
-                      })
-                    }}
-                    className="p-1.5 text-zinc-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors rounded-full hover:bg-emerald-50 dark:hover:bg-emerald-950/30 cursor-pointer shadow-none"
-                    title={language === 'km' ? 'សិទ្ធិគ្រប់គ្រងការកម្ម៉ង់ (Permissions)' : 'Order Permissions'}
-                  >
-                    <ShieldCheck className="w-4 h-4" />
-                  </button>
-                  {!staff.is_owner ? (
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteStaff(staff.id)}
-                      className="p-1.5 text-zinc-400 hover:text-red-600 transition-colors rounded-full hover:bg-red-50 dark:hover:bg-red-950/30 cursor-pointer shadow-none"
-                      title={language === 'km' ? 'លុបគណនី' : 'Delete staff'}
+                  return (
+                    <tr
+                      key={staff.id}
+                      className="hover:bg-zinc-50/70 dark:hover:bg-zinc-900/40 transition-colors"
                     >
-                      <Trash2 className="w-4 h-4" />
-                    </button>
-                  ) : (
-                    <span className="w-7" />
-                  )}
-                </div>
-              </div>
-            )
-          })}
+                      {/* 1. Identity & Role */}
+                      <td className="py-3 pl-5 pr-4">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="relative group shrink-0">
+                            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-zinc-200 dark:border-zinc-700 bg-zinc-100 dark:bg-zinc-800 overflow-hidden flex items-center justify-center text-zinc-700 dark:text-zinc-200 font-semibold text-sm">
+                              {staff.avatar_url ? (
+                                <img
+                                  src={staff.avatar_url}
+                                  alt={staff.full_name}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                staff.full_name.charAt(0).toUpperCase()
+                              )}
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedStaffIdForPhoto(staff.id)
+                                document.getElementById('change-staff-avatar-input')?.click()
+                              }}
+                              className="absolute inset-0 bg-black/50 rounded-full flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity text-white cursor-pointer"
+                              title={language === 'km' ? 'ប្តូររូបថត' : 'Change photo'}
+                            >
+                              <Camera className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+
+                          <div className="min-w-0">
+                            <div className="font-semibold text-sm sm:text-base text-zinc-950 dark:text-zinc-50 truncate leading-tight">
+                              {staff.full_name}
+                            </div>
+                            <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
+                              {roleLabel}
+                            </div>
+                          </div>
+                        </div>
+                      </td>
+
+                      {/* 2. Email */}
+                      <td className="py-3 px-4 text-sm text-zinc-700 dark:text-zinc-300 truncate max-w-[240px]">
+                        {staff.email || '—'}
+                      </td>
+
+                      {/* 3. Phone */}
+                      <td className="py-3 px-4 text-sm text-zinc-700 dark:text-zinc-300 font-mono whitespace-nowrap">
+                        {staff.phone || '—'}
+                      </td>
+
+                      {/* 4. Branch */}
+                      <td className="py-3 px-4 text-sm text-zinc-700 dark:text-zinc-300 whitespace-nowrap">
+                        {branchObj ? (language === 'km' ? branchObj.name_km || branchObj.name_en : branchObj.name_en) : '—'}
+                      </td>
+
+                      {/* 5. POS PIN */}
+                      <td className="py-3 px-4 whitespace-nowrap w-44">
+                        <div className="inline-flex items-center gap-2">
+                          <span
+                            className={`inline-block w-28 truncate ${
+                              isPinVisible && !staff.pos_pin
+                                ? 'text-xs font-sans tracking-normal text-zinc-400 dark:text-zinc-500'
+                                : 'text-sm font-mono tracking-widest text-zinc-800 dark:text-zinc-200'
+                            }`}
+                          >
+                            {isPinVisible ? staff.pos_pin || (language === 'km' ? 'មិនទាន់កំណត់' : 'Not set') : '••••'}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => togglePinVisibility(staff.id)}
+                            className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                            title={isPinVisible ? 'Hide PIN' : 'Show PIN'}
+                          >
+                            {isPinVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          </button>
+                        </div>
+                      </td>
+
+                      {/* 6. Actions */}
+                      <td className="py-3 pl-4 pr-5 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            const rect = e.currentTarget.getBoundingClientRect()
+                            const anchorRect: AnchorRect = {
+                              top: rect.top,
+                              bottom: rect.bottom,
+                              left: rect.left,
+                              right: rect.right,
+                            }
+                            setOpenActionMenu((prev) =>
+                              prev?.staff.id === staff.id ? null : { staff, anchorRect }
+                            )
+                          }}
+                          className="p-1.5 text-zinc-500 hover:text-zinc-900 dark:text-zinc-400 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-800 rounded-full transition-colors cursor-pointer"
+                          title={language === 'km' ? 'សកម្មភាព' : 'Actions'}
+                        >
+                          <MoreHorizontal className="w-4 h-4" />
+                        </button>
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
         </div>
       )}
 
@@ -641,22 +715,20 @@ export const StaffManagementTab: FC = () => {
               <button
                 type="button"
                 onClick={() => setCreationMode('invite_link')}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all ${
-                  creationMode === 'invite_link'
-                    ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                    : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
-                }`}
+                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all ${creationMode === 'invite_link'
+                  ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                  }`}
               >
                 {language === 'km' ? 'តំណអញ្ជើញ (Link)' : 'Invitation Link'}
               </button>
               <button
                 type="button"
                 onClick={() => setCreationMode('direct')}
-                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all ${
-                  creationMode === 'direct'
-                    ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
-                    : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
-                }`}
+                className={`flex-1 py-1.5 px-3 rounded-lg text-xs font-semibold transition-all ${creationMode === 'direct'
+                  ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 shadow-xs'
+                  : 'text-zinc-500 hover:text-zinc-700 dark:hover:text-zinc-300'
+                  }`}
               >
                 {language === 'km' ? 'បង្កើតផ្ទាល់ (Password)' : 'Direct Password'}
               </button>
@@ -726,9 +798,8 @@ export const StaffManagementTab: FC = () => {
                       setFormErrors((prev) => ({ ...prev, full_name: '' }))
                     }
                   }}
-                  className={`w-full px-4 py-2.5 rounded-full border ${
-                    formErrors.full_name ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'
-                  } bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all`}
+                  className={`w-full px-4 py-2.5 rounded-full border ${formErrors.full_name ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'
+                    } bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all`}
                 />
                 {formErrors.full_name && (
                   <p className="text-xs text-red-500 mt-1">{formErrors.full_name}</p>
@@ -752,9 +823,8 @@ export const StaffManagementTab: FC = () => {
                         setFormErrors((prev) => ({ ...prev, phone: '' }))
                       }
                     }}
-                    className={`w-full px-4 py-2.5 rounded-full border ${
-                      formErrors.phone ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'
-                    } bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all`}
+                    className={`w-full px-4 py-2.5 rounded-full border ${formErrors.phone ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'
+                      } bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all`}
                   />
                 </div>
 
@@ -811,9 +881,8 @@ export const StaffManagementTab: FC = () => {
                         setFormErrors((prev) => ({ ...prev, pin_code: '' }))
                       }
                     }}
-                    className={`w-full px-4 py-2.5 rounded-full border ${
-                      formErrors.pin_code ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'
-                    } bg-transparent text-sm font-mono tracking-widest focus:outline-none focus:border-emerald-600 transition-all`}
+                    className={`w-full px-4 py-2.5 rounded-full border ${formErrors.pin_code ? 'border-red-500' : 'border-zinc-200 dark:border-zinc-700'
+                      } bg-transparent text-sm font-mono tracking-widest focus:outline-none focus:border-emerald-600 transition-all`}
                   />
                   {formErrors.pin_code && (
                     <p className="text-xs text-red-500 mt-1">{formErrors.pin_code}</p>
@@ -880,142 +949,274 @@ export const StaffManagementTab: FC = () => {
       )}
 
       {/* Modal: Staff POS Order Permissions */}
-      {permissionsStaff && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs transition-opacity"
-            onClick={() => !isSavingPermissions && setPermissionsStaff(null)}
-          />
-          <div className="relative w-full max-w-md bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-5 z-10 my-auto shadow-none">
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-900">
-              <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center">
-                  <ShieldCheck className="w-5 h-5" />
+      {permissionsStaff && (() => {
+        const anchoredStyle = getAnchoredModalStyle(permissionsAnchorRect, 440)
+        const closePermissions = () => {
+          if (isSavingPermissions) return
+          setPermissionsStaff(null)
+          setPermissionsAnchorRect(null)
+        }
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div
+              className={`fixed inset-0 transition-opacity ${anchoredStyle ? 'bg-black/20' : 'bg-black/50 backdrop-blur-xs'
+                }`}
+              onClick={closePermissions}
+            />
+            <div
+              style={anchoredStyle}
+              className={`relative w-full max-w-md bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-5 z-10 ${anchoredStyle ? 'shadow-2xl shadow-zinc-900/15 dark:shadow-black/50' : 'my-auto shadow-none'
+                }`}
+            >
+              <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-900">
+                <div className="flex items-center gap-2.5">
+                  <PosPermissionsBrandIcon />
+                  <div>
+                    <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100">
+                      {language === 'km' ? 'សិទ្ធិគ្រប់គ្រងការកម្ម៉ង់ (POS)' : 'Order & POS Permissions'}
+                    </h3>
+                    <p className="text-xs text-zinc-500">
+                      {permissionsStaff.full_name} ({permissionsStaff.role})
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100">
-                    {language === 'km' ? 'សិទ្ធិគ្រប់គ្រងការកម្ម៉ង់ (POS)' : 'Order & POS Permissions'}
+                <button
+                  type="button"
+                  onClick={closePermissions}
+                  disabled={isSavingPermissions}
+                  className="p-1 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              <div className="space-y-3">
+                {/* Toggle 1: can_void_item */}
+                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
+                  <div className="space-y-0.5">
+                    <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      {language === 'km' ? 'លុបមុខម្ហូប (Void Items)' : 'Can Void Items'}
+                    </div>
+                    <div className="text-[11px] text-zinc-500">
+                      {language === 'km'
+                        ? 'អនុញ្ញាតឱ្យលុបមុខម្ហូបចេញពីការកម្ម៉ង់ដែលបានផ្ញើរួច'
+                        : 'Allow removing ordered items from active tickets'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPermissionsForm((prev) => ({ ...prev, can_void_item: !prev.can_void_item }))
+                    }
+                    className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${permissionsForm.can_void_item ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
+                      }`}
+                  >
+                    <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
+                  </button>
+                </div>
+
+                {/* Toggle 2: can_cancel_order */}
+                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
+                  <div className="space-y-0.5">
+                    <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      {language === 'km' ? 'បោះបង់ការកម្ម៉ង់ (Cancel Orders)' : 'Can Cancel Orders'}
+                    </div>
+                    <div className="text-[11px] text-zinc-500">
+                      {language === 'km'
+                        ? 'អនុញ្ញាតឱ្យលុបចោលការកម្ម៉ង់ទាំងមូល'
+                        : 'Allow cancelling entire open or unpaid orders'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPermissionsForm((prev) => ({ ...prev, can_cancel_order: !prev.can_cancel_order }))
+                    }
+                    className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${permissionsForm.can_cancel_order ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
+                      }`}
+                  >
+                    <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
+                  </button>
+                </div>
+
+                {/* Toggle 3: can_override_price */}
+                <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
+                  <div className="space-y-0.5">
+                    <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                      {language === 'km' ? 'កែប្រែតម្លៃមុខម្ហូប (Override Prices)' : 'Can Override Prices'}
+                    </div>
+                    <div className="text-[11px] text-zinc-500">
+                      {language === 'km'
+                        ? 'អនុញ្ញាតឱ្យកែសម្រួលតម្លៃមុខម្ហូបដោយដៃនៅលើ POS'
+                        : 'Allow manually editing item prices on POS checkout'}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setPermissionsForm((prev) => ({ ...prev, can_override_price: !prev.can_override_price }))
+                    }
+                    className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${permissionsForm.can_override_price ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
+                      }`}
+                  >
+                    <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-900">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSavingPermissions}
+                  onClick={closePermissions}
+                  className="rounded-full text-xs font-medium px-4 py-2 border-zinc-200 dark:border-zinc-800"
+                >
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSavingPermissions}
+                  onClick={handleSavePermissions}
+                  className="rounded-full text-xs font-semibold px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {isSavingPermissions ? (
+                    <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
+                  ) : null}
+                  {language === 'km' ? 'រក្សាទុកការកំណត់' : 'Save Permissions'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* Three-Dot Row Actions Popover */}
+      {openActionMenu && (() => {
+        const { staff, anchorRect } = openActionMenu
+        const menuStyle = getAnchoredModalStyle(anchorRect, 240)
+        return (
+          <div className="fixed inset-0 z-50">
+            <div
+              className="fixed inset-0 bg-transparent"
+              onClick={() => setOpenActionMenu(null)}
+            />
+            <div
+              style={menuStyle}
+              className="bg-white dark:bg-zinc-950 rounded-2xl border border-zinc-200 dark:border-zinc-800 p-1.5 shadow-xl shadow-zinc-900/12 dark:shadow-black/50 z-10 space-y-0.5"
+            >
+              <button
+                type="button"
+                onClick={() => {
+                  setDetailAnchorRect(anchorRect)
+                  setSelectedDetailMemberId(staff.id)
+                  setOpenActionMenu(null)
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+              >
+                <Info className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>{language === 'km' ? 'មើលព័ត៌មានលម្អិត' : 'View Profile Details'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  const isLead = staff.is_owner || staff.role === 'OWNER' || staff.role === 'MANAGER'
+                  setPermissionsAnchorRect(anchorRect)
+                  setPermissionsStaff(staff)
+                  setPermissionsForm({
+                    can_void_item: staff.pos_permissions?.can_void_item ?? isLead,
+                    can_cancel_order: staff.pos_permissions?.can_cancel_order ?? isLead,
+                    can_override_price: staff.pos_permissions?.can_override_price ?? isLead,
+                  })
+                  setOpenActionMenu(null)
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+              >
+                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>{language === 'km' ? 'សិទ្ធិគ្រប់គ្រងការកម្ម៉ង់ (POS)' : 'Order Permissions'}</span>
+              </button>
+
+              {!staff.is_owner && (
+                <>
+                  <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDeleteConfirmTarget({ staff, anchorRect })
+                      setOpenActionMenu(null)
+                    }}
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4 shrink-0" />
+                    <span>{language === 'km' ? 'លុបគណនី' : 'Delete Staff'}</span>
+                  </button>
+                </>
+              )}
+            </div>
+          </div>
+        )
+      })()}
+
+      {/* Delete Staff Confirmation Container */}
+      {deleteConfirmTarget && (() => {
+        const anchoredStyle = getAnchoredModalStyle(deleteConfirmTarget.anchorRect, 360)
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className="fixed inset-0 bg-black/20 transition-opacity"
+              onClick={() => !isDeletingStaff && setDeleteConfirmTarget(null)}
+            />
+            <div
+              style={anchoredStyle}
+              className="relative w-full max-w-sm bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 z-10 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate"
+            >
+              <div className="flex items-start gap-3">
+                <div className="w-10 h-10 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
+                  <Trash2 className="w-5 h-5" />
+                </div>
+                <div className="min-w-0 flex-1 space-y-1">
+                  <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+                    {language === 'km' ? 'បញ្ជាក់ការលុបបុគ្គលិក' : 'Confirm Delete Staff'}
                   </h3>
-                  <p className="text-xs text-zinc-500">
-                    {permissionsStaff.full_name} ({permissionsStaff.role})
+                  <p className="text-xs sm:text-sm text-zinc-500 dark:text-zinc-400 leading-relaxed">
+                    {language === 'km'
+                      ? `តើអ្នកប្រាកដជាចង់លុប "${deleteConfirmTarget.staff.full_name}" ចេញពីប្រព័ន្ធមែនទេ?`
+                      : `Are you sure you want to remove "${deleteConfirmTarget.staff.full_name}"?`}
                   </p>
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => setPermissionsStaff(null)}
-                disabled={isSavingPermissions}
-                className="p-1 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
 
-            <div className="space-y-3">
-              {/* Toggle 1: can_void_item */}
-              <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
-                <div className="space-y-0.5">
-                  <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    {language === 'km' ? 'លុបមុខម្ហូប (Void Items)' : 'Can Void Items'}
-                  </div>
-                  <div className="text-[11px] text-zinc-500">
-                    {language === 'km'
-                      ? 'អនុញ្ញាតឱ្យលុបមុខម្ហូបចេញពីការកម្ម៉ង់ដែលបានផ្ញើរួច'
-                      : 'Allow removing ordered items from active tickets'}
-                  </div>
-                </div>
-                <button
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-900">
+                <Button
                   type="button"
-                  onClick={() =>
-                    setPermissionsForm((prev) => ({ ...prev, can_void_item: !prev.can_void_item }))
-                  }
-                  className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${
-                    permissionsForm.can_void_item ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
-                  }`}
+                  variant="outline"
+                  size="sm"
+                  disabled={isDeletingStaff}
+                  onClick={() => setDeleteConfirmTarget(null)}
+                  className="rounded-full text-xs font-medium px-4 py-2 border-zinc-200 dark:border-zinc-800"
                 >
-                  <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
-                </button>
-              </div>
-
-              {/* Toggle 2: can_cancel_order */}
-              <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
-                <div className="space-y-0.5">
-                  <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    {language === 'km' ? 'បោះបង់ការកម្ម៉ង់ (Cancel Orders)' : 'Can Cancel Orders'}
-                  </div>
-                  <div className="text-[11px] text-zinc-500">
-                    {language === 'km'
-                      ? 'អនុញ្ញាតឱ្យលុបចោលការកម្ម៉ង់ទាំងមូល'
-                      : 'Allow cancelling entire open or unpaid orders'}
-                  </div>
-                </div>
-                <button
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
                   type="button"
-                  onClick={() =>
-                    setPermissionsForm((prev) => ({ ...prev, can_cancel_order: !prev.can_cancel_order }))
-                  }
-                  className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${
-                    permissionsForm.can_cancel_order ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
-                  }`}
+                  variant="primary"
+                  size="sm"
+                  disabled={isDeletingStaff}
+                  onClick={handleConfirmDeleteStaff}
+                  className="rounded-full text-xs font-semibold px-4 py-2 bg-red-600 hover:bg-red-700 text-white shadow-md shadow-red-950/20"
                 >
-                  <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
-                </button>
+                  {isDeletingStaff ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
+                  {language === 'km' ? 'លុបបុគ្គលិក' : 'Delete'}
+                </Button>
               </div>
-
-              {/* Toggle 3: can_override_price */}
-              <div className="flex items-center justify-between gap-3 p-3 rounded-2xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/50 dark:bg-zinc-900/30">
-                <div className="space-y-0.5">
-                  <div className="text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                    {language === 'km' ? 'កែប្រែតម្លៃមុខម្ហូប (Override Prices)' : 'Can Override Prices'}
-                  </div>
-                  <div className="text-[11px] text-zinc-500">
-                    {language === 'km'
-                      ? 'អនុញ្ញាតឱ្យកែសម្រួលតម្លៃមុខម្ហូបដោយដៃនៅលើ POS'
-                      : 'Allow manually editing item prices on POS checkout'}
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setPermissionsForm((prev) => ({ ...prev, can_override_price: !prev.can_override_price }))
-                  }
-                  className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${
-                    permissionsForm.can_override_price ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
-                  }`}
-                >
-                  <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
-                </button>
-              </div>
-            </div>
-
-            <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-900">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                disabled={isSavingPermissions}
-                onClick={() => setPermissionsStaff(null)}
-                className="rounded-full text-xs font-medium px-4 py-2 border-zinc-200 dark:border-zinc-800"
-              >
-                {language === 'km' ? 'បោះបង់' : 'Cancel'}
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={isSavingPermissions}
-                onClick={handleSavePermissions}
-                className="rounded-full text-xs font-semibold px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white"
-              >
-                {isSavingPermissions ? (
-                  <Loader2 className="w-4 h-4 animate-spin mr-1.5" />
-                ) : null}
-                {language === 'km' ? 'រក្សាទុកការកំណត់' : 'Save Permissions'}
-              </Button>
             </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Staff Member Details (GET /members/{id}) */}
       {selectedDetailMemberId && (
@@ -1023,7 +1224,11 @@ export const StaffManagementTab: FC = () => {
           orgId={orgId}
           memberId={selectedDetailMemberId}
           branchName={branches.find((b) => b.id === activeBranchId)?.name_en}
-          onClose={() => setSelectedDetailMemberId(null)}
+          anchorRect={detailAnchorRect}
+          onClose={() => {
+            setSelectedDetailMemberId(null)
+            setDetailAnchorRect(null)
+          }}
         />
       )}
 

@@ -47,7 +47,7 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
   const totalUSD = subtotalUSD + taxUSD
 
   return (
-    <div className="w-full lg:w-96 rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shrink-0 lg:sticky lg:top-20 h-[calc(100vh-140px)] min-h-[580px] flex flex-col justify-between shadow-xs">
+    <div className="w-full lg:w-96 rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shrink-0 lg:sticky lg:top-20 h-[calc(100vh-140px)] min-h-[580px] flex flex-col justify-between shadow-lg shadow-zinc-900/10 dark:shadow-black/35">
       {/* 1. Header */}
       <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
         <div className="flex items-center gap-2.5">
@@ -61,14 +61,14 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
             <button
               onClick={onOpenTableActions}
               title={language === 'km' ? 'សកម្មភាពតុ' : 'Table Actions'}
-              className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all shadow-xs hover:shadow-sm cursor-pointer"
             >
               <ArrowLeftRight className="w-4 h-4" />
             </button>
           )}
           <button
             onClick={onClose}
-            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-all shadow-xs hover:shadow-sm cursor-pointer"
           >
             <X className="w-4 h-4" />
           </button>
@@ -165,7 +165,7 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
             <button
               onClick={onOpenCashModal}
               disabled={rounds.length === 0}
-              className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-emerald-950/20 hover:shadow-lg select-text cursor-pointer disabled:cursor-not-allowed"
             >
               <DollarSign className="w-4 h-4" />
               <span>{language === 'km' ? 'សាច់ប្រាក់ Cash' : 'Cash'}</span>
@@ -174,7 +174,7 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
             <button
               onClick={onOpenKHQRModal}
               disabled={rounds.length === 0}
-              className="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-red-950/20 hover:shadow-lg select-text cursor-pointer disabled:cursor-not-allowed"
             >
               <QrCode className="w-4 h-4" />
               <span>Bakong KHQR</span>
@@ -185,7 +185,7 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
             <button
               onClick={onPrintPrecheck}
               disabled={rounds.length === 0}
-              className="w-full py-2.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 text-zinc-700 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed"
+              className="w-full py-2.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 disabled:opacity-40 text-zinc-700 dark:text-zinc-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm hover:shadow-md select-text cursor-pointer disabled:cursor-not-allowed"
             >
               <Printer className="w-3.5 h-3.5" />
               <span>{language === 'km' ? 'ព្រីនវិក្កយបត្រ' : 'Print Pre-check'}</span>

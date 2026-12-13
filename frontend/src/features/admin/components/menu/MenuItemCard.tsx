@@ -30,7 +30,7 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({
 
   return (
     <div
-      className={`rounded-2xl border transition-all flex flex-col justify-between relative overflow-hidden shadow-xs hover:shadow-sm ${item.is_available
+      className={`rounded-2xl border transition-all flex flex-col justify-between relative overflow-hidden shadow-lg shadow-zinc-900/10 dark:shadow-black/35 hover:shadow-xl hover:shadow-zinc-900/15 dark:hover:shadow-black/45 ${item.is_available
           ? 'border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900'
           : 'border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 opacity-75'
         }`}
@@ -65,7 +65,7 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({
           {isMenuOpen && (
             <div
               onClick={(e) => e.stopPropagation()}
-              className="absolute right-0 top-7 w-40 py-1 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 z-30 animate-in fade-in zoom-in-95 duration-100 shadow-lg"
+              className="absolute right-0 top-7 w-40 py-1 bg-white dark:bg-zinc-900 rounded-2xl border border-zinc-200 dark:border-zinc-800 z-30 animate-in fade-in zoom-in-95 duration-100 shadow-2xl shadow-zinc-900/20 dark:shadow-black/60"
             >
               {isBranchMode && onOpenOverride && (
                 <button
@@ -135,19 +135,12 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({
             </div>
           </div>
 
-          {/* 3. Badges: Branch Overrides & Local Dish */}
-          {(item.price_override !== null && item.price_override !== undefined || item.is_local_item) && (
+          {/* 3. Badges: Branch Overrides */}
+          {item.price_override !== null && item.price_override !== undefined && (
             <div className="pt-0.5 flex flex-wrap gap-1">
-              {item.price_override !== null && item.price_override !== undefined && (
-                <span className="inline-flex items-center text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
-                  {language === 'km' ? 'តម្លៃសាខា' : 'Override'}
-                </span>
-              )}
-              {item.is_local_item && (
-                <span className="inline-flex items-center text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-200/60 dark:border-amber-800/40">
-                  {language === 'km' ? 'មុខម្ហូបសាខា' : 'Local'}
-                </span>
-              )}
+              <span className="inline-flex items-center text-[9.5px] font-semibold px-1.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200/60 dark:border-emerald-800/40">
+                {language === 'km' ? 'តម្លៃសាខា' : 'Override'}
+              </span>
             </div>
           )}
         </div>

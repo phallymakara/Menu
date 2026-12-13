@@ -20,6 +20,7 @@ from app.services.table_qr_service import (
     export_batch_table_qr_json,
     export_batch_table_qr_zip,
     generate_qr_image_bytes,
+    get_business_qr_branding,
     get_table_qr_detail,
     regenerate_table_qr_token,
 )
@@ -143,10 +144,17 @@ async def get_table_qr_endpoint(
 
         fmt = qr_format.lower()
         if fmt in ("png", "svg"):
+            store_name, store_logo_url = await get_business_qr_branding(
+                session, business_id
+            )
             img_bytes, mime_type = generate_qr_image_bytes(
                 detail.ordering_url,
                 format=fmt,
                 box_size=box_size,
+                styled=(fmt == "png"),
+                store_name=store_name,
+                store_logo_url=store_logo_url,
+                table_label=f"Table {detail.table_number}",
             )
             headers = {}
             if download:

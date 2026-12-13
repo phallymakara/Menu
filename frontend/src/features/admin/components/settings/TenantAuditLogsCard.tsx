@@ -30,7 +30,7 @@ export const TenantAuditLogsCard: FC<TenantAuditLogsCardProps> = ({ orgId }) => 
 
   const { data: auditData, isLoading, error } = useTenantAuditLogs(orgId, {
     page,
-    page_size: 8,
+    page_size: 25,
     action: actionFilter || undefined,
     resource_type: resourceFilter || undefined,
   })
@@ -122,13 +122,13 @@ export const TenantAuditLogsCard: FC<TenantAuditLogsCardProps> = ({ orgId }) => 
           <div className="flex-1 min-h-0 overflow-auto">
             <table className="w-full text-left text-xs">
               <thead className="sticky top-0 bg-white dark:bg-zinc-950 z-10">
-                <tr className="border-b border-zinc-100 dark:border-zinc-800/80 text-zinc-400 uppercase text-[10px]">
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">{isKm ? 'កាលបរិច្ឆេទ' : 'Timestamp'}</th>
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">{isKm ? 'អ្នកប្រើប្រាស់' : 'User'}</th>
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">{isKm ? 'សកម្មភាព' : 'Action'}</th>
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">{isKm ? 'ធនធាន' : 'Resource'}</th>
-                  <th className="py-2.5 pr-4 font-medium whitespace-nowrap">{isKm ? 'ព័ត៌មានលម្អិត' : 'Details'}</th>
-                  <th className="py-2.5 font-medium text-right whitespace-nowrap">{isKm ? 'អាសយដ្ឋាន IP' : 'IP Address'}</th>
+                <tr className="border-b border-zinc-100 dark:border-zinc-800/80 text-zinc-500 dark:text-zinc-400 uppercase text-xs sm:text-[13px] tracking-wide">
+                  <th className="py-3 pr-4 font-semibold whitespace-nowrap">{isKm ? 'កាលបរិច្ឆេទ' : 'Timestamp'}</th>
+                  <th className="py-3 pr-4 font-semibold whitespace-nowrap">{isKm ? 'អ្នកប្រើប្រាស់' : 'User'}</th>
+                  <th className="py-3 pr-4 font-semibold whitespace-nowrap">{isKm ? 'សកម្មភាព' : 'Action'}</th>
+                  <th className="py-3 pr-4 font-semibold whitespace-nowrap">{isKm ? 'ធនធាន' : 'Resource'}</th>
+                  <th className="py-3 pr-4 font-semibold whitespace-nowrap">{isKm ? 'ព័ត៌មានលម្អិត' : 'Details'}</th>
+                  <th className="py-3 font-semibold text-right whitespace-nowrap">{isKm ? 'អាសយដ្ឋាន IP' : 'IP Address'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 font-mono text-[11px]">

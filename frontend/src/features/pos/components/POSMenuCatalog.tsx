@@ -218,7 +218,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder={language === 'km' ? 'ស្វែងរកមុខម្ហូប...' : 'Search menu item...'}
-                className="w-full pl-10 pr-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors"
+                className="w-full pl-10 pr-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-all shadow-sm focus:shadow-md"
               />
             </div>
           </div>
@@ -228,10 +228,10 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
         <div className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
           <button
             onClick={() => setActiveCategoryId('all')}
-            className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+            className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all select-text cursor-pointer ${
               activeCategoryId === 'all'
-                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/60 dark:border-zinc-800/80'
+                ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-md shadow-zinc-900/20 dark:shadow-black/40'
+                : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm hover:shadow-md'
             }`}
           >
             {language === 'km' ? 'ទាំងអស់' : 'All'}
@@ -241,10 +241,10 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
             <button
               key={cat.id}
               onClick={() => setActiveCategoryId(cat.id)}
-              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-colors ${
+              className={`px-4 py-1.5 rounded-full text-xs font-semibold whitespace-nowrap transition-all select-text cursor-pointer ${
                 activeCategoryId === cat.id
-                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900'
-                  : 'bg-zinc-100 dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 border border-zinc-200/60 dark:border-zinc-800/80'
+                  ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900 shadow-md shadow-zinc-900/20 dark:shadow-black/40'
+                  : 'bg-white dark:bg-zinc-900 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 border border-zinc-200/80 dark:border-zinc-800/80 shadow-sm hover:shadow-md'
               }`}
             >
               {language === 'km' && cat.name_km ? cat.name_km : cat.name_en}
@@ -266,11 +266,11 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className="relative flex flex-col justify-between rounded-[22px] sm:rounded-[24px] border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-xs hover:border-zinc-300 dark:hover:border-zinc-700 transition-colors duration-200 overflow-hidden"
+                    className="relative flex flex-col justify-between rounded-[22px] sm:rounded-[24px] border border-zinc-200/90 dark:border-zinc-800 bg-white dark:bg-zinc-900 shadow-md shadow-zinc-900/8 dark:shadow-black/30 hover:shadow-lg hover:border-zinc-300 dark:hover:border-zinc-700 transition-all duration-200 overflow-hidden"
                   >
                     <div>
                       {/* 1. Food Photo Container - Non-clickable, fits flush */}
-                      <div className="relative aspect-[16/10] w-full bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-100 dark:border-zinc-800/80 overflow-hidden pointer-events-none select-none">
+                      <div className="relative aspect-[16/10] w-full bg-zinc-100 dark:bg-zinc-800 border-b border-zinc-100 dark:border-zinc-800/80 overflow-hidden pointer-events-none select-text">
                         {item.image_url ? (
                           <img
                             src={item.image_url}
@@ -313,7 +313,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                       </div>
 
                       {/* 2. Card Body: Title & Stacked Price (Non-clickable) */}
-                      <div className="p-2.5 sm:p-3 space-y-1.5 select-none">
+                      <div className="p-2.5 sm:p-3 space-y-1.5 select-text">
                         <div className="flex items-start justify-between gap-2">
                           <div className="min-w-0 flex-1">
                             <h4 className="font-bold text-xs sm:text-sm text-zinc-950 dark:text-zinc-50 leading-snug line-clamp-2">
@@ -345,7 +345,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                         <button
                           type="button"
                           onClick={() => handleQuickAddOrOpen(item)}
-                          className="w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1 shadow-xs transition-all cursor-pointer"
+                          className="w-full py-1.5 px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-bold flex items-center justify-center gap-1 shadow-md shadow-emerald-950/20 hover:shadow-lg select-text transition-all cursor-pointer"
                         >
                           <Plus className="w-3.5 h-3.5" />
                           <span>{language === 'km' ? 'កុម្ម៉ង់' : 'Add to Order'}</span>
@@ -383,7 +383,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
       </div>
 
       {/* 2. Right Cart / Ticket Summary - Full height container */}
-      <div className="w-full lg:w-96 rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shrink-0 lg:sticky lg:top-20 h-[calc(100vh-140px)] min-h-[580px] flex flex-col justify-between shadow-xs">
+      <div className="w-full lg:w-96 rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shrink-0 lg:sticky lg:top-20 h-[calc(100vh-140px)] min-h-[580px] flex flex-col justify-between shadow-lg shadow-zinc-900/10 dark:shadow-black/35">
         {/* Header */}
         <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
           <div>
@@ -518,7 +518,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
           <button
             onClick={() => onSubmitOrder(courseStage, guestNotes)}
             disabled={activeCart.length === 0 || isSubmitting}
-            className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+            className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-md shadow-emerald-950/20 hover:shadow-lg select-text cursor-pointer"
           >
             <Send className="w-4 h-4" />
             <span>

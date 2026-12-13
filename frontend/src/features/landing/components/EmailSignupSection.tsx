@@ -18,11 +18,11 @@ export const EmailSignupSection: FC = () => {
 
   return (
     <section id="demo-signup" className="py-6 sm:py-8 text-center space-y-5 scroll-mt-20">
-      <RevealOnScroll className="max-w-2xl mx-auto space-y-4">
-        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950">
+      <RevealOnScroll className="max-w-4xl mx-auto space-y-4">
+        <h2 className="text-2xl sm:text-3xl font-bold tracking-tight text-zinc-950 sm:whitespace-nowrap">
           {language === 'km'
-            ? 'ត្រៀមខ្លួនជាស្រេចក្នុងការផ្លាស់ប្តូរភោជនីយដ្ឋានរបស់អ្នកហើយឬនៅ?'
-            : 'Ready to modernize your restaurant operations?'}
+            ? 'ត្រៀមខ្លួនអភិវឌ្ឍហាងរបស់អ្នកហើយឬនៅ?'
+            : 'Ready to upgrade your store?'}
         </h2>
       </RevealOnScroll>
 

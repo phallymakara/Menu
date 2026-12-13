@@ -194,7 +194,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                 variant="outline"
                 size="sm"
                 onClick={startCreate}
-                className="text-xs rounded-full border-zinc-200 dark:border-zinc-800"
+                className="text-xs rounded-full border-zinc-200 dark:border-zinc-800 select-text shadow-sm hover:shadow-md transition-all"
               >
                 <Plus className="w-3.5 h-3.5 mr-1 text-emerald-600" />
                 {isKm ? 'បង្កើតស្ថានីយថ្មី' : 'Add Station'}
@@ -238,7 +238,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                       <button
                         type="button"
                         onClick={() => startEdit(st)}
-                        className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+                        className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-all shadow-xs hover:shadow-sm"
                         title="Edit station"
                       >
                         <Edit2 className="w-3.5 h-3.5" />
@@ -246,7 +246,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                       <button
                         type="button"
                         onClick={() => handleDelete(st.id)}
-                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors"
+                        className="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-all shadow-xs hover:shadow-sm"
                         title="Delete station"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -329,7 +329,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                     key={c}
                     type="button"
                     onClick={() => setColorHex(c)}
-                    className="w-6 h-6 rounded-full border-2 transition-transform flex items-center justify-center"
+                    className="w-6 h-6 rounded-full border-2 transition-transform flex items-center justify-center shadow-sm hover:shadow-md"
                     style={{
                       backgroundColor: c,
                       borderColor: colorHex === c ? '#18181b' : 'transparent',
@@ -356,7 +356,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                         key={cat.id}
                         type="button"
                         onClick={() => toggleCategory(cat.id)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-colors ${
+                        className={`px-2.5 py-1 rounded-lg text-xs font-medium border transition-all select-text shadow-xs hover:shadow-sm ${
                           isSelected
                             ? 'border-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 font-semibold'
                             : 'border-zinc-200 dark:border-zinc-800 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-50 dark:hover:bg-zinc-900'
@@ -376,7 +376,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                 variant="outline"
                 size="sm"
                 onClick={cancelEdit}
-                className="text-xs rounded-full border-zinc-200 dark:border-zinc-800"
+                className="text-xs rounded-full border-zinc-200 dark:border-zinc-800 select-text shadow-sm hover:shadow-md transition-all"
               >
                 {isKm ? 'បោះបង់' : 'Cancel'}
               </Button>
@@ -385,7 +385,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                 variant="primary"
                 size="sm"
                 disabled={isSaving}
-                className="text-xs rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="text-xs rounded-full bg-emerald-600 hover:bg-emerald-700 text-white select-text shadow-md shadow-emerald-950/20 hover:shadow-lg transition-all"
               >
                 {isSaving
                   ? (isKm ? 'កំពុងរក្សាទុក...' : 'Saving...')

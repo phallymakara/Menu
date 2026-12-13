@@ -737,7 +737,7 @@ export const POSPage: FC = () => {
                       setViewMode('floor_map')
                       setMenuSearchQuery('')
                     }}
-                    className="shrink-0 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-2 text-zinc-800 dark:text-zinc-200 transition-colors shadow-xs"
+                    className="shrink-0 px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold flex items-center gap-2 text-zinc-800 dark:text-zinc-200 transition-all shadow-sm hover:shadow-md select-text"
                   >
                     <ArrowLeft className="w-4 h-4" />
                     <span>{language === 'km' ? 'ត្រឡប់ទៅប្លង់តុ' : 'Back to Floor Map'}</span>
@@ -753,7 +753,7 @@ export const POSPage: FC = () => {
                       value={menuSearchQuery}
                       onChange={(e) => setMenuSearchQuery(e.target.value)}
                       placeholder={language === 'km' ? 'ស្វែងរកមុខម្ហូប...' : 'Search menu item...'}
-                      className="w-full pl-10 pr-8 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors shadow-xs"
+                      className="w-full pl-10 pr-8 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-all shadow-sm focus:shadow-md"
                     />
                     {menuSearchQuery && (
                       <button

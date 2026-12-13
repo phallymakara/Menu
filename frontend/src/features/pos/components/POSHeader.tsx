@@ -73,7 +73,7 @@ export const POSHeader: FC<POSHeaderProps> = ({
 
 
   return (
-    <header className="sticky top-0 z-30 bg-white dark:bg-zinc-950 shadow-sm px-4 py-3">
+    <header className="sticky top-0 z-30 bg-white dark:bg-zinc-950 shadow-md shadow-zinc-900/8 dark:shadow-black/30 px-4 py-3">
       <div className="flex items-center justify-between gap-3 flex-wrap">
         {/* Left: Branding & Back Link */}
         <div className="flex items-center gap-3">
@@ -81,7 +81,7 @@ export const POSHeader: FC<POSHeaderProps> = ({
             <Link
               to="/admin"
               onClick={onLock}
-              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition-colors"
+              className="p-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-zinc-100 dark:hover:bg-zinc-900 text-zinc-600 dark:text-zinc-400 transition-all shadow-sm hover:shadow-md"
               title={language === 'km' ? 'ផ្ទាំងគ្រប់គ្រង' : 'Dashboard'}
             >
               <ArrowLeft className="w-4 h-4" />
@@ -131,7 +131,7 @@ export const POSHeader: FC<POSHeaderProps> = ({
               <LogoutButton
                 align="right"
                 direction="bottom"
-                className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-colors"
+                className="p-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/60 hover:bg-rose-50 dark:hover:bg-rose-950/30 text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 transition-all shadow-sm hover:shadow-md"
               />
             </div>
           )}

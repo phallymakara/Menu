@@ -464,7 +464,7 @@ export const DashboardOverviewTab: FC = () => {
 
   if (isForbidden) {
     return (
-      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 sm:p-8 text-center flex flex-col items-center justify-center max-w-md mx-auto my-12 animate-in fade-in duration-200">
+      <div className="rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-6 sm:p-8 text-center flex flex-col items-center justify-center max-w-md mx-auto my-12 animate-in fade-in duration-200 shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
         <div className="w-12 h-12 rounded-full bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-4">
           <ShieldAlert className="w-6 h-6" />
         </div>
@@ -507,7 +507,7 @@ export const DashboardOverviewTab: FC = () => {
       ───────────────────────────────────────────────────────────── */}
       <div className="w-full grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
         {/* Today's Sales */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0">
+        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <span className="text-xs font-medium text-zinc-500 block truncate">
             {isKm ? 'ចំណូលថ្ងៃនេះ' : "Today's Sales"}
           </span>
@@ -517,7 +517,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Orders Today */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0">
+        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <span className="text-xs font-medium text-zinc-500 block truncate">
             {isKm ? 'ការកុម្ម៉ង់ថ្ងៃនេះ' : 'Orders Today'}
           </span>
@@ -527,7 +527,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Average Order Value */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0">
+        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <span className="text-xs font-medium text-zinc-500 block truncate">
             {isKm ? 'តម្លៃមធ្យម/វិក្កយបត្រ' : 'Average Order Value'}
           </span>
@@ -537,7 +537,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Pending Orders */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0">
+        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <span className="text-xs font-medium text-zinc-500 block truncate">
             {isKm ? 'កំពុងរង់ចាំ' : 'Pending Orders'}
           </span>
@@ -547,7 +547,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Cancelled Orders */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0">
+        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <span className="text-xs font-medium text-zinc-500 block truncate">
             {isKm ? 'បានបោះបង់' : 'Cancelled Orders'}
           </span>
@@ -557,7 +557,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Payment Success Rate */}
-        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0">
+        <div className="p-2.5 sm:p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <span className="text-xs font-medium text-zinc-500 block truncate">
             {isKm ? 'ជោគជ័យទូទាត់' : 'Payment Success Rate'}
           </span>
@@ -572,7 +572,7 @@ export const DashboardOverviewTab: FC = () => {
       ───────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
         {/* Sales Trend Line/Area Chart (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <div>
               <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
@@ -591,7 +591,7 @@ export const DashboardOverviewTab: FC = () => {
                   setIsDateOpen((prev) => !prev)
                   setIsCustomMode(false)
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 text-xs font-semibold text-zinc-900 dark:text-zinc-100 transition-colors"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 hover:bg-zinc-100 dark:hover:bg-zinc-800/80 text-xs font-semibold text-zinc-900 dark:text-zinc-100 transition-all shadow-sm hover:shadow-md"
               >
                 <span>{currentRangeLabel}</span>
                 <ChevronDown
@@ -602,7 +602,7 @@ export const DashboardOverviewTab: FC = () => {
               </button>
 
               {isDateOpen && (
-                <div className="absolute right-0 mt-1.5 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 z-30 animate-in fade-in zoom-in-95 duration-100">
+                <div className="absolute right-0 mt-1.5 w-72 max-w-[calc(100vw-2.5rem)] rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 p-3 z-30 animate-in fade-in zoom-in-95 duration-100 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50">
                   {!isCustomMode ? (
                     <div className="space-y-2">
                       <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wider px-1 block">
@@ -822,7 +822,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Orders Overview Donut (3 cols) */}
-        <div className="md:col-span-6 lg:col-span-3 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-2.5 min-w-0">
+        <div className="md:col-span-6 lg:col-span-3 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'ស្ថានភាពការកុម្ម៉ង់' : 'Orders Overview'}
@@ -919,7 +919,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Order Source Donut (3 cols) */}
-        <div className="md:col-span-6 lg:col-span-3 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-2.5 min-w-0">
+        <div className="md:col-span-6 lg:col-span-3 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col justify-between space-y-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'ប្រភពកុម្ម៉ង់' : 'Order Source'}
@@ -994,7 +994,7 @@ export const DashboardOverviewTab: FC = () => {
       ───────────────────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
         {/* Payment Analytics (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'ការវិភាគការទូទាត់' : 'Payment Analytics'}
@@ -1006,7 +1006,7 @@ export const DashboardOverviewTab: FC = () => {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-0.5">
             {/* Payment Method Donut */}
-            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between min-h-[150px]">
+            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between min-h-[150px] shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
               <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 block">
                 {isKm ? 'វិធីទូទាត់' : 'Payment Method'}
               </span>
@@ -1080,7 +1080,7 @@ export const DashboardOverviewTab: FC = () => {
             </div>
 
             {/* Payment Status List */}
-            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between min-h-[150px]">
+            <div className="p-3 sm:p-3.5 rounded-xl border border-zinc-100 dark:border-zinc-900 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between min-h-[150px] shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
               <span className="text-xs font-semibold text-zinc-600 dark:text-zinc-400 block">
                 {isKm ? 'ស្ថានភាពទូទាត់' : 'Payment Status'}
               </span>
@@ -1129,7 +1129,7 @@ export const DashboardOverviewTab: FC = () => {
 
         {/* Table Activity or Multi-Branch Analytics Leaderboard (6 cols) */}
         {isAllBranches ? (
-          <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+          <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
             <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
@@ -1154,7 +1154,7 @@ export const DashboardOverviewTab: FC = () => {
                 branchMetricsList.map((bm) => (
                   <div
                     key={bm.id}
-                    className="p-2.5 rounded-xl border border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-zinc-900/40 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 transition-colors flex items-center justify-between gap-2"
+                    className="p-2.5 rounded-xl border border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/60 dark:bg-zinc-900/40 hover:bg-zinc-100/80 dark:hover:bg-zinc-900 transition-all flex items-center justify-between gap-2 shadow-xs shadow-zinc-900/5 dark:shadow-black/20"
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <span className="w-6 h-6 rounded-lg bg-zinc-200 dark:bg-zinc-800 text-zinc-700 dark:text-zinc-300 font-mono font-bold text-xs flex items-center justify-center shrink-0">
@@ -1209,7 +1209,7 @@ export const DashboardOverviewTab: FC = () => {
             </div>
           </div>
         ) : (
-          <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0">
+          <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 space-y-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
             <div>
               <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
                 {isKm ? 'សកម្មភាពតុ' : 'Table Activity'}
@@ -1221,7 +1221,7 @@ export const DashboardOverviewTab: FC = () => {
 
             <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 pt-0.5 text-xs">
               {/* Available */}
-              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
                 <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {isKm ? 'តុទំនេរ' : 'Available'}
@@ -1230,7 +1230,7 @@ export const DashboardOverviewTab: FC = () => {
               </div>
 
               {/* Occupied */}
-              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
                 <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {isKm ? 'មានភ្ញៀវ' : 'Occupied'}
@@ -1239,7 +1239,7 @@ export const DashboardOverviewTab: FC = () => {
               </div>
 
               {/* Ordering */}
-              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
                 <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {isKm ? 'កំពុងកុម្ម៉ង់' : 'Ordering'}
@@ -1248,7 +1248,7 @@ export const DashboardOverviewTab: FC = () => {
               </div>
 
               {/* Preparing */}
-              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
                 <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {isKm ? 'កំពុងធ្វើ' : 'Preparing'}
@@ -1257,7 +1257,7 @@ export const DashboardOverviewTab: FC = () => {
               </div>
 
               {/* Bill Requested */}
-              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
                 <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {isKm ? 'សុំគិតប្រាក់' : 'Bill Req.'}
@@ -1266,7 +1266,7 @@ export const DashboardOverviewTab: FC = () => {
               </div>
 
               {/* Cleaning */}
-              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between">
+              <div className="p-2.5 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 flex flex-col justify-between shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
                 <span className="font-medium text-[11px] text-zinc-500 dark:text-zinc-400 flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
                   {isKm ? 'រៀបចំតុ' : 'Cleaning'}
@@ -1283,7 +1283,7 @@ export const DashboardOverviewTab: FC = () => {
       ───────────────────────────────────────────────────────────── */}
       <div className="flex-1 grid grid-cols-1 md:grid-cols-12 gap-2 items-stretch">
         {/* Top Selling Items (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col gap-2.5 min-w-0">
+        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col gap-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'មុខម្ហូបលក់ដាច់បំផុត' : 'Top Selling Items'}
@@ -1334,7 +1334,7 @@ export const DashboardOverviewTab: FC = () => {
         </div>
 
         {/* Kitchen Performance & Orders Requiring Attention (6 cols) */}
-        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col gap-2.5 min-w-0">
+        <div className="md:col-span-12 lg:col-span-6 p-3 sm:p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col gap-2.5 min-w-0 shadow-md shadow-zinc-900/8 dark:shadow-black/30">
           <div>
             <h3 className="font-bold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
               {isKm ? 'ដំណើរការផ្ទះបាយ' : 'Kitchen Performance'}
@@ -1346,28 +1346,28 @@ export const DashboardOverviewTab: FC = () => {
 
           {/* 4 SLA mini metric boxes */}
           <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4 gap-1.5 text-xs">
-            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30">
+            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
               <div className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {formatDuration(kitchenSla.avg_accept_seconds)}
               </div>
               <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">{isKm ? 'ពេលទទួល' : 'Avg. Accept'}</div>
             </div>
 
-            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30">
+            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
               <div className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {formatDuration(kitchenSla.avg_prep_seconds)}
               </div>
               <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">{isKm ? 'ពេលចម្អិន' : 'Avg. Prep'}</div>
             </div>
 
-            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30">
+            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
               <div className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {formatDuration(kitchenSla.avg_serve_seconds)}
               </div>
               <div className="text-[10px] text-zinc-500 dark:text-zinc-400 mt-0.5">{isKm ? 'ពេលលើកជូន' : 'Ready → Serve'}</div>
             </div>
 
-            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30">
+            <div className="p-2 rounded-lg border border-zinc-100 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/30 shadow-xs shadow-zinc-900/5 dark:shadow-black/20">
               <div className="text-sm sm:text-base font-semibold text-zinc-900 dark:text-zinc-100">
                 {kitchenSla.delayed_count || delayedOrders.length}
               </div>

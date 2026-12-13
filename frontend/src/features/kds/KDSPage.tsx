@@ -535,7 +535,7 @@ export const KDSPage: FC = () => {
             <button
               type="button"
               onClick={() => queryClient.invalidateQueries({ queryKey: ['kds'] })}
-              className="px-4 py-2 rounded-lg bg-amber-500 text-black font-bold text-xs uppercase tracking-wider hover:bg-amber-400 cursor-pointer"
+              className="px-4 py-2 rounded-lg bg-amber-500 text-black font-bold text-xs uppercase tracking-wider hover:bg-amber-400 cursor-pointer select-text shadow-md shadow-amber-500/20 hover:shadow-lg transition-all"
             >
               {language === 'km' ? 'ព្យាយាមម្តងទៀត' : 'Try Again'}
             </button>

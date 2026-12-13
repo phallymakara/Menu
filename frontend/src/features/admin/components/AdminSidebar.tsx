@@ -184,8 +184,8 @@ export const AdminSidebar: FC<{
                     <span
                       className={`w-10 h-10 rounded-full flex items-center justify-center transition-all ${
                         isActive
-                          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-none'
-                          : 'text-zinc-500 group-hover:text-zinc-900 dark:group-hover:text-zinc-100 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900'
+                          ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 shadow-md shadow-zinc-900/20 dark:shadow-black/40'
+                          : 'bg-white dark:bg-zinc-900/60 text-zinc-500 shadow-sm shadow-zinc-900/5 group-hover:shadow-md group-hover:text-zinc-900 dark:group-hover:text-zinc-100 group-hover:bg-zinc-100 dark:group-hover:bg-zinc-900'
                       }`}
                     >
                       <Icon className="w-[22px] h-[22px] shrink-0" />
@@ -208,8 +208,8 @@ export const AdminSidebar: FC<{
                     title={label}
                     className={`flex items-center gap-3 px-3.5 py-1.5 rounded-full text-sm font-semibold transition-all group ${
                       isActive
-                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-bold shadow-none'
-                        : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900'
+                        ? 'bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-950 font-bold shadow-md shadow-zinc-900/20 dark:shadow-black/40'
+                        : 'text-zinc-700 dark:text-zinc-300 hover:text-zinc-950 dark:hover:text-zinc-100 hover:bg-zinc-100 dark:hover:bg-zinc-900 hover:shadow-sm'
                     }`}
                   >
                     <Icon

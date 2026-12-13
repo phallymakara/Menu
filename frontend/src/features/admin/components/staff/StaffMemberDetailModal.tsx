@@ -1,41 +1,151 @@
 import { type FC } from 'react'
-import { X, Shield, Building, Mail, Phone, Key, CheckCircle } from 'lucide-react'
+import { X, Building, Mail, Phone, Key, CheckCircle } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useStaffMemberDetail } from '../../hooks/useStaffQueries'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import { Button } from '@/components/ui/Button'
 
+export interface AnchorRect {
+  top: number
+  bottom: number
+  left: number
+  right: number
+}
+
+export function getAnchoredModalStyle(
+  anchorRect: AnchorRect | null | undefined,
+  maxWidth = 480
+): React.CSSProperties | undefined {
+  if (!anchorRect || typeof window === 'undefined') return undefined
+
+  const margin = 16
+  const gap = 8
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const width = Math.min(maxWidth, vw - margin * 2)
+  const left = Math.max(margin, Math.min(anchorRect.right - width, vw - width - margin))
+
+  const spaceBelow = vh - anchorRect.bottom - margin - gap
+  const spaceAbove = anchorRect.top - margin - gap
+
+  if (spaceBelow < 380 && spaceAbove > spaceBelow) {
+    return {
+      position: 'fixed',
+      left,
+      width,
+      bottom: vh - anchorRect.top + gap,
+      maxHeight: Math.max(220, spaceAbove),
+      overflowY: 'auto',
+    }
+  }
+
+  return {
+    position: 'fixed',
+    left,
+    width,
+    top: Math.max(margin, anchorRect.bottom + gap),
+    maxHeight: Math.max(220, spaceBelow),
+    overflowY: 'auto',
+  }
+}
+
 interface StaffMemberDetailModalProps {
   orgId: string | null
   memberId: string | null
   branchName?: string
+  anchorRect?: AnchorRect | null
   onClose: () => void
 }
+
+const StaffProfileBrandIcon: FC = () => (
+  <svg
+    viewBox="0 0 24 24"
+    fill="none"
+    className="w-6 h-6 shrink-0"
+    aria-hidden="true"
+  >
+    {/* ID Card Frame */}
+    <rect
+      x="3"
+      y="4"
+      width="18"
+      height="16"
+      rx="4"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+    />
+    {/* Top Lanyard Notch */}
+    <path
+      d="M9.5 4.2h5"
+      className="stroke-emerald-700 dark:stroke-emerald-300"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    {/* Staff Avatar Head */}
+    <circle
+      cx="9"
+      cy="10.5"
+      r="2"
+      className="fill-emerald-600 dark:fill-emerald-400"
+    />
+    {/* Staff Avatar Shoulders */}
+    <path
+      d="M5.8 15.5c.4-1.5 1.7-2.4 3.2-2.4s2.8.9 3.2 2.4"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    {/* Profile Detail Lines */}
+    <path
+      d="M14.2 10h3.6M14.2 13.2h2.8"
+      className="stroke-emerald-700/80 dark:stroke-emerald-300/80"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    {/* Brand Verification Dot */}
+    <circle
+      cx="18.5"
+      cy="15.5"
+      r="2.2"
+      className="fill-emerald-500 stroke-white dark:stroke-zinc-900"
+      strokeWidth="1.2"
+    />
+  </svg>
+)
 
 export const StaffMemberDetailModal: FC<StaffMemberDetailModalProps> = ({
   orgId,
   memberId,
   branchName,
+  anchorRect,
   onClose,
 }) => {
   const { language } = useLanguageStore()
   const isKm = language === 'km'
 
   const { data: member, isLoading, error } = useStaffMemberDetail(orgId, memberId)
+  const anchoredStyle = getAnchoredModalStyle(anchorRect, 480)
 
   if (!memberId) return null
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+        className={`fixed inset-0 modal-backdrop-animate ${
+          anchoredStyle ? 'bg-black/20' : 'bg-black/50 backdrop-blur-sm'
+        }`}
         onClick={onClose}
       />
-      <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full p-6 sm:p-7 space-y-5 shadow-none modal-dialog-animate z-10 my-auto">
+      <div
+        style={anchoredStyle}
+        className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-lg w-full p-5 sm:p-6 space-y-4 modal-dialog-animate z-10 ${
+          anchoredStyle ? 'shadow-2xl shadow-zinc-900/15 dark:shadow-black/50' : 'my-auto shadow-none'
+        }`}
+      >
         {/* Modal Header */}
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-          <div className="flex items-center gap-2">
-            <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+          <div className="flex items-center gap-2.5">
+            <StaffProfileBrandIcon />
             <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50">
               {isKm ? 'ព័ត៌មានលម្អិតបុគ្គលិក' : 'Staff Member Profile'}
             </h2>
