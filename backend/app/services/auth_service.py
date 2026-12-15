@@ -372,6 +372,23 @@ async def authenticate_user(
         )
         raise InactiveAccountError("This account is not active.")
 
+    if not user.is_platform_admin:
+        membership_result = await session.execute(
+            select(OrganizationMembership.status).where(
+                OrganizationMembership.user_id == user.id
+            )
+        )
+        membership_statuses = list(membership_result.scalars().all())
+        if membership_statuses and MembershipStatus.ACTIVE not in membership_statuses:
+            logger.warning(
+                "Authentication failed: all organization memberships are inactive",
+                user_id=str(user.id),
+                statuses=[str(s) for s in membership_statuses],
+            )
+            raise InactiveAccountError(
+                "Your staff access has been deactivated. Please contact your manager."
+            )
+
     logger.info(
         "User authenticated successfully",
         user_id=str(user.id),

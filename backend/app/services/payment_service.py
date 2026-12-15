@@ -57,6 +57,7 @@ from app.schemas.payment import (
 )
 from app.services.audit_service import record_audit_log
 from app.services.billing_service import (
+    _resolve_area_fixed_service_charge,
     _resolve_financial_settings,
     _round_khr_to_hundred,
     calculate_financial_breakdown,
@@ -110,6 +111,7 @@ async def _discounted_financials(
         branch_id=branch_id,
         table_id=bill.table_id,
     )
+    fixed_sc_usd = await _resolve_area_fixed_service_charge(session, bill.table_id)
     return calculate_financial_breakdown(
         subtotal_usd=bill.financials.subtotal_usd,
         tax_pct=bill.financials.tax_percent,
@@ -118,6 +120,7 @@ async def _discounted_financials(
         discount_usd=discount_usd,
         is_tax_inclusive=is_tax_inclusive,
         is_sc_inclusive=is_sc_inclusive,
+        fixed_sc_amount_usd=fixed_sc_usd,
     )
 
 

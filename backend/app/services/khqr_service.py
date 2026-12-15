@@ -57,6 +57,7 @@ from app.schemas.khqr import (
     KHQRResponse,
 )
 from app.services.billing_service import (
+    _resolve_area_fixed_service_charge,
     _resolve_financial_settings,
     calculate_financial_breakdown,
     evaluate_manual_discount,
@@ -381,6 +382,7 @@ async def _quote_bill(
             branch_id=branch_id,
             table_id=bill.table_id,
         )
+        fixed_sc_usd = await _resolve_area_fixed_service_charge(session, bill.table_id)
         financials = calculate_financial_breakdown(
             subtotal_usd=bill.financials.subtotal_usd,
             tax_pct=bill.financials.tax_percent,
@@ -389,6 +391,7 @@ async def _quote_bill(
             discount_usd=discount_usd,
             is_tax_inclusive=is_tax_inclusive,
             is_sc_inclusive=is_sc_inclusive,
+            fixed_sc_amount_usd=fixed_sc_usd,
         )
     else:
         financials = bill.financials

@@ -14,6 +14,7 @@ export interface POSReceiptModalProps {
   totalUSD: number
   totalKHR: number
   subtotalUSD: number
+  serviceChargeUSD?: number
   taxUSD: number
   paymentMethod?: string
   receiptNumber?: string
@@ -31,6 +32,7 @@ export const POSReceiptModal: FC<POSReceiptModalProps> = ({
   totalUSD,
   totalKHR,
   subtotalUSD,
+  serviceChargeUSD = 0,
   taxUSD,
   paymentMethod = 'CASH',
   receiptNumber = 'REC-1048',
@@ -138,6 +140,12 @@ export const POSReceiptModal: FC<POSReceiptModalProps> = ({
                 <span>Subtotal:</span>
                 <span>${subtotalUSD.toFixed(2)}</span>
               </div>
+              {serviceChargeUSD > 0 && (
+                <div className="flex justify-between text-zinc-500">
+                  <span>{isKm ? 'សេវាបន្ថែម:' : 'Service Charge:'}</span>
+                  <span>${serviceChargeUSD.toFixed(2)}</span>
+                </div>
+              )}
               <div className="flex justify-between text-zinc-500">
                 <span>VAT (10%):</span>
                 <span>${taxUSD.toFixed(2)}</span>

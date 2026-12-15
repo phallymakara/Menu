@@ -343,6 +343,7 @@ async def get_public_table_catalog_endpoint(
     """
     from sqlalchemy import or_, select
     from sqlalchemy.orm import selectinload
+    from app.models.branch_menu import BranchItemOverride
     from app.models.category import Category
     from app.models.menu_item import MenuItem
     from app.models.modifier import MenuItemModifierGroup, ModifierGroup, ModifierOption
@@ -378,7 +379,6 @@ async def get_public_table_catalog_endpoint(
         )
         .where(
             MenuItem.business_id == table.business_id,
-            MenuItem.is_active.is_(True),
             or_(MenuItem.branch_id.is_(None), MenuItem.branch_id == branch_id),
         )
         .order_by(MenuItem.display_order.asc(), MenuItem.created_at.asc())
@@ -386,18 +386,27 @@ async def get_public_table_catalog_endpoint(
     item_res = await session.execute(item_stmt)
     items = item_res.scalars().all()
 
-    return {
-        "categories": [
-            {
-                "id": str(c.id),
-                "name_en": c.name_en,
-                "name_km": c.name_km or c.name_en,
-                "display_order": c.display_order,
-                "is_active": c.is_active,
-            }
-            for c in categories
-        ],
-        "items": [
+    override_stmt = select(BranchItemOverride).where(
+        BranchItemOverride.business_id == table.business_id,
+        BranchItemOverride.branch_id == branch_id,
+    )
+    override_res = await session.execute(override_stmt)
+    overrides_by_item = {ov.menu_item_id: ov for ov in override_res.scalars().all()}
+
+    serialized_items: list[dict[str, Any]] = []
+    for it in items:
+        override = overrides_by_item.get(it.id)
+        if override and override.availability_status == "HIDDEN":
+            continue
+        is_available = bool(it.is_active) and (
+            override.availability_status == "AVAILABLE" if override else True
+        )
+        effective_price = (
+            float(override.price_override)
+            if (override and override.price_override is not None)
+            else float(it.base_price)
+        )
+        serialized_items.append(
             {
                 "id": str(it.id),
                 "category_id": str(it.category_id) if it.category_id else None,
@@ -405,11 +414,11 @@ async def get_public_table_catalog_endpoint(
                 "name_km": it.name_km or it.name_en,
                 "description_en": it.description_en or "",
                 "description_km": it.description_km or "",
-                "base_price": float(it.base_price),
-                "base_price_usd": float(it.base_price),
+                "base_price": effective_price,
+                "base_price_usd": effective_price,
                 "currency": it.currency,
                 "image_url": it.image_url,
-                "is_available": it.is_active,
+                "is_available": is_available,
                 "spicy_level": it.spice_level,
                 "is_popular": it.is_popular,
                 "is_vegetarian": it.is_vegetarian,
@@ -418,7 +427,7 @@ async def get_public_table_catalog_endpoint(
                         "id": str(v.id),
                         "name_en": v.name_en,
                         "name_km": v.name_km or v.name_en,
-                        "price_usd": float(v.price) if getattr(v, "price", None) is not None else float(it.base_price),
+                        "price_usd": float(v.price) if getattr(v, "price", None) is not None else effective_price,
                     }
                     for v in (it.variants or [])
                     if getattr(v, "is_active", True)
@@ -449,8 +458,20 @@ async def get_public_table_catalog_endpoint(
                     if link.group and link.group.is_active
                 ],
             }
-            for it in items
+        )
+
+    return {
+        "categories": [
+            {
+                "id": str(c.id),
+                "name_en": c.name_en,
+                "name_km": c.name_km or c.name_en,
+                "display_order": c.display_order,
+                "is_active": c.is_active,
+            }
+            for c in categories
         ],
+        "items": serialized_items,
         "store": {
             "name_en": table.business.name_en if table.business else None,
             "name_km": table.business.name_km if table.business else None,

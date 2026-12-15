@@ -534,19 +534,6 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
       isOpen={isRejectModalOpen}
       onClose={() => setIsRejectModalOpen(false)}
       title={language === 'km' ? 'បដិសេធការកុម្ម៉ង់ (Reject Order)' : 'Reject Customer Order'}
-      description={
-        language === 'km'
-          ? `ជ្រើសរើសមូលហេតុនៃការបដិសេធការកុម្ម៉ង់សម្រាប់ ${
-              ticket.table_number
-                ? `តុ ${ticket.table_number}`
-                : `Order #${ticket.order_number.slice(-4)}`
-            }។ ការជូនដំណឹងនឹងត្រូវផ្ញើទៅភ្ញៀវភ្លាមៗ។`
-          : `Select a reason for rejecting order for ${
-              ticket.table_number
-                ? `Table ${ticket.table_number}`
-                : `Order #${ticket.order_number.slice(-4)}`
-            }. A real-time notification will be sent to the customer.`
-      }
       size="sm"
     >
       <div className="space-y-4 pt-2">

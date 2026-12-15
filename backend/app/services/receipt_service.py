@@ -687,7 +687,7 @@ def render_html_receipt(
             <span>${receipt.financials.subtotal_usd:.2f}</span>
         </div>
         {
-        f"<div style='display: flex; justify-content: space-between;'><span>{lbl_sc} ({receipt.financials.service_charge_percent:.0f}%):</span><span>${receipt.financials.service_charge_amount_usd:.2f}</span></div>"
+        f"<div style='display: flex; justify-content: space-between;'><span>{lbl_sc}{f' ({receipt.financials.service_charge_percent:.0f}%)' if receipt.financials.service_charge_percent > 0 else ''}:</span><span>${receipt.financials.service_charge_amount_usd:.2f}</span></div>"
         if receipt.financials.service_charge_amount_usd > 0
         else ""
     }
@@ -808,9 +808,14 @@ def render_text_receipt(
     lines.append(dash_line)
     lines.append(row("Subtotal:", f"${receipt.financials.subtotal_usd:.2f}"))
     if receipt.financials.service_charge_amount_usd > 0:
+        sc_label = (
+            f"Service Charge ({receipt.financials.service_charge_percent:.0f}%):"
+            if receipt.financials.service_charge_percent > 0
+            else "Service Charge:"
+        )
         lines.append(
             row(
-                f"Service Charge ({receipt.financials.service_charge_percent:.0f}%):",
+                sc_label,
                 f"${receipt.financials.service_charge_amount_usd:.2f}",
             )
         )

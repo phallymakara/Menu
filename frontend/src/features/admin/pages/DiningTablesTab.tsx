@@ -21,6 +21,10 @@ import { apiFetch } from '@/lib/api-client'
 import { unwrap } from '@/lib/api-error'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'
 import {
+  getAnchoredModalStyle,
+  type AnchorRect,
+} from '../components/staff/StaffMemberDetailModal'
+import {
   useDiningAreas,
   useCreateDiningArea,
   useUpdateDiningArea,
@@ -65,6 +69,12 @@ export const DiningTablesTab: FC = () => {
   const [isZoneModalOpen, setIsZoneModalOpen] = useState(false)
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false)
   const [selectedTableForPrint, setSelectedTableForPrint] = useState<DiningTable | null>(null)
+  const [deleteTableTarget, setDeleteTableTarget] = useState<{
+    table: DiningTable
+    anchorRect: AnchorRect
+  } | null>(null)
+  const [isDeletingTable, setIsDeletingTable] = useState(false)
+  const [deleteAreaAnchorRect, setDeleteAreaAnchorRect] = useState<AnchorRect | null>(null)
 
   // Batch Form State
   const [batchCount, setBatchCount] = useState('')
@@ -224,23 +234,26 @@ export const DiningTablesTab: FC = () => {
   }, [isAreasLoading, isTablesLoading])
 
   // 3. Delete Table from Tenant DB
-  const handleDeleteTable = async (tableId: string) => {
+  const handleConfirmDeleteTable = async () => {
+    if (!deleteTableTarget) return
+    const tableId = deleteTableTarget.table.id
     if (!isUuid(tableId)) {
       setTables(tables.filter((t) => t.id !== tableId))
+      setDeleteTableTarget(null)
       return
     }
 
-    if (!confirm(language === 'km' ? 'តើអ្នកប្រាកដជាចង់លុបតុនេះទេ?' : 'Are you sure you want to delete this table?')) {
-      return
-    }
-
+    setIsDeletingTable(true)
     try {
       if (isUuid(businessId) && isUuid(branchId)) {
         await deleteTableMutation.mutateAsync(tableId)
       }
       setTables(tables.filter((t) => t.id !== tableId))
+      setDeleteTableTarget(null)
     } catch {
       alert(language === 'km' ? 'មិនអាចលុបតុបានទេ' : 'Failed to delete table')
+    } finally {
+      setIsDeletingTable(false)
     }
   }
 
@@ -260,9 +273,9 @@ export const DiningTablesTab: FC = () => {
           name_km: zoneForm.name_km.trim() || zoneForm.name_en.trim(),
           display_order: rawAreas.length + 1,
           is_active: true,
-          service_charge_percentage: zoneForm.service_charge ? Number(zoneForm.service_charge) : null,
+          service_charge_amount: zoneForm.service_charge ? Number(zoneForm.service_charge) : null,
           minimum_spend: zoneForm.minimum_spend ? Number(zoneForm.minimum_spend) : null,
-        })
+        } as any)
       }
       setZoneForm({ name_en: '', name_km: '', service_charge: '', minimum_spend: '' })
       setIsZoneModalOpen(false)
@@ -287,7 +300,12 @@ export const DiningTablesTab: FC = () => {
       setEditAreaForm({
         name_en: area.name_en,
         name_km: area.name_km || '',
-        service_charge: area.service_charge_percentage != null ? String(area.service_charge_percentage) : '',
+        service_charge:
+          (area as any).service_charge_amount != null
+            ? String((area as any).service_charge_amount)
+            : area.service_charge_percentage != null
+              ? String(area.service_charge_percentage)
+              : '',
         minimum_spend: area.minimum_spend != null ? String(area.minimum_spend) : '',
         is_active: area.is_active ?? true,
       })
@@ -316,10 +334,10 @@ export const DiningTablesTab: FC = () => {
         payload: {
           name_en: editAreaForm.name_en.trim(),
           name_km: editAreaForm.name_km.trim() || editAreaForm.name_en.trim(),
-          service_charge_percentage: editAreaForm.service_charge ? Number(editAreaForm.service_charge) : null,
+          service_charge_amount: editAreaForm.service_charge ? Number(editAreaForm.service_charge) : null,
           minimum_spend: editAreaForm.minimum_spend ? Number(editAreaForm.minimum_spend) : null,
           is_active: editAreaForm.is_active,
-        },
+        } as any,
       })
       setIsEditAreaModalOpen(false)
     } catch {
@@ -399,7 +417,13 @@ export const DiningTablesTab: FC = () => {
     setIsSubmitting(true)
     try {
       if (isUuid(businessId) && isUuid(branchId)) {
-        const start = tables.length + 1
+        const maxTNumber = tables.reduce((max, t) => {
+          const match = /^T-(\d+)$/i.exec((t.table_number || '').trim())
+          if (!match) return max
+          const n = parseInt(match[1], 10)
+          return Number.isFinite(n) && n > max ? n : max
+        }, 0)
+        const start = maxTNumber + 1
         await batchCreateMutation.mutateAsync({
           prefix: 'T-',
           start_number: start,
@@ -793,7 +817,18 @@ export const DiningTablesTab: FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => handleDeleteTable(tbl.id)}
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect()
+                        setDeleteTableTarget({
+                          table: tbl,
+                          anchorRect: {
+                            top: rect.top,
+                            bottom: rect.bottom,
+                            left: rect.left,
+                            right: rect.right,
+                          },
+                        })
+                      }}
                       title={language === 'km' ? 'លុបតុ' : 'Delete Table'}
                       className="p-1 rounded-md text-zinc-400 hover:bg-red-100 hover:text-red-700 dark:hover:bg-red-950/40 dark:hover:text-red-400 transition-colors cursor-pointer"
                     >
@@ -867,36 +902,20 @@ export const DiningTablesTab: FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
-                    {language === 'km' ? 'សេវាបន្ថែម (%)' : 'Service Charge (%)'}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    max="100"
-                    placeholder="0"
-                    value={zoneForm.service_charge}
-                    onChange={(e) => setZoneForm({ ...zoneForm, service_charge: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
-                    {language === 'km' ? 'ចំណាយអប្បបរមា ($)' : 'Min Spend ($)'}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="0.00"
-                    value={zoneForm.minimum_spend}
-                    onChange={(e) => setZoneForm({ ...zoneForm, minimum_spend: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
-                  />
-                </div>
+              <div className="pt-1">
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                  {language === 'km' ? 'សេវាបន្ថែម ($)' : 'Service Charge ($)'}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="999.99"
+                  placeholder="0.00"
+                  value={zoneForm.service_charge}
+                  onChange={(e) => setZoneForm({ ...zoneForm, service_charge: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
+                />
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2">
@@ -983,36 +1002,20 @@ export const DiningTablesTab: FC = () => {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
-                <div>
-                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
-                    {language === 'km' ? 'សេវាបន្ថែម (%)' : 'Service Charge (%)'}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    min="0"
-                    max="100"
-                    placeholder="0"
-                    value={editAreaForm.service_charge}
-                    onChange={(e) => setEditAreaForm({ ...editAreaForm, service_charge: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
-                  />
-                </div>
-                <div>
-                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
-                    {language === 'km' ? 'ចំណាយអប្បបរមា ($)' : 'Min Spend ($)'}
-                  </label>
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="0"
-                    placeholder="0.00"
-                    value={editAreaForm.minimum_spend}
-                    onChange={(e) => setEditAreaForm({ ...editAreaForm, minimum_spend: e.target.value })}
-                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
-                  />
-                </div>
+              <div className="pt-1">
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
+                  {language === 'km' ? 'សេវាបន្ថែម ($)' : 'Service Charge ($)'}
+                </label>
+                <input
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  max="999.99"
+                  placeholder="0.00"
+                  value={editAreaForm.service_charge}
+                  onChange={(e) => setEditAreaForm({ ...editAreaForm, service_charge: e.target.value })}
+                  className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
+                />
               </div>
 
               <div className="pt-2 flex items-center justify-between">
@@ -1051,58 +1054,110 @@ export const DiningTablesTab: FC = () => {
         </div>
       )}
 
-      {/* Modal: Delete Dining Area Confirmation (DELETE /{area_id}) */}
-      {isDeleteAreaModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
-            onClick={() => setIsDeleteAreaModalOpen(false)}
-          />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <h2 className="text-base sm:text-lg font-bold text-red-600 dark:text-red-400 flex items-center gap-2">
-                <Trash2 className="w-5 h-5" />
-                <span>{language === 'km' ? 'លុបតំបន់' : 'Delete Dining Area'}</span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsDeleteAreaModalOpen(false)}
-                aria-label="Close"
-                className="p-2 rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {/* Compact Anchored Confirmation Popup: Delete Table */}
+      {deleteTableTarget && (() => {
+        const anchoredStyle = getAnchoredModalStyle(deleteTableTarget.anchorRect, 290)
+        return (
+          <div className="fixed inset-0 z-50">
+            <div
+              className="fixed inset-0 bg-black/15 transition-opacity"
+              onClick={() => !isDeletingTable && setDeleteTableTarget(null)}
+            />
+            <div
+              style={anchoredStyle}
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3.5 space-y-3 shadow-xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
+            >
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+                <span className="truncate">
+                  {language === 'km'
+                    ? `លុបតុ "${deleteTableTarget.table.table_number}"?`
+                    : `Delete table "${deleteTableTarget.table.table_number}"?`}
+                </span>
+              </div>
 
-            <p className="text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed">
-              {language === 'km'
-                ? 'តើអ្នកប្រាកដជាចង់លុបតំបន់នេះទេ? តុទាំងអស់ដែលស្ថិតក្នុងតំបន់នេះនឹងប្តូរមកជាតុទូទៅ (Unassigned)។'
-                : 'Are you sure you want to delete this dining area? Any tables assigned to this zone will become unassigned general tables.'}
-            </p>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setIsDeleteAreaModalOpen(false)}
-              >
-                {language === 'km' ? 'បោះបង់' : 'Cancel'}
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={isSubmitting}
-                onClick={handleDeleteArea}
-                className="bg-red-600 hover:bg-red-700 text-white"
-              >
-                {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : language === 'km' ? 'លុបតំបន់' : 'Delete Area'}
-              </Button>
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isDeletingTable}
+                  onClick={() => setDeleteTableTarget(null)}
+                  className="rounded-full text-xs px-3 py-1.5"
+                >
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={isDeletingTable}
+                  onClick={handleConfirmDeleteTable}
+                  className="rounded-full text-xs px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white shadow-sm shadow-red-950/20"
+                >
+                  {isDeletingTable ? (
+                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                  ) : language === 'km' ? (
+                    'លុប'
+                  ) : (
+                    'Delete'
+                  )}
+                </Button>
+              </div>
             </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
+
+      {/* Modal: Delete Dining Area Confirmation (DELETE /{area_id}) */}
+      {isDeleteAreaModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(deleteAreaAnchorRect, 320)
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className={`fixed inset-0 transition-opacity ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
+              onClick={() => {
+                setIsDeleteAreaModalOpen(false)
+                setDeleteAreaAnchorRect(null)
+              }}
+            />
+            <div
+              style={anchoredStyle}
+              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
+            >
+              <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
+                <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+                <span>{language === 'km' ? 'លុបតំបន់នេះមែនទេ?' : 'Delete this dining area?'}</span>
+              </div>
+
+              <div className="flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    setIsDeleteAreaModalOpen(false)
+                    setDeleteAreaAnchorRect(null)
+                  }}
+                  className="rounded-full text-xs px-3 py-1.5"
+                >
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSubmitting}
+                  onClick={handleDeleteArea}
+                  className="rounded-full text-xs px-3.5 py-1.5 bg-red-600 hover:bg-red-700 text-white shadow-sm shadow-red-950/20"
+                >
+                  {isSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : language === 'km' ? 'លុប' : 'Delete'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
 
       {/* Modal: Reorder Dining Areas (PUT /reorder) */}
       {isReorderModalOpen && (
@@ -1169,7 +1224,14 @@ export const DiningTablesTab: FC = () => {
                     </button>
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect()
+                        setDeleteAreaAnchorRect({
+                          top: rect.top,
+                          bottom: rect.bottom,
+                          left: rect.left,
+                          right: rect.right,
+                        })
                         setActiveZone(area.id)
                         setIsReorderModalOpen(false)
                         setIsDeleteAreaModalOpen(true)
@@ -1725,28 +1787,14 @@ export const DiningTablesTab: FC = () => {
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 <span>{language === 'km' ? 'កំពុងពិនិត្យទិន្នន័យ...' : 'Loading details...'}</span>
               </div>
-            ) : tableDetail ? (
+            ) : tableDetail?.name ? (
               <div className="p-3 rounded-2xl bg-zinc-50 dark:bg-zinc-800/50 border border-zinc-200/80 dark:border-zinc-700/60 text-xs space-y-1.5">
                 <div className="flex items-center justify-between">
-                  <span className="text-zinc-500">{language === 'km' ? 'ស្ថានភាព' : 'Status'}:</span>
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400 uppercase">
-                    {tableDetail.status || 'AVAILABLE'}
+                  <span className="text-zinc-500">{language === 'km' ? 'ឈ្មោះ' : 'Name'}:</span>
+                  <span className="font-medium text-zinc-700 dark:text-zinc-300">
+                    {tableDetail.name}
                   </span>
                 </div>
-                <div className="flex items-center justify-between">
-                  <span className="text-zinc-500">{language === 'km' ? 'រូបរាង' : 'Shape'}:</span>
-                  <span className="font-medium text-zinc-700 dark:text-zinc-300 capitalize">
-                    {tableDetail.shape || 'Square'}
-                  </span>
-                </div>
-                {tableDetail.name && (
-                  <div className="flex items-center justify-between">
-                    <span className="text-zinc-500">{language === 'km' ? 'ឈ្មោះ' : 'Name'}:</span>
-                    <span className="font-medium text-zinc-700 dark:text-zinc-300">
-                      {tableDetail.name}
-                    </span>
-                  </div>
-                )}
               </div>
             ) : null}
 

@@ -150,6 +150,27 @@ async def _resolve_financial_settings(
     return tax_pct, sc_pct, exchange_rate, is_tax_inc, is_sc_inc
 
 
+async def _resolve_area_fixed_service_charge(
+    session: AsyncSession,
+    table_id: UUID | None,
+) -> Decimal | None:
+    """Returns the dining area's fixed USD service charge amount if configured."""
+    if table_id is None:
+        return None
+    table_res = await session.execute(
+        select(RestaurantTable).where(RestaurantTable.id == table_id)
+    )
+    table = table_res.scalar_one_or_none()
+    if table and table.dining_area_id is not None:
+        area_res = await session.execute(
+            select(DiningArea).where(DiningArea.id == table.dining_area_id)
+        )
+        area = area_res.scalar_one_or_none()
+        if area and area.service_charge_amount is not None:
+            return area.service_charge_amount
+    return None
+
+
 def calculate_financial_breakdown(
     subtotal_usd: Decimal,
     tax_pct: Decimal,
@@ -158,11 +179,16 @@ def calculate_financial_breakdown(
     discount_usd: Decimal = Decimal("0.00"),
     is_tax_inclusive: bool = False,
     is_sc_inclusive: bool = False,
+    fixed_sc_amount_usd: Decimal | None = None,
 ) -> BillFinancialBreakdown:
     """Calculates all line items and dual currency amounts in USD and KHR."""
     discounted_subtotal = max(Decimal("0.00"), subtotal_usd - discount_usd)
 
-    if is_sc_inclusive and sc_pct > Decimal("0.00"):
+    effective_sc_pct = sc_pct
+    if fixed_sc_amount_usd is not None:
+        sc_amount_usd = max(Decimal("0.00"), fixed_sc_amount_usd).quantize(Decimal("0.01"))
+        effective_sc_pct = Decimal("0.00")
+    elif is_sc_inclusive and sc_pct > Decimal("0.00"):
         sc_amount_usd = (
             discounted_subtotal
             - (discounted_subtotal / (Decimal("1") + sc_pct / Decimal("100")))
@@ -208,7 +234,7 @@ def calculate_financial_breakdown(
         discount_usd=discount_usd,
         discount_percent=None,
         taxable_amount_usd=discounted_subtotal,
-        service_charge_percent=sc_pct,
+        service_charge_percent=effective_sc_pct,
         service_charge_amount_usd=sc_amount_usd,
         tax_percent=tax_pct,
         tax_amount_usd=tax_amount_usd,
@@ -403,6 +429,7 @@ async def _build_table_session_bill_summary(
         table_id=table_sess.table_id,
     )
 
+    fixed_sc_usd = await _resolve_area_fixed_service_charge(session, table_sess.table_id)
     financials = calculate_financial_breakdown(
         subtotal_usd=subtotal_usd,
         tax_pct=tax_pct,
@@ -410,6 +437,7 @@ async def _build_table_session_bill_summary(
         exchange_rate=exchange_rate,
         is_tax_inclusive=is_tax_inc,
         is_sc_inclusive=is_sc_inc,
+        fixed_sc_amount_usd=fixed_sc_usd,
     )
 
     # 4. Calculate Elapsed Duration
@@ -504,6 +532,7 @@ async def get_order_bill_summary(
         table_id=order.table_id,
     )
 
+    fixed_sc_usd = await _resolve_area_fixed_service_charge(session, order.table_id)
     financials = calculate_financial_breakdown(
         subtotal_usd=subtotal_usd,
         tax_pct=tax_pct,
@@ -511,6 +540,7 @@ async def get_order_bill_summary(
         exchange_rate=exchange_rate,
         is_tax_inclusive=is_tax_inc,
         is_sc_inclusive=is_sc_inc,
+        fixed_sc_amount_usd=fixed_sc_usd,
     )
 
     table = order.table

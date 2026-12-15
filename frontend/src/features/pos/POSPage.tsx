@@ -30,6 +30,7 @@ import { usePOSStore } from './stores/usePOSStore'
 import {
   sessionRoundsQuery,
   useOrderDetail,
+  useSessionBillSummary,
   useSettleSessionCash,
   useUpdateTableStatus,
   useVoidOrderItem,
@@ -660,10 +661,29 @@ export const POSPage: FC = () => {
     },
   })
 
-  const subtotalUSD = activeRounds.reduce((sum, r) => sum + r.subtotal_usd, 0)
-  const taxUSD = subtotalUSD * 0.1
-  const totalUSD = subtotalUSD + taxUSD
-  const totalKHR = Math.round(totalUSD * exchangeRate)
+  const { data: sessionBillSummary } = useSessionBillSummary(
+    isUuid(tenantBizId) ? tenantBizId : null,
+    isUuid(tenantBranchId) ? tenantBranchId : null,
+    isUuid(selectedTable?.session_id) ? selectedTable?.session_id ?? null : null
+  )
+
+  const fallbackSubtotalUSD = activeRounds.reduce((sum, r) => sum + r.subtotal_usd, 0)
+  const billFinancials = sessionBillSummary?.financials
+  const subtotalUSD = billFinancials
+    ? Number(billFinancials.subtotal_usd)
+    : fallbackSubtotalUSD
+  const serviceChargeUSD = billFinancials
+    ? Number(billFinancials.service_charge_amount_usd)
+    : 0
+  const taxUSD = billFinancials
+    ? Number(billFinancials.tax_amount_usd)
+    : fallbackSubtotalUSD * 0.1
+  const totalUSD = billFinancials
+    ? Number(billFinancials.grand_total_usd)
+    : subtotalUSD + serviceChargeUSD + taxUSD
+  const totalKHR = billFinancials
+    ? Number(billFinancials.grand_total_khr)
+    : Math.round(totalUSD * exchangeRate)
 
   const rawStoreName =
     language === 'km'
@@ -808,6 +828,9 @@ export const POSPage: FC = () => {
                 <POSOrderDrawer
                   table={selectedTable}
                   rounds={activeRounds}
+                  serviceChargeUSD={serviceChargeUSD}
+                  taxUSD={taxUSD}
+                  totalUSD={totalUSD}
                   isLoading={isLoadingRounds}
                   onClose={() => setSelectedTable(null)}
                   onOpenCashModal={openCashModal}
@@ -888,6 +911,7 @@ export const POSPage: FC = () => {
         totalUSD={totalUSD}
         totalKHR={totalKHR}
         subtotalUSD={subtotalUSD}
+        serviceChargeUSD={serviceChargeUSD}
         taxUSD={taxUSD}
         businessId={tenantBizId}
         branchId={tenantBranchId}

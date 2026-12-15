@@ -35,6 +35,11 @@ class DiningAreaBase(BaseModel):
         le=100,
         description="Optional custom service charge % for this zone",
     )
+    service_charge_amount: Decimal | None = Field(
+        default=None,
+        ge=0,
+        description="Optional fixed service charge amount ($) for this zone",
+    )
     minimum_spend: Decimal | None = Field(
         default=None,
         ge=0,
@@ -65,6 +70,7 @@ class DiningAreaUpdate(BaseModel):
     description_en: str | None = Field(default=None, max_length=255)
     description_km: str | None = Field(default=None, max_length=255)
     service_charge_percentage: Decimal | None = Field(default=None, ge=0, le=100)
+    service_charge_amount: Decimal | None = Field(default=None, ge=0)
     minimum_spend: Decimal | None = Field(default=None, ge=0)
     display_order: int | None = Field(default=None, ge=0)
     is_active: bool | None = None

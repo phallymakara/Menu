@@ -9,7 +9,6 @@ import {
   SidebarTablesIcon,
   SidebarStaffIcon,
   SidebarSettingsIcon,
-  SidebarAuditLogsIcon,
 } from './AdminSidebarIcons'
 
 export const AdminSidebar: FC<{
@@ -129,14 +128,6 @@ export const AdminSidebar: FC<{
             labelEn: 'Store & KHQR Setup',
             shortKm: 'កំណត់',
             shortEn: 'Settings',
-          },
-          {
-            path: '/admin/audit-logs',
-            icon: SidebarAuditLogsIcon,
-            labelKm: 'កំណត់ត្រាសវនកម្ម',
-            labelEn: 'Audit Logs',
-            shortKm: 'កំណត់ត្រា',
-            shortEn: 'Logs',
           },
         ],
       },

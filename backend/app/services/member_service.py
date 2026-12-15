@@ -429,7 +429,10 @@ async def list_members(
     if branch_id is not None:
         query = query.where(OrganizationMembership.branch_id == branch_id)
 
-    query = query.order_by(OrganizationMembership.created_at.asc())
+    query = query.order_by(
+        OrganizationMembership.created_at.asc(),
+        OrganizationMembership.id.asc(),
+    )
     result = await session.execute(query)
     memberships = result.scalars().all()
 

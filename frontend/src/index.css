@@ -161,6 +161,37 @@ input:-webkit-autofill:active {
   pointer-events: none;
 }
 
+@keyframes bottomSheetSlideUp {
+  from {
+    transform: translateY(100%);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes bottomSheetSlideDown {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(100%);
+  }
+}
+
+@media (max-width: 639px) {
+  .bottom-sheet-animate {
+    animation: bottomSheetSlideUp 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    will-change: transform;
+  }
+
+  .bottom-sheet-exit {
+    animation: bottomSheetSlideDown 0.22s cubic-bezier(0.4, 0, 1, 1) forwards;
+    will-change: transform;
+    pointer-events: none;
+  }
+}
+
 .drawer-panel-animate {
   animation: drawerSlideInRight 0.32s cubic-bezier(0.16, 1, 0.3, 1) forwards;
   box-shadow: -12px 0 40px -8px rgba(0, 0, 0, 0.14);
@@ -337,6 +368,8 @@ input:-webkit-autofill:active {
   .modal-backdrop-exit,
   .modal-dialog-animate,
   .modal-dialog-exit,
+  .bottom-sheet-animate,
+  .bottom-sheet-exit,
   .drawer-panel-animate,
   .drawer-panel-exit,
   .popover-animate,

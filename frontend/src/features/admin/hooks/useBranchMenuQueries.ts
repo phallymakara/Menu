@@ -84,7 +84,54 @@ export function useSetBranchItemOverride(businessId: string | null, branchId: st
           }
         )
       ),
-    onSuccess: () => {
+    onMutate: async ({ itemId, payload }) => {
+      const queryKeyPrefix = ['branch-published-menu', businessId, branchId]
+      await queryClient.cancelQueries({ queryKey: queryKeyPrefix })
+      const previousEntries = queryClient.getQueriesData<BranchMenuCatalogResponse>({
+        queryKey: queryKeyPrefix,
+      })
+
+      const nextAvailable = payload.availability_status === 'AVAILABLE'
+      queryClient.setQueriesData<BranchMenuCatalogResponse>(
+        { queryKey: queryKeyPrefix },
+        (old) => {
+          if (!old) return old
+          return {
+            ...old,
+            categories: (old.categories ?? []).map((cat) => ({
+              ...cat,
+              items: (cat.items ?? []).map((it) =>
+                it.id === itemId
+                  ? {
+                      ...it,
+                      availability_status: payload.availability_status ?? it.availability_status,
+                      is_available: nextAvailable,
+                      ...(payload.price_override !== undefined
+                        ? {
+                            price_override:
+                              payload.price_override != null
+                                ? String(payload.price_override)
+                                : null,
+                          }
+                        : {}),
+                    }
+                  : it
+              ),
+            })),
+          }
+        }
+      )
+
+      return { previousEntries }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousEntries) {
+        for (const [key, data] of context.previousEntries) {
+          queryClient.setQueryData(key, data)
+        }
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({
         queryKey: ['branch-published-menu', businessId, branchId],
       })

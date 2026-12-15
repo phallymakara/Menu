@@ -163,14 +163,14 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({
               ? language === 'km' ? 'ចុចដើម្បីបិទការលក់' : 'Click to disable sale'
               : language === 'km' ? 'ចុចដើម្បីបើកការលក់' : 'Click to enable sale'
           }
-          className={`relative inline-flex h-4.5 w-8 shrink-0 cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none ${item.is_available
+          className={`relative inline-flex h-5 w-9 shrink-0 items-center cursor-pointer rounded-full p-0.5 transition-colors duration-200 ease-in-out focus:outline-none ${item.is_available
               ? 'bg-emerald-600'
               : 'bg-zinc-200 dark:bg-zinc-700'
             }`}
         >
           <span
             aria-hidden="true"
-            className={`pointer-events-none inline-block h-3.5 w-3.5 rounded-full bg-white transition-transform duration-200 ease-in-out ${item.is_available ? 'translate-x-3.5' : 'translate-x-0'
+            className={`pointer-events-none inline-block h-4 w-4 rounded-full bg-white shadow-xs transition-transform duration-200 ease-in-out ${item.is_available ? 'translate-x-4' : 'translate-x-0'
               }`}
           />
         </button>

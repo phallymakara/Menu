@@ -72,6 +72,11 @@ class DiningArea(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=True,
     )
 
+    service_charge_amount: Mapped[Decimal | None] = mapped_column(
+        Numeric(10, 2),
+        nullable=True,
+    )
+
     minimum_spend: Mapped[Decimal | None] = mapped_column(
         Numeric(10, 2),
         nullable=True,

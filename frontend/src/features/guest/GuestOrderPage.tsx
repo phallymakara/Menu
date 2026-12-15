@@ -199,8 +199,14 @@ export const GuestOrderPage: FC = () => {
     updateRoundStatus,
   } = useGuestSessionStore()
 
+  // Determine Branch ID, Table ID, and Token from route or query params
+  const effectiveBranchId = routeBranchId || searchParams.get('branch_id')
+  const effectiveTableId = tableIdParam
+  const effectiveToken = tokenParam || qr_token
+  const isDemo = !effectiveBranchId || effectiveToken?.includes('demo')
+
   // State
-  const [categories, setCategories] = useState<Category[]>(SAMPLE_CATEGORIES)
+  const [categories, setCategories] = useState<Category[]>(() => (isDemo ? SAMPLE_CATEGORIES : []))
   const [activeCategory, setActiveCategory] = useState<string>('all')
   const [orderError, setOrderError] = useState<string | null>(null)
   const [isSubmittingOrder, setIsSubmittingOrder] = useState(false)
@@ -213,12 +219,6 @@ export const GuestOrderPage: FC = () => {
   const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null)
   const [notificationType, setNotificationType] = useState<'info' | 'success' | 'error'>('info')
-
-  // Determine Branch ID, Table ID, and Token from route or query params
-  const effectiveBranchId = routeBranchId || searchParams.get('branch_id')
-  const effectiveTableId = tableIdParam
-  const effectiveToken = tokenParam || qr_token
-  const isDemo = !effectiveBranchId || effectiveToken?.includes('demo')
 
   const queryClient = useQueryClient()
   const tokenVal = !isDemo && effectiveToken ? effectiveToken : null
@@ -453,8 +453,7 @@ export const GuestOrderPage: FC = () => {
         }))
         setCategories(builtCategories)
       } else {
-        // Fallback to SAMPLE_CATEGORIES so food container never disappears
-        setCategories(SAMPLE_CATEGORIES)
+        setCategories([])
       }
     }
   }, [isDemo, catalogData])
@@ -813,10 +812,6 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
 
   // 4. Handle Request Bill (or open KHQR Pay directly when branch uses Pay First)
   const handleRequestBill = async () => {
-    if (effectivePayFirst) {
-      setIsPayModalOpen(true)
-      return
-    }
     try {
       if (isDemo) {
         setDemoServiceRequest({
@@ -895,12 +890,6 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
   const totalItemsCount = categories.reduce((sum, c) => sum + c.items.length, 0)
   const businessType = normalizeBusinessType(table?.business_type)
   const storePreset = useMemo(() => getGuestStorePreset(businessType), [businessType])
-  const effectivePayFirst = table?.pay_first ?? storePreset.payFirstFlow
-  const latestRound = orderRounds[orderRounds.length - 1]
-  const latestOrderReady =
-    latestRound &&
-    latestRound.items.length > 0 &&
-    latestRound.items.every((i) => i.status === 'READY' || i.status === 'SERVED')
 
   // Loading Screen
   if (isLoading) {
@@ -979,42 +968,6 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
 
       {/* Main Content Area */}
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">
-        {/* Compact Order Status Bar for Cafe / Bakery */}
-        {storePreset.showPickupStatusBar && latestRound && (
-          <div className="px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-between gap-3">
-            <div className="min-w-0">
-              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
-                {latestOrderReady
-                  ? language === 'km'
-                    ? 'ការកុម្ម៉ង់រួចរាល់សម្រាប់ទទួល!'
-                    : 'Order Ready for Pickup!'
-                  : language === 'km'
-                  ? 'កំពុងរៀបចំការកុម្ម៉ង់របស់អ្នក...'
-                  : 'Preparing your order...'}
-              </div>
-              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
-                {language === 'km' ? `ជុំទី ${latestRound.round_number}` : `Order #${latestRound.round_number}`} ·{' '}
-                {latestRound.items.length} {language === 'km' ? 'មុខ' : 'items'}
-                {!effectivePayFirst && (
-                  <> · {language === 'km' ? 'ទូទាត់នៅបញ្ជរ' : 'Pay at Counter'}</>
-                )}
-              </div>
-            </div>
-            <button
-              type="button"
-              onClick={() => (effectivePayFirst ? setIsPayModalOpen(true) : setIsOrdersOpen(true))}
-              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
-            >
-              {effectivePayFirst
-                ? language === 'km'
-                  ? 'ទូទាត់ KHQR'
-                  : 'Pay KHQR'
-                : language === 'km'
-                ? 'មើលការកុម្ម៉ង់'
-                : 'View Order'}
-            </button>
-          </div>
-        )}
         {/* Inline Order Placement Error (No Outer Box Container, Plain Red Text) */}
         {orderError && (
           <p className="text-xs text-red-500 text-center font-medium">

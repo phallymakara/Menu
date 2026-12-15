@@ -1,5 +1,5 @@
-import { type FC } from 'react'
-import { GuestAddBrandIcon, GuestDishBrandIcon } from './GuestBrandIcons'
+import { useState, type FC } from 'react'
+import { GuestAddToCartBrandIcon, GuestDishBrandIcon } from './GuestBrandIcons'
 import { MenuItem, CourseStage } from '../types/guest.types'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -15,6 +15,7 @@ export interface MenuItemCardProps {
 export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect, storePreset }) => {
   const { language } = useLanguageStore()
   const { items, addItem } = useCartStore()
+  const [imgFailed, setImgFailed] = useState(false)
 
   const displayName = language === 'km' && item.name_km ? item.name_km : item.name_en
   const isSoldOut = item.is_available === false
@@ -41,20 +42,21 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect, storePrese
   return (
     <div
       className={`group relative flex flex-col rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200/70 dark:border-zinc-800 shadow-xs transition-all duration-200 overflow-hidden ${
-        isSoldOut ? 'opacity-60' : ''
+        isSoldOut ? 'opacity-85' : ''
       }`}
     >
       {/* Food Photo - First Layer of Container */}
       <div className={`relative w-full ${storePreset?.cardAspectClass || 'aspect-[4/3]'} bg-zinc-100 dark:bg-zinc-800 overflow-hidden`}>
-        {item.image_url ? (
+        {item.image_url && !imgFailed ? (
           <img
             src={item.image_url}
             alt={displayName}
-            className={`w-full h-full object-cover ${isSoldOut ? 'grayscale' : ''}`}
+            className={`w-full h-full object-cover ${isSoldOut ? 'grayscale-[30%]' : ''}`}
             loading="lazy"
+            onError={() => setImgFailed(true)}
           />
         ) : (
-          <div className={`w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800 ${isSoldOut ? 'grayscale' : ''}`}>
+          <div className={`w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800 ${isSoldOut ? 'grayscale-[30%]' : ''}`}>
             <GuestDishBrandIcon className="w-8 h-8 opacity-40" />
           </div>
         )}
@@ -123,7 +125,7 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect, storePrese
               : 'bg-emerald-600 hover:bg-emerald-700 active:scale-90 text-white shadow-md hover:shadow-lg cursor-pointer'
           }`}
         >
-          <GuestAddBrandIcon className="w-4 h-4 sm:w-5 sm:h-5" />
+          <GuestAddToCartBrandIcon className="w-4 h-4 sm:w-5 sm:h-5" />
           {totalQuantity > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold font-mono flex items-center justify-center border-2 border-white dark:border-zinc-900 shadow-xs animate-in zoom-in-75 duration-150">
               {totalQuantity}

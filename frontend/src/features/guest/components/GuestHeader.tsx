@@ -32,8 +32,6 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
   onRequestBill,
   onCallWaiter,
   hasActiveOrders,
-  orderRoundsCount = 0,
-  onOpenOrders,
   categories,
   activeCategory = 'all',
   onSelectCategory,
@@ -67,12 +65,12 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
           </div>
 
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-xs text-zinc-500 dark:text-zinc-400 font-mono truncate">
-              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <div className="flex items-center gap-2 text-sm sm:text-base text-zinc-500 dark:text-zinc-400 font-mono truncate">
+              <span className="font-bold text-emerald-600 dark:text-emerald-400">
                 {table ? `Table ${table.table_number}` : 'Table T-01'}
               </span>
               {storePreset && storePreset.type !== 'RESTAURANT' && (
-                <span className="font-sans text-[10px] text-zinc-400 dark:text-zinc-500 truncate">
+                <span className="hidden sm:inline font-sans text-xs sm:text-sm font-medium text-zinc-500 dark:text-zinc-400 truncate">
                   · {language === 'km' ? storePreset.badgeKm : storePreset.badgeEn}
                 </span>
               )}
@@ -82,20 +80,6 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
 
         {/* Action Controls */}
         <div className="flex items-center gap-1.5 shrink-0">
-          {hasActiveOrders && onOpenOrders && (
-            <button
-              type="button"
-              onClick={onOpenOrders}
-              aria-label={language === 'km' ? 'ការកុម្ម៉ង់របស់ខ្ញុំ' : 'My Orders'}
-              className="px-2.5 py-1.5 rounded-lg border border-emerald-200 dark:border-emerald-900/60 bg-emerald-50/60 dark:bg-emerald-950/30 hover:bg-emerald-100/70 dark:hover:bg-emerald-900/40 text-xs font-semibold text-emerald-700 dark:text-emerald-300 flex items-center gap-1 transition-colors cursor-pointer"
-            >
-              <span>{language === 'km' ? 'ការកុម្ម៉ង់' : 'My Orders'}</span>
-              {orderRoundsCount > 0 && (
-                <span className="font-mono text-[11px]">({orderRoundsCount})</span>
-              )}
-            </button>
-          )}
-
           {hasActiveOrders && (
             <button
               onClick={onRequestBill}

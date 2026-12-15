@@ -8,8 +8,6 @@ import {
   Camera,
   Loader2,
   Search,
-  ShieldCheck,
-  Info,
   MoreHorizontal,
 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -26,7 +24,6 @@ import {
   type InviteResponse,
 } from '../hooks/useStaffQueries'
 import {
-  StaffMemberDetailModal,
   getAnchoredModalStyle,
   type AnchorRect,
 } from '../components/staff/StaffMemberDetailModal'
@@ -49,12 +46,14 @@ interface BranchOption {
   name_km: string
 }
 
-/** Custom emerald-branded icon for the POS Order Permissions modal header. */
-const PosPermissionsBrandIcon: FC = () => (
+/** Custom emerald-branded icon for the POS Order Permissions modal header and menu action. */
+const PosPermissionsBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
-    className="w-6 h-6 shrink-0"
+    className={className}
     aria-hidden="true"
   >
     {/* Shield / POS Ticket Guard */}
@@ -83,6 +82,154 @@ const PosPermissionsBrandIcon: FC = () => (
   </svg>
 )
 
+/** Custom emerald-branded icon for Edit Staff modal header and menu action. */
+const EditStaffBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M4.5 16.2L15.1 5.6a2.1 2.1 0 0 1 3 3L7.5 19.2 4 20l.5-3.8z"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M13.2 7.5l3.3 3.3"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    <circle
+      cx="18.6"
+      cy="17.8"
+      r="2"
+      className="fill-emerald-500 stroke-white dark:stroke-zinc-950"
+      strokeWidth="1.2"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded icon for Set / Reset POS PIN modal header and menu action. */
+const SetPinBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <rect
+      x="3.5"
+      y="5.5"
+      width="17"
+      height="13"
+      rx="3.5"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+    />
+    <circle cx="7.8" cy="12" r="1.15" className="fill-emerald-600 dark:fill-emerald-400" />
+    <circle cx="10.6" cy="12" r="1.15" className="fill-emerald-600 dark:fill-emerald-400" />
+    <circle cx="13.4" cy="12" r="1.15" className="fill-emerald-600 dark:fill-emerald-400" />
+    <circle cx="16.2" cy="12" r="1.15" className="fill-emerald-600 dark:fill-emerald-400" />
+    <circle
+      cx="18.4"
+      cy="6.2"
+      r="2"
+      className="fill-emerald-500 stroke-white dark:stroke-zinc-950"
+      strokeWidth="1.2"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded icon for Resend Invite menu action. */
+const ResendInviteBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-[18px] h-[18px] shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M20.2 4.5L3.8 11.1c-.7.3-.7 1.3.1 1.6l5.4 2 2 5.4c.3.8 1.3.8 1.6.1l7.3-15.7z"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M9.3 14.7L19.8 4.8"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    <circle
+      cx="6"
+      cy="6.2"
+      r="1.9"
+      className="fill-emerald-500 stroke-white dark:stroke-zinc-950"
+      strokeWidth="1.2"
+    />
+  </svg>
+)
+
+/** Custom branded icon for Activate / Deactivate Staff menu action. */
+const StaffStatusBrandIcon: FC<{ active: boolean; className?: string }> = ({
+  active,
+  className = 'w-[18px] h-[18px] shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <circle
+      cx="10"
+      cy="8.2"
+      r="3.3"
+      className={
+        active
+          ? 'fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400'
+          : 'fill-amber-500/15 stroke-amber-600 dark:stroke-amber-400'
+      }
+      strokeWidth="1.6"
+    />
+    <path
+      d="M4.2 19c.6-2.9 2.9-4.5 5.8-4.5 1.8 0 3.3.6 4.4 1.8"
+      className={
+        active
+          ? 'stroke-emerald-600 dark:stroke-emerald-400'
+          : 'stroke-amber-600 dark:stroke-amber-400'
+      }
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    {active ? (
+      <path
+        d="M15.4 12.6l1.7 1.7 3.2-3.4"
+        className="stroke-emerald-600 dark:stroke-emerald-400"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    ) : (
+      <path
+        d="M16.2 11.2l3.6 3.6M19.8 11.2l-3.6 3.6"
+        className="stroke-amber-600 dark:stroke-amber-400"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+    )}
+  </svg>
+)
+
+/** Custom red-branded icon for Delete Staff menu action. */
+const DeleteStaffBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-[18px] h-[18px] shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M5.5 7.2h13l-1 12.1a2 2 0 0 1-2 1.8H8.5a2 2 0 0 1-2-1.8L5.5 7.2z"
+      className="fill-red-500/15 stroke-red-600 dark:stroke-red-400"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4 7.2h16M9.5 7.2V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2.2M10 11.3v5.4M14 11.3v5.4"
+      className="stroke-red-600 dark:stroke-red-400"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
 export const StaffManagementTab: FC = () => {
   const { language } = useLanguageStore()
 
@@ -104,8 +251,6 @@ export const StaffManagementTab: FC = () => {
   const [isAddStaffModalOpen, setIsAddStaffModalOpen] = useState(false)
   const [creationMode, setCreationMode] = useState<'invite_link' | 'direct'>('invite_link')
   const [createdInvite, setCreatedInvite] = useState<InviteResponse | null>(null)
-  const [selectedDetailMemberId, setSelectedDetailMemberId] = useState<string | null>(null)
-  const [detailAnchorRect, setDetailAnchorRect] = useState<AnchorRect | null>(null)
   const [permissionsAnchorRect, setPermissionsAnchorRect] = useState<AnchorRect | null>(null)
   const [openActionMenu, setOpenActionMenu] = useState<{
     staff: StaffMember
@@ -175,7 +320,13 @@ export const StaffManagementTab: FC = () => {
 
   const staffList: StaffMember[] = useMemo(() => {
     if (!rawStaff || rawStaff.length === 0) return []
-    const mapped: StaffMember[] = (rawStaff as any[]).map((m: any) => ({
+    const sortedRaw = [...(rawStaff as any[])].sort((a, b) => {
+      const timeA = a.created_at ? Date.parse(a.created_at) : 0
+      const timeB = b.created_at ? Date.parse(b.created_at) : 0
+      if (timeA !== timeB) return timeA - timeB
+      return String(a.id || '').localeCompare(String(b.id || ''))
+    })
+    const mapped: StaffMember[] = sortedRaw.map((m: any) => ({
       id: m.id,
       organization_id: m.organization_id,
       user_id: m.user_id,
@@ -258,6 +409,131 @@ export const StaffManagementTab: FC = () => {
     can_override_price: false,
   })
   const [isSavingPermissions, setIsSavingPermissions] = useState(false)
+
+  // Edit Staff Modal State
+  const [editStaffTarget, setEditStaffTarget] = useState<StaffMember | null>(null)
+  const [editAnchorRect, setEditAnchorRect] = useState<AnchorRect | null>(null)
+  const [editForm, setEditForm] = useState({
+    full_name: '',
+    phone: '',
+    role: 'WAITER' as StaffMember['role'],
+    branch_id: '',
+    pin_code: '',
+  })
+  const [editError, setEditError] = useState<string | null>(null)
+  const [isSavingEdit, setIsSavingEdit] = useState(false)
+
+  // Quick Set / Reset POS PIN Modal State
+  const [pinStaffTarget, setPinStaffTarget] = useState<StaffMember | null>(null)
+  const [pinAnchorRect, setPinAnchorRect] = useState<AnchorRect | null>(null)
+  const [pinInput, setPinInput] = useState('')
+  const [pinError, setPinError] = useState<string | null>(null)
+  const [isSavingPin, setIsSavingPin] = useState(false)
+
+  // Row quick action loading state
+  const [busyActionStaffId, setBusyActionStaffId] = useState<string | null>(null)
+
+  const handleSaveEditStaff = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!editStaffTarget) return
+    if (!editForm.full_name.trim()) {
+      setEditError(language === 'km' ? 'សូមបញ្ចូលឈ្មោះបុគ្គលិក' : 'Staff full name is required')
+      return
+    }
+    if (editForm.pin_code.trim() && editForm.pin_code.trim().length !== 4) {
+      setEditError(language === 'km' ? 'លេខកូដ PIN ត្រូវតែមាន ៤ ខ្ទង់' : 'PIN code must be exactly 4 digits')
+      return
+    }
+    setEditError(null)
+    setIsSavingEdit(true)
+    try {
+      await updateStaffMutation.mutateAsync({
+        memberId: editStaffTarget.id,
+        payload: {
+          full_name: editForm.full_name.trim(),
+          phone: editForm.phone.trim() || null,
+          ...(editStaffTarget.is_owner ? {} : { role: toStaffRole(editForm.role) }),
+          branch_id: editForm.branch_id || null,
+          pos_pin: editForm.pin_code.trim() || null,
+        },
+      })
+      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: ['staff-detail', orgId, editStaffTarget.id] })
+      setEditStaffTarget(null)
+      setEditAnchorRect(null)
+    } catch (err: any) {
+      setEditError(getApiErrorMessage(err, language === 'km' ? 'បរាជ័យក្នុងការកែសម្រួលបុគ្គលិក' : 'Failed to update staff member'))
+    } finally {
+      setIsSavingEdit(false)
+    }
+  }
+
+  const handleSaveQuickPin = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!pinStaffTarget) return
+    const trimmed = pinInput.trim()
+    if (trimmed && trimmed.length !== 4) {
+      setPinError(language === 'km' ? 'លេខកូដ PIN ត្រូវតែមាន ៤ ខ្ទង់' : 'PIN code must be exactly 4 digits')
+      return
+    }
+    setPinError(null)
+    setIsSavingPin(true)
+    try {
+      await updateStaffMutation.mutateAsync({
+        memberId: pinStaffTarget.id,
+        payload: {
+          pos_pin: trimmed || null,
+        },
+      })
+      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: ['staff-detail', orgId, pinStaffTarget.id] })
+      setPinStaffTarget(null)
+      setPinAnchorRect(null)
+    } catch (err: any) {
+      setPinError(getApiErrorMessage(err, language === 'km' ? 'បរាជ័យក្នុងការកំណត់លេខកូដ PIN' : 'Failed to update POS PIN'))
+    } finally {
+      setIsSavingPin(false)
+    }
+  }
+
+  const handleResendInvite = async (staff: StaffMember) => {
+    if (!staff.email) return
+    setBusyActionStaffId(staff.id)
+    setOpenActionMenu(null)
+    try {
+      const inviteRes = await sendInviteMutation.mutateAsync({
+        email: staff.email,
+        full_name: staff.full_name,
+        role: toStaffRole(staff.role),
+        branch_id: staff.branch_id || null,
+      })
+      setCreatedInvite(inviteRes)
+    } catch (err: any) {
+      alert(getApiErrorMessage(err, language === 'km' ? 'បរាជ័យក្នុងការផ្ញើការអញ្ជើញឡើងវិញ' : 'Failed to resend invitation'))
+    } finally {
+      setBusyActionStaffId(null)
+    }
+  }
+
+  const handleToggleStaffStatus = async (staff: StaffMember) => {
+    const isSuspended = (staff.status || '').toUpperCase() === 'SUSPENDED'
+    setBusyActionStaffId(staff.id)
+    setOpenActionMenu(null)
+    try {
+      await updateStaffMutation.mutateAsync({
+        memberId: staff.id,
+        payload: {
+          status: isSuspended ? 'active' : 'suspended',
+        },
+      })
+      queryClient.invalidateQueries({ queryKey: ['staff'] })
+      queryClient.invalidateQueries({ queryKey: ['staff-detail', orgId, staff.id] })
+    } catch (err: any) {
+      alert(getApiErrorMessage(err, language === 'km' ? 'បរាជ័យក្នុងការផ្លាស់ប្តូរស្ថានភាព' : 'Failed to update staff status'))
+    } finally {
+      setBusyActionStaffId(null)
+    }
+  }
 
   const handleSavePermissions = async () => {
     if (!permissionsStaff) return
@@ -519,7 +795,7 @@ export const StaffManagementTab: FC = () => {
                   <th className="py-3 pl-5 pr-4 font-semibold whitespace-nowrap">
                     {language === 'km' ? 'បុគ្គលិក' : 'Staff Member'}
                   </th>
-                  <th className="py-3 px-4 font-semibold whitespace-nowrap">
+                  <th className="py-3 pl-4 pr-6 font-semibold whitespace-nowrap min-w-[260px]">
                     {language === 'km' ? 'អ៊ីមែល' : 'Email'}
                   </th>
                   <th className="py-3 px-4 font-semibold whitespace-nowrap">
@@ -528,10 +804,10 @@ export const StaffManagementTab: FC = () => {
                   <th className="py-3 px-4 font-semibold whitespace-nowrap">
                     {language === 'km' ? 'សាខា' : 'Branch'}
                   </th>
-                  <th className="py-3 px-4 font-semibold whitespace-nowrap w-44">
+                  <th className="py-3 pl-4 pr-2 font-semibold whitespace-nowrap w-28">
                     {language === 'km' ? 'លេខកូដ PIN' : 'POS PIN'}
                   </th>
-                  <th className="py-3 pl-4 pr-5 font-semibold text-right whitespace-nowrap">
+                  <th className="py-3 pl-2 pr-5 font-semibold text-right whitespace-nowrap w-24">
                     {language === 'km' ? 'សកម្មភាព' : 'Actions'}
                   </th>
                 </tr>
@@ -610,8 +886,20 @@ export const StaffManagementTab: FC = () => {
                           </div>
 
                           <div className="min-w-0">
-                            <div className="font-semibold text-sm sm:text-base text-zinc-950 dark:text-zinc-50 truncate leading-tight">
-                              {staff.full_name}
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span className="font-semibold text-sm sm:text-base text-zinc-950 dark:text-zinc-50 truncate leading-tight">
+                                {staff.full_name}
+                              </span>
+                              {(staff.status || '').toUpperCase() === 'SUSPENDED' && (
+                                <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300">
+                                  {language === 'km' ? 'ផ្អាក' : 'Inactive'}
+                                </span>
+                              )}
+                              {(staff.status || '').toUpperCase() === 'INVITED' && (
+                                <span className="shrink-0 inline-flex items-center px-1.5 py-0.5 rounded-full text-[10px] font-semibold bg-sky-100 text-sky-800 dark:bg-sky-950/50 dark:text-sky-300">
+                                  {language === 'km' ? 'បានអញ្ជើញ' : 'Invited'}
+                                </span>
+                              )}
                             </div>
                             <div className="text-xs text-zinc-500 dark:text-zinc-400 truncate mt-0.5">
                               {roleLabel}
@@ -621,12 +909,12 @@ export const StaffManagementTab: FC = () => {
                       </td>
 
                       {/* 2. Email */}
-                      <td className="py-3 px-4 text-sm text-zinc-700 dark:text-zinc-300 truncate max-w-[240px]">
+                      <td className="py-3 pl-4 pr-6 text-sm text-zinc-700 dark:text-zinc-300 truncate min-w-[260px] max-w-[340px]">
                         {staff.email || '—'}
                       </td>
 
                       {/* 3. Phone */}
-                      <td className="py-3 px-4 text-sm text-zinc-700 dark:text-zinc-300 font-mono whitespace-nowrap">
+                      <td className="py-3 px-4 text-sm text-zinc-700 dark:text-zinc-300 font-sans tabular-nums whitespace-nowrap">
                         {staff.phone || '—'}
                       </td>
 
@@ -636,30 +924,30 @@ export const StaffManagementTab: FC = () => {
                       </td>
 
                       {/* 5. POS PIN */}
-                      <td className="py-3 px-4 whitespace-nowrap w-44">
-                        <div className="inline-flex items-center gap-2">
-                          <span
-                            className={`inline-block w-28 truncate ${
-                              isPinVisible && !staff.pos_pin
-                                ? 'text-xs font-sans tracking-normal text-zinc-400 dark:text-zinc-500'
-                                : 'text-sm font-mono tracking-widest text-zinc-800 dark:text-zinc-200'
-                            }`}
-                          >
-                            {isPinVisible ? staff.pos_pin || (language === 'km' ? 'មិនទាន់កំណត់' : 'Not set') : '••••'}
+                      <td className="py-3 pl-4 pr-2 whitespace-nowrap w-28">
+                        {staff.pos_pin ? (
+                          <div className="inline-flex items-center gap-1.5">
+                            <span className="inline-block w-12 text-sm font-sans tabular-nums tracking-widest text-zinc-800 dark:text-zinc-200">
+                              {isPinVisible ? staff.pos_pin.slice(0, 4) : '••••'}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => togglePinVisibility(staff.id)}
+                              className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
+                              title={isPinVisible ? 'Hide PIN' : 'Show PIN'}
+                            >
+                              {isPinVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="text-xs font-medium text-zinc-400 dark:text-zinc-500">
+                            None
                           </span>
-                          <button
-                            type="button"
-                            onClick={() => togglePinVisibility(staff.id)}
-                            className="p-1 text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 transition-colors cursor-pointer shrink-0"
-                            title={isPinVisible ? 'Hide PIN' : 'Show PIN'}
-                          >
-                            {isPinVisible ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                          </button>
-                        </div>
+                        )}
                       </td>
 
                       {/* 6. Actions */}
-                      <td className="py-3 pl-4 pr-5 text-right whitespace-nowrap">
+                      <td className="py-3 pl-2 pr-5 text-right whitespace-nowrap w-24">
                         <button
                           type="button"
                           onClick={(e) => {
@@ -881,7 +1169,7 @@ export const StaffManagementTab: FC = () => {
                     placeholder={language === 'km' ? 'បញ្ចូលកូដ PIN' : 'Enter PIN'}
                     value={newStaff.pin_code}
                     onChange={(e) => {
-                      setNewStaff({ ...newStaff, pin_code: e.target.value.replace(/\D/g, '') })
+                      setNewStaff({ ...newStaff, pin_code: e.target.value.replace(/\D/g, '').slice(0, 4) })
                       if (formErrors.pin_code) {
                         setFormErrors((prev) => ({ ...prev, pin_code: '' }))
                       }
@@ -1010,13 +1298,18 @@ export const StaffManagementTab: FC = () => {
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={permissionsForm.can_void_item}
                     onClick={() =>
                       setPermissionsForm((prev) => ({ ...prev, can_void_item: !prev.can_void_item }))
                     }
-                    className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${permissionsForm.can_void_item ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
+                    className={`w-11 h-6 shrink-0 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${permissionsForm.can_void_item ? 'bg-emerald-600' : 'bg-zinc-300 dark:bg-zinc-700'
                       }`}
                   >
-                    <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
+                    <div
+                      className={`bg-white w-4 h-4 rounded-full shadow-xs transition-transform duration-200 ease-in-out ${permissionsForm.can_void_item ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                    />
                   </button>
                 </div>
 
@@ -1034,13 +1327,18 @@ export const StaffManagementTab: FC = () => {
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={permissionsForm.can_cancel_order}
                     onClick={() =>
                       setPermissionsForm((prev) => ({ ...prev, can_cancel_order: !prev.can_cancel_order }))
                     }
-                    className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${permissionsForm.can_cancel_order ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
+                    className={`w-11 h-6 shrink-0 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${permissionsForm.can_cancel_order ? 'bg-emerald-600' : 'bg-zinc-300 dark:bg-zinc-700'
                       }`}
                   >
-                    <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
+                    <div
+                      className={`bg-white w-4 h-4 rounded-full shadow-xs transition-transform duration-200 ease-in-out ${permissionsForm.can_cancel_order ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                    />
                   </button>
                 </div>
 
@@ -1058,13 +1356,18 @@ export const StaffManagementTab: FC = () => {
                   </div>
                   <button
                     type="button"
+                    role="switch"
+                    aria-checked={permissionsForm.can_override_price}
                     onClick={() =>
                       setPermissionsForm((prev) => ({ ...prev, can_override_price: !prev.can_override_price }))
                     }
-                    className={`w-11 h-6 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ${permissionsForm.can_override_price ? 'bg-emerald-600 justify-end' : 'bg-zinc-300 dark:bg-zinc-700 justify-start'
+                    className={`w-11 h-6 shrink-0 flex items-center rounded-full p-1 cursor-pointer transition-colors duration-200 ease-in-out ${permissionsForm.can_override_price ? 'bg-emerald-600' : 'bg-zinc-300 dark:bg-zinc-700'
                       }`}
                   >
-                    <div className="bg-white w-4 h-4 rounded-full shadow-xs" />
+                    <div
+                      className={`bg-white w-4 h-4 rounded-full shadow-xs transition-transform duration-200 ease-in-out ${permissionsForm.can_override_price ? 'translate-x-5' : 'translate-x-0'
+                        }`}
+                    />
                   </button>
                 </div>
               </div>
@@ -1102,7 +1405,11 @@ export const StaffManagementTab: FC = () => {
       {/* Three-Dot Row Actions Popover */}
       {openActionMenu && (() => {
         const { staff, anchorRect } = openActionMenu
-        const menuStyle = getAnchoredModalStyle(anchorRect, 240)
+        const menuStyle = getAnchoredModalStyle(anchorRect, 250)
+        const statusUpper = (staff.status || '').toUpperCase()
+        const isInvited = statusUpper === 'INVITED'
+        const isSuspended = statusUpper === 'SUSPENDED'
+        const isBusy = busyActionStaffId === staff.id
         return (
           <div className="fixed inset-0 z-50">
             <div
@@ -1116,14 +1423,45 @@ export const StaffManagementTab: FC = () => {
               <button
                 type="button"
                 onClick={() => {
-                  setDetailAnchorRect(anchorRect)
-                  setSelectedDetailMemberId(staff.id)
+                  setEditAnchorRect(anchorRect)
+                  setEditStaffTarget(staff)
+                  setEditError(null)
+                  setEditForm({
+                    full_name: staff.full_name || '',
+                    phone: staff.phone || '',
+                    role: (staff.role?.toUpperCase() as StaffMember['role']) || 'WAITER',
+                    branch_id: staff.branch_id || '',
+                    pin_code: staff.pos_pin ? staff.pos_pin.slice(0, 4) : '',
+                  })
                   setOpenActionMenu(null)
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
               >
-                <Info className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                <span>{language === 'km' ? 'មើលព័ត៌មានលម្អិត' : 'View Profile Details'}</span>
+                <EditStaffBrandIcon className="w-[18px] h-[18px] shrink-0" />
+                <span>{language === 'km' ? 'កែសម្រួលបុគ្គលិក' : 'Edit Staff'}</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => {
+                  setPinAnchorRect(anchorRect)
+                  setPinStaffTarget(staff)
+                  setPinError(null)
+                  setPinInput(staff.pos_pin ? staff.pos_pin.slice(0, 4) : '')
+                  setOpenActionMenu(null)
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
+              >
+                <SetPinBrandIcon className="w-[18px] h-[18px] shrink-0" />
+                <span>
+                  {staff.pos_pin
+                    ? language === 'km'
+                      ? 'ប្តូរលេខកូដ POS PIN'
+                      : 'Reset POS PIN'
+                    : language === 'km'
+                      ? 'កំណត់លេខកូដ POS PIN'
+                      : 'Set POS PIN'}
+                </span>
               </button>
 
               <button
@@ -1141,13 +1479,48 @@ export const StaffManagementTab: FC = () => {
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer"
               >
-                <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <PosPermissionsBrandIcon className="w-[18px] h-[18px] shrink-0" />
                 <span>{language === 'km' ? 'សិទ្ធិគ្រប់គ្រងការកម្ម៉ង់ (POS)' : 'Order Permissions'}</span>
               </button>
+
+              {isInvited && staff.email && (
+                <button
+                  type="button"
+                  disabled={isBusy}
+                  onClick={() => handleResendInvite(staff)}
+                  className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-zinc-700 dark:text-zinc-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 hover:text-emerald-700 dark:hover:text-emerald-400 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  <ResendInviteBrandIcon className="w-[18px] h-[18px] shrink-0" />
+                  <span>{language === 'km' ? 'ផ្ញើការអញ្ជើញឡើងវិញ' : 'Resend Invite'}</span>
+                </button>
+              )}
 
               {!staff.is_owner && (
                 <>
                   <div className="my-1 border-t border-zinc-100 dark:border-zinc-800" />
+                  {!isInvited && (
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleToggleStaffStatus(staff)}
+                      className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium transition-colors cursor-pointer disabled:opacity-50 ${
+                        isSuspended
+                          ? 'text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30'
+                          : 'text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30'
+                      }`}
+                    >
+                      <StaffStatusBrandIcon active={isSuspended} className="w-[18px] h-[18px] shrink-0" />
+                      <span>
+                        {isSuspended
+                          ? language === 'km'
+                            ? 'បើកដំណើរការឡើងវិញ'
+                            : 'Activate Staff'
+                          : language === 'km'
+                            ? 'ផ្អាកដំណើរការបុគ្គលិក'
+                            : 'Deactivate Staff'}
+                      </span>
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => {
@@ -1156,12 +1529,280 @@ export const StaffManagementTab: FC = () => {
                     }}
                     className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-left text-xs sm:text-sm font-medium text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/30 transition-colors cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4 shrink-0" />
+                    <DeleteStaffBrandIcon className="w-[18px] h-[18px] shrink-0" />
                     <span>{language === 'km' ? 'លុបគណនី' : 'Delete Staff'}</span>
                   </button>
                 </>
               )}
             </div>
+          </div>
+        )
+      })()}
+
+      {/* Modal: Edit Staff Member */}
+      {editStaffTarget && (() => {
+        const anchoredStyle = getAnchoredModalStyle(editAnchorRect, 440)
+        const closeEdit = () => {
+          if (isSavingEdit) return
+          setEditStaffTarget(null)
+          setEditAnchorRect(null)
+        }
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div
+              className={`fixed inset-0 transition-opacity ${anchoredStyle ? 'bg-black/20' : 'bg-black/50 backdrop-blur-xs'}`}
+              onClick={closeEdit}
+            />
+            <form
+              onSubmit={handleSaveEditStaff}
+              style={anchoredStyle}
+              className={`relative w-full max-w-md bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 space-y-5 z-10 modal-dialog-animate ${anchoredStyle ? 'shadow-2xl shadow-zinc-900/15 dark:shadow-black/50' : 'my-auto shadow-2xl'}`}
+            >
+              <div className="flex items-center justify-between pb-4 border-b border-zinc-100 dark:border-zinc-900">
+                <div className="flex items-center gap-2.5">
+                  <EditStaffBrandIcon />
+                  <div>
+                    <h3 className="font-bold text-base text-zinc-900 dark:text-zinc-100">
+                      {language === 'km' ? 'កែសម្រួលព័ត៌មានបុគ្គលិក' : 'Edit Staff Member'}
+                    </h3>
+                    <p className="text-xs text-zinc-500 truncate">
+                      {editStaffTarget.email || editStaffTarget.full_name}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closeEdit}
+                  disabled={isSavingEdit}
+                  className="p-1 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {editError && (
+                <div className="px-3.5 py-2.5 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-xs text-red-600 dark:text-red-400">
+                  {editError}
+                </div>
+              )}
+
+              <div className="space-y-4 py-1">
+                <div>
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
+                    {language === 'km' ? 'ឈ្មោះពេញ' : 'Full Name'} *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={editForm.full_name}
+                    onChange={(e) => setEditForm((prev) => ({ ...prev, full_name: e.target.value }))}
+                    placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះពេញ' : 'Enter full name'}
+                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all"
+                  />
+                </div>
+
+                <div>
+                  <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
+                    {language === 'km' ? 'លេខទូរស័ព្ទ' : 'Phone Number'}
+                  </label>
+                  <input
+                    type="text"
+                    value={editForm.phone}
+                    onChange={(e) => setEditForm((prev) => ({ ...prev, phone: e.target.value }))}
+                    placeholder={language === 'km' ? 'បញ្ចូលលេខទូរស័ព្ទ' : 'Enter phone number'}
+                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-3.5">
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
+                      {language === 'km' ? 'តួនាទី' : 'Role'}
+                    </label>
+                    {editStaffTarget.is_owner ? (
+                      <div className="px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-sm text-zinc-500">
+                        {language === 'km' ? 'ម្ចាស់ហាង (Owner)' : 'Owner'}
+                      </div>
+                    ) : (
+                      <Select
+                        value={editForm.role}
+                        onChange={(val) =>
+                          setEditForm((prev) => ({ ...prev, role: val as StaffMember['role'] }))
+                        }
+                        size="md"
+                        className="w-full"
+                        triggerClassName="px-4 py-2.5 rounded-full"
+                        ariaLabel={language === 'km' ? 'តួនាទី' : 'Role'}
+                        options={[
+                          { value: 'WAITER', label: language === 'km' ? 'អ្នករត់តុ (Waiter)' : 'Waiter' },
+                          { value: 'CASHIER', label: language === 'km' ? 'បេឡា (Cashier)' : 'Cashier' },
+                          { value: 'KITCHEN', label: language === 'km' ? 'ចុងភៅ (Kitchen)' : 'Kitchen' },
+                          { value: 'MANAGER', label: language === 'km' ? 'អ្នកគ្រប់គ្រង (Manager)' : 'Manager' },
+                          { value: 'INVENTORY', label: language === 'km' ? 'ស្តុក (Inventory)' : 'Inventory' },
+                        ]}
+                      />
+                    )}
+                  </div>
+
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
+                      {language === 'km' ? 'កូដ POS PIN (៤ ខ្ទង់)' : 'POS PIN (4 digits)'}
+                    </label>
+                    <input
+                      type="text"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={editForm.pin_code}
+                      onChange={(e) =>
+                        setEditForm((prev) => ({
+                          ...prev,
+                          pin_code: e.target.value.replace(/\D/g, '').slice(0, 4),
+                        }))
+                      }
+                      placeholder={language === 'km' ? '៤ ខ្ទង់' : '4 digits'}
+                      className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-mono tracking-widest focus:outline-none focus:border-emerald-600 transition-all"
+                    />
+                  </div>
+                </div>
+
+                {branches.length > 0 && (
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
+                      {language === 'km' ? 'សាខា' : 'Branch'}
+                    </label>
+                    <Select
+                      value={editForm.branch_id}
+                      onChange={(val) => setEditForm((prev) => ({ ...prev, branch_id: val }))}
+                      size="md"
+                      className="w-full"
+                      triggerClassName="px-4 py-2.5 rounded-full"
+                      ariaLabel={language === 'km' ? 'សាខា' : 'Branch'}
+                      options={[
+                        { value: '', label: language === 'km' ? 'គ្រប់សាខា' : 'All Branches' },
+                        ...branches.map((b) => ({
+                          value: b.id,
+                          label: language === 'km' ? b.name_km || b.name_en : b.name_en,
+                        })),
+                      ]}
+                    />
+                  </div>
+                )}
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-4 border-t border-zinc-100 dark:border-zinc-900">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSavingEdit}
+                  onClick={closeEdit}
+                  className="rounded-full text-xs font-medium px-4 py-2 border-zinc-200 dark:border-zinc-800"
+                >
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSavingEdit}
+                  className="rounded-full text-xs font-semibold px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {isSavingEdit ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
+                  {language === 'km' ? 'រក្សាទុក' : 'Save Changes'}
+                </Button>
+              </div>
+            </form>
+          </div>
+        )
+      })()}
+
+      {/* Modal: Quick Set / Reset POS PIN */}
+      {pinStaffTarget && (() => {
+        const anchoredStyle = getAnchoredModalStyle(pinAnchorRect, 360)
+        const closePin = () => {
+          if (isSavingPin) return
+          setPinStaffTarget(null)
+          setPinAnchorRect(null)
+        }
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+            <div
+              className={`fixed inset-0 transition-opacity ${anchoredStyle ? 'bg-black/20' : 'bg-black/50 backdrop-blur-xs'}`}
+              onClick={closePin}
+            />
+            <form
+              onSubmit={handleSaveQuickPin}
+              style={anchoredStyle}
+              className="relative w-full max-w-sm bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 z-10 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate"
+            >
+              <div className="flex items-center justify-between pb-2.5 border-b border-zinc-100 dark:border-zinc-900">
+                <div className="flex items-center gap-2.5">
+                  <SetPinBrandIcon />
+                  <div>
+                    <h3 className="font-bold text-sm sm:text-base text-zinc-900 dark:text-zinc-100">
+                      {language === 'km' ? 'កំណត់លេខកូដ POS PIN' : 'Set POS PIN'}
+                    </h3>
+                    <p className="text-xs text-zinc-500 truncate">{pinStaffTarget.full_name}</p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={closePin}
+                  disabled={isSavingPin}
+                  className="p-1 rounded-full text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-200 cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
+
+              {pinError && (
+                <div className="px-3 py-2 rounded-2xl bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-xs text-red-600 dark:text-red-400">
+                  {pinError}
+                </div>
+              )}
+
+              <div>
+                <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
+                  {language === 'km' ? 'លេខកូដ PIN ៤ ខ្ទង់ (ទុកទទេដើម្បីលុប)' : '4-digit PIN (leave blank to clear)'}
+                </label>
+                <input
+                  type="text"
+                  inputMode="numeric"
+                  maxLength={4}
+                  autoFocus
+                  value={pinInput}
+                  onChange={(e) => {
+                    setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))
+                    if (pinError) setPinError(null)
+                  }}
+                  placeholder="••••"
+                  className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-center text-base font-mono tracking-[0.4em] focus:outline-none focus:border-emerald-600 transition-all"
+                />
+              </div>
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100 dark:border-zinc-900">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isSavingPin}
+                  onClick={closePin}
+                  className="rounded-full text-xs font-medium px-4 py-2 border-zinc-200 dark:border-zinc-800"
+                >
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
+                  type="submit"
+                  variant="primary"
+                  size="sm"
+                  disabled={isSavingPin}
+                  className="rounded-full text-xs font-semibold px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {isSavingPin ? <Loader2 className="w-4 h-4 animate-spin mr-1.5" /> : null}
+                  {language === 'km' ? 'រក្សាទុក PIN' : 'Save PIN'}
+                </Button>
+              </div>
+            </form>
           </div>
         )
       })()}
@@ -1222,20 +1863,6 @@ export const StaffManagementTab: FC = () => {
           </div>
         )
       })()}
-
-      {/* Modal: Staff Member Details (GET /members/{id}) */}
-      {selectedDetailMemberId && (
-        <StaffMemberDetailModal
-          orgId={orgId}
-          memberId={selectedDetailMemberId}
-          branchName={branches.find((b) => b.id === activeBranchId)?.name_en}
-          anchorRect={detailAnchorRect}
-          onClose={() => {
-            setSelectedDetailMemberId(null)
-            setDetailAnchorRect(null)
-          }}
-        />
-      )}
 
       {/* Modal: Invitation Link Created (POST /members/invite result) */}
       {createdInvite && (

@@ -14,6 +14,9 @@ import { useLanguageStore } from '@/stores/useLanguageStore'
 export interface POSOrderDrawerProps {
   table: POSTable | null
   rounds: POSPlacedRound[]
+  serviceChargeUSD?: number
+  taxUSD?: number
+  totalUSD?: number
   isLoading?: boolean
   onClose: () => void
   onOpenCashModal: () => void
@@ -28,6 +31,9 @@ export interface POSOrderDrawerProps {
 export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
   table,
   rounds,
+  serviceChargeUSD = 0,
+  taxUSD: taxUSDOverride,
+  totalUSD: totalUSDOverride,
   isLoading = false,
   onClose,
   onOpenCashModal,
@@ -43,8 +49,9 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
   if (!table) return null
 
   const subtotalUSD = rounds.reduce((sum, r) => sum + r.subtotal_usd, 0)
-  const taxUSD = subtotalUSD * 0.1 // 10% VAT
-  const totalUSD = subtotalUSD + taxUSD
+  const taxUSD = taxUSDOverride !== undefined ? taxUSDOverride : subtotalUSD * 0.1
+  const totalUSD =
+    totalUSDOverride !== undefined ? totalUSDOverride : subtotalUSD + serviceChargeUSD + taxUSD
 
   return (
     <div className="w-full lg:w-96 rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-4 shrink-0 lg:sticky lg:top-20 h-[calc(100vh-140px)] min-h-[580px] flex flex-col justify-between shadow-lg shadow-zinc-900/10 dark:shadow-black/35">
@@ -146,6 +153,13 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
               <span>{language === 'km' ? 'សរុបបឋម' : 'Subtotal'}:</span>
               <CurrencyDisplay amountUSD={subtotalUSD} />
             </div>
+
+            {serviceChargeUSD > 0 && (
+              <div className="flex justify-between text-zinc-500">
+                <span>{language === 'km' ? 'សេវាបន្ថែម' : 'Service Charge'}:</span>
+                <CurrencyDisplay amountUSD={serviceChargeUSD} />
+              </div>
+            )}
 
             <div className="flex justify-between text-zinc-500">
               <span>VAT (10%):</span>

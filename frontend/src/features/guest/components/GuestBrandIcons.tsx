@@ -95,18 +95,57 @@ export const GuestOrdersReceiptBrandIcon: FC<BrandIconProps> = ({ className = 'w
   </svg>
 )
 
-/** Custom branded cart icon for floating order bar. */
-export const GuestCartBrandIcon: FC<BrandIconProps> = ({ className = 'w-4 h-4' }) => (
+/** Custom branded dining-basket cart icon for the floating order bar. */
+export const GuestCartBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    {/* Cloche / Basket Body */}
     <path
-      d="M3.5 5h2.7l1.8 8.8a1.4 1.4 0 001.4 1.1h7.8a1.4 1.4 0 001.3-1l1.5-5.6H6.8"
-      className="fill-current/10 stroke-current"
+      d="M4 9.5h16l-1.5 7.2a2 2 0 01-2 1.6H7.5a2 2 0 01-2-1.6L4 9.5z"
+      className="fill-white/20 stroke-current"
       strokeWidth="1.8"
-      strokeLinecap="round"
       strokeLinejoin="round"
     />
-    <circle cx="9.5" cy="18.8" r="1.4" className="fill-current" />
-    <circle cx="17" cy="18.8" r="1.4" className="fill-current" />
+    {/* Dual Handles */}
+    <path
+      d="M8.5 9.5L10.5 5M15.5 9.5L13.5 5"
+      className="stroke-current"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    {/* Inner Order Lines */}
+    <path
+      d="M9.5 13v2.4M12 12.5v3.2M14.5 13v2.4"
+      className="stroke-emerald-200"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Unique branded Add-to-Cart icon (dining bag + plus badge) for menu item cards. */
+export const GuestAddToCartBrandIcon: FC<BrandIconProps> = ({ className = 'w-5 h-5' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    {/* Order Bag / Bowl Silhouette */}
+    <path
+      d="M6.2 8.8h11.6l-.9 8.9a2 2 0 01-2 1.8H9.1a2 2 0 01-2-1.8l-.9-8.9z"
+      className="fill-white/20 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    {/* Bag Arch Handle */}
+    <path
+      d="M9.2 8.8V7.2a2.8 2.8 0 015.6 0v1.6"
+      className="stroke-current"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+    />
+    {/* Crisp Plus Accent Inside */}
+    <path
+      d="M12 11.8v4.4M9.8 14h4.4"
+      className="stroke-current"
+      strokeWidth="2"
+      strokeLinecap="round"
+    />
   </svg>
 )
 

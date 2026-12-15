@@ -57,11 +57,13 @@ interface StaffMemberDetailModalProps {
   onClose: () => void
 }
 
-const StaffProfileBrandIcon: FC = () => (
+export const StaffProfileBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"
-    className="w-6 h-6 shrink-0"
+    className={className}
     aria-hidden="true"
   >
     {/* ID Card Frame */}

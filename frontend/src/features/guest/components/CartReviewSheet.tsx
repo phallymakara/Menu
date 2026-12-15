@@ -1,10 +1,11 @@
-import { type FC } from 'react'
+import { useEffect, type FC } from 'react'
+import { X } from 'lucide-react'
 import {
   GuestRemoveBrandIcon,
   GuestSendOrderBrandIcon,
   GuestDishBrandIcon,
 } from './GuestBrandIcons'
-import { Modal } from '@/components/ui/Modal'
+import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 import { Button } from '@/components/ui/Button'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useCartStore } from '../stores/useCartStore'
@@ -32,6 +33,20 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
 }) => {
   const { language } = useLanguageStore()
   const { items, updateQuantity, removeItem, getTotalUSD } = useCartStore()
+  const { shouldRender, isClosing } = useAnimatedMount(isOpen, 200)
+
+  useEffect(() => {
+    if (shouldRender) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = 'unset'
+    }
+    return () => {
+      document.body.style.overflow = 'unset'
+    }
+  }, [shouldRender])
+
+  if (!shouldRender) return null
 
   const total = getTotalUSD()
 
@@ -40,19 +55,45 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
     : (language === 'km' ? 'កន្ត្រកកុម្ម៉ង់' : 'Cart')
 
   return (
-    <Modal
-      isOpen={isOpen}
-      onClose={onClose}
-      title={modalTitle}
-      isBottomSheet={true}
-    >
-      <div className="space-y-3 pb-2">
+    <div className="fixed inset-0 z-50">
+      {/* Click-away Backdrop */}
+      <div
+        className={`fixed inset-0 bg-black/25 backdrop-blur-[1px] ${
+          isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'
+        }`}
+        onClick={onClose}
+      />
+
+      {/* Anchored Cart Card: flush bottom sheet on mobile, anchored above Cart button on sm+ */}
+      <div className="fixed bottom-0 sm:bottom-24 inset-x-0 z-10 pointer-events-none">
+        <div className="max-w-3xl mx-auto px-0 sm:px-6 flex justify-end">
+          <div
+            className={`pointer-events-auto w-full max-w-none sm:max-w-md rounded-t-3xl sm:rounded-3xl bg-white dark:bg-zinc-900 border border-b-0 border-x-0 sm:border sm:border-zinc-200 border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))] shadow-2xl shadow-zinc-950/25 dark:shadow-black/60 min-h-[75svh] max-h-[92svh] sm:min-h-[540px] sm:max-h-[calc(100vh-6.5rem)] flex flex-col ${
+              isClosing ? 'modal-dialog-exit bottom-sheet-exit' : 'modal-dialog-animate bottom-sheet-animate'
+            }`}
+          >
+            {/* Header */}
+            <div className="flex items-center justify-between gap-4 pb-3.5 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
+              <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-tight">
+                {modalTitle}
+              </h3>
+              <button
+                type="button"
+                onClick={onClose}
+                aria-label="Close"
+                className="rounded-full p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="mt-3.5 flex-1 min-h-0 flex flex-col justify-between space-y-3 pb-1 overflow-y-auto pr-1">
         {items.length === 0 ? (
           <div className="py-12 text-center text-xs text-zinc-400">
             {language === 'km' ? 'មិនទាន់មានមុខម្ហូបក្នុងកន្ត្រកនៅឡើយទេ' : 'Your cart is empty'}
           </div>
         ) : (
-          <div className="divide-y divide-zinc-200 dark:divide-zinc-800 max-h-80 overflow-y-auto pr-1">
+          <div className="divide-y divide-zinc-200 dark:divide-zinc-800 flex-1 min-h-0 max-h-[58svh] sm:max-h-[58vh] overflow-y-auto pr-1">
             {items.map((item) => {
               const displayName =
                 language === 'km' && item.menu_item.name_km ? item.menu_item.name_km : item.menu_item.name_en
@@ -186,7 +227,10 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
             </Button>
           </div>
         )}
+            </div>
+          </div>
+        </div>
       </div>
-    </Modal>
+    </div>
   )
 }

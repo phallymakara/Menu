@@ -50,11 +50,6 @@ const StoreSettingsTab = lazy(() =>
     default: m.StoreSettingsTab,
   }))
 )
-const AuditLogsTab = lazy(() =>
-  import('@/features/admin/pages/AuditLogsTab').then((m) => ({
-    default: m.AuditLogsTab,
-  }))
-)
 const StaffManagementTab = lazy(() =>
   import('@/features/admin/pages/StaffManagementTab').then((m) => ({
     default: m.StaffManagementTab,
@@ -162,7 +157,7 @@ export const router = createBrowserRouter([
       },
       {
         path: 'audit-logs',
-        element: withSuspense(<AuditLogsTab />),
+        element: <Navigate to="/admin" replace />,
       },
       {
         path: 'staff',

@@ -47,7 +47,12 @@ export const Modal: FC<ModalProps> = ({
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto">
+    <div
+      className={cn(
+        'fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 overflow-y-auto',
+        isBottomSheet && 'max-sm:items-end max-sm:p-0'
+      )}
+    >
       {/* Backdrop */}
       <div
         className={cn(
@@ -63,7 +68,11 @@ export const Modal: FC<ModalProps> = ({
           'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xl shadow-zinc-950/25 dark:shadow-black/60 my-auto',
           isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate',
           sizeClasses[size],
-          isBottomSheet && 'max-sm:fixed max-sm:bottom-0 max-sm:left-0 max-sm:right-0 max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-b-0 max-sm:p-5'
+          isBottomSheet &&
+            cn(
+              'max-sm:m-0 max-sm:max-w-none max-sm:w-full max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-b-0 max-sm:border-x-0 max-sm:p-5 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
+              isClosing ? 'bottom-sheet-exit' : 'bottom-sheet-animate'
+            )
         )}
       >
         {/* Header */}

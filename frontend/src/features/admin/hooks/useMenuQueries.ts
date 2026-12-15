@@ -172,7 +172,34 @@ export function useUpdateMenuItem(businessId: string | null) {
           body: payload,
         })
       ),
-    onSuccess: () => {
+    onMutate: async ({ itemId, payload }) => {
+      await queryClient.cancelQueries({ queryKey: ['menu-items', businessId] })
+      await queryClient.cancelQueries({ queryKey: ['branch-published-menu', businessId] })
+
+      const previousItems = queryClient.getQueryData<MenuItemResponse[]>(['menu-items', businessId])
+      queryClient.setQueryData<MenuItemResponse[]>(['menu-items', businessId], (old) => {
+        if (!old) return old
+        return old.map((it) =>
+          it.id === itemId
+            ? {
+                ...it,
+                ...(payload.is_active != null ? { is_active: payload.is_active } : {}),
+                ...(payload.name_en != null ? { name_en: payload.name_en } : {}),
+                ...(payload.name_km !== undefined ? { name_km: payload.name_km } : {}),
+                ...(payload.base_price != null ? { base_price: String(payload.base_price) } : {}),
+              }
+            : it
+        )
+      })
+
+      return { previousItems }
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousItems) {
+        queryClient.setQueryData(['menu-items', businessId], context.previousItems)
+      }
+    },
+    onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['menu-items', businessId] })
       queryClient.invalidateQueries({ queryKey: ['branch-published-menu', businessId] })
     },
