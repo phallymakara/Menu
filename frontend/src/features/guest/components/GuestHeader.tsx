@@ -1,5 +1,10 @@
 import { useState, useEffect, type FC } from 'react'
-import { Store, Search, BellRing, ReceiptText } from 'lucide-react'
+import {
+  GuestStoreBrandIcon,
+  GuestSearchBrandIcon,
+  GuestCallStaffBrandIcon,
+  GuestOrdersReceiptBrandIcon,
+} from './GuestBrandIcons'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -50,7 +55,7 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
                 onError={() => setLogoLoadError(true)}
               />
             ) : (
-              <Store className="w-4 h-4 sm:w-5 sm:h-5 text-white dark:text-emerald-400" />
+              <GuestStoreBrandIcon className="w-4 h-4 sm:w-5 sm:h-5 text-white dark:text-emerald-400" />
             )}
           </div>
 
@@ -74,7 +79,7 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
               aria-label="Request Bill"
               className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-800 dark:text-zinc-200 flex items-center gap-1 transition-colors"
             >
-              <ReceiptText className="w-3.5 h-3.5 text-emerald-600" />
+              <GuestOrdersReceiptBrandIcon className="w-3.5 h-3.5 text-emerald-600" />
               <span>{language === 'km' ? 'គិតប្រាក់' : 'Bill'}</span>
             </button>
           )}
@@ -85,7 +90,7 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
             title={language === 'km' ? 'ហៅអ្នករត់តុ / សេវាកម្ម' : 'Call Waiter / Service'}
             className="w-9 h-9 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center justify-center transition-all shadow-2xs active:scale-95 cursor-pointer shrink-0"
           >
-            <BellRing className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
+            <GuestCallStaffBrandIcon className="w-4 h-4 text-zinc-600 dark:text-zinc-400" />
           </button>
 
           <LanguageSwitcher />
@@ -96,7 +101,7 @@ export const GuestHeader: FC<GuestHeaderProps> = ({
       {/* Search Input Bar */}
       <div className="px-4 pb-2 max-w-3xl mx-auto">
         <div className="relative">
-          <Search className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <GuestSearchBrandIcon className="w-4 h-4 text-zinc-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}

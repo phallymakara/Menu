@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { Clock, PlusCircle } from 'lucide-react'
+import { GuestClockBrandIcon, GuestAddBrandIcon } from './GuestBrandIcons'
 import { PlacedOrderRound } from '../types/guest.types'
 import { StatusBadge } from '@/components/shared/StatusBadge'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
@@ -28,7 +28,7 @@ export const OrderTimelineTracker: FC<OrderTimelineTrackerProps> = ({
       {/* Header */}
       <div className="flex items-center justify-between pb-1">
         <div className="flex items-center gap-2">
-          <Clock className="w-4 h-4 text-emerald-600" />
+          <GuestClockBrandIcon className="w-4 h-4 text-emerald-600" />
           <h3 className="font-bold text-sm text-zinc-900 dark:text-zinc-100">
             {language === 'km' ? 'ប្រវត្តិនៃការកុម្ម៉ង់ (Active Orders)' : 'Active Orders & Status'}
           </h3>
@@ -115,7 +115,7 @@ export const OrderTimelineTracker: FC<OrderTimelineTrackerProps> = ({
             onClick={onOrderMore}
             className="gap-1.5"
           >
-            <PlusCircle className="w-3.5 h-3.5" />
+            <GuestAddBrandIcon className="w-3.5 h-3.5" />
             <span>{language === 'km' ? 'កុម្ម៉ង់បន្ថែម' : 'Order More'}</span>
           </Button>
 

@@ -286,18 +286,32 @@ export const KDSPage: FC = () => {
     },
   })
 
-  // Filter tickets by selected station tab
+  // Filter tickets by today's operating day, selected station tab, and sort newest first
   const filteredTickets = useMemo(() => {
     if (!tickets || tickets.length === 0) return []
-    if (selectedStationId === 'expo') {
-      return tickets
-    }
-    return tickets
-      .map((t) => ({
-        ...t,
-        items: t.items.filter((item) => item.kitchen_station_id === selectedStationId),
-      }))
-      .filter((t) => t.items.length > 0)
+    const startOfToday = new Date()
+    startOfToday.setHours(0, 0, 0, 0)
+    const dayStartMs = startOfToday.getTime()
+
+    const todayTickets = tickets.filter((t) => {
+      if (!t.created_at) return true
+      const createdMs = new Date(t.created_at).getTime()
+      return Number.isNaN(createdMs) || createdMs >= dayStartMs
+    })
+
+    const stationFiltered =
+      selectedStationId === 'expo'
+        ? todayTickets
+        : todayTickets
+            .map((t) => ({
+              ...t,
+              items: t.items.filter((item) => item.kitchen_station_id === selectedStationId),
+            }))
+            .filter((t) => t.items.length > 0)
+
+    return [...stationFiltered].sort(
+      (a, b) => new Date(b.created_at || 0).getTime() - new Date(a.created_at || 0).getTime()
+    )
   }, [tickets, selectedStationId])
 
   // Query key for real-time ticket cache
@@ -557,7 +571,7 @@ export const KDSPage: FC = () => {
               <KDSTicketCard
                 key={ticket.order_id}
                 ticket={ticket}
-                index={idx}
+                index={filteredTickets.length - 1 - idx}
                 onBumpItem={handleItemStatusBump}
                 onBumpTicket={handleTicketBump}
                 onUndoItem={handleItemUndo}

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 from datetime import datetime, timedelta, timezone
 from uuid import UUID
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import structlog
 from fastapi import HTTPException, status
@@ -34,6 +35,23 @@ logger = structlog.get_logger("app.services.kds_service")
 # ==============================================================================
 # 1. KDS BRANCH ACCESS & SLA COMPUTATION HELPERS
 # ==============================================================================
+
+
+async def _get_branch_day_start_utc(
+    session: AsyncSession,
+    branch_id: UUID,
+) -> datetime:
+    """Returns today's 00:00:00 in the branch's local timezone converted to UTC."""
+    tz_name = (
+        await session.execute(select(Branch.timezone).where(Branch.id == branch_id))
+    ).scalar_one_or_none() or "Asia/Phnom_Penh"
+    try:
+        tz = ZoneInfo(tz_name)
+    except ZoneInfoNotFoundError:
+        tz = ZoneInfo("Asia/Phnom_Penh")
+    now_local = datetime.now(tz)
+    day_start_local = now_local.replace(hour=0, minute=0, second=0, microsecond=0)
+    return day_start_local.astimezone(timezone.utc)
 
 
 async def _enforce_kds_branch_access(
@@ -217,6 +235,8 @@ async def get_station_tickets(
             detail="Kitchen station not found.",
         )
 
+    day_start_utc = await _get_branch_day_start_utc(session, branch_id)
+
     active_item_statuses = [
         OrderItemStatus.HELD,
         OrderItemStatus.PENDING,
@@ -224,6 +244,7 @@ async def get_station_tickets(
         OrderItemStatus.PREPARING,
         OrderItemStatus.COOKING,
         OrderItemStatus.READY_TO_SERVE,
+        OrderItemStatus.SERVED,
     ]
 
     items_stmt = (
@@ -238,16 +259,14 @@ async def get_station_tickets(
         .join(Order, OrderItem.order_id == Order.id)
         .where(
             Order.branch_id == branch_id,
+            Order.created_at >= day_start_utc,
             OrderItem.kitchen_station_id == station_id,
             or_(
                 OrderItem.status.in_(active_item_statuses),
-                and_(
-                    Order.status == OrderStatus.CANCELLED,
-                    Order.updated_at >= datetime.now(timezone.utc) - timedelta(minutes=30),
-                ),
+                Order.status == OrderStatus.CANCELLED,
             ),
         )
-        .order_by(Order.created_at.asc(), OrderItem.created_at.asc())
+        .order_by(Order.created_at.desc(), OrderItem.created_at.asc())
     )
     items_res = await session.execute(items_stmt)
     station_items = list(items_res.scalars().all())
@@ -280,11 +299,15 @@ async def get_expediter_tickets(
     """
     await _enforce_kds_branch_access(session, tenant, business_id, branch_id)
 
+    day_start_utc = await _get_branch_day_start_utc(session, branch_id)
+
     active_order_statuses = [
         OrderStatus.PENDING,
         OrderStatus.CONFIRMED,
         OrderStatus.PREPARING,
         OrderStatus.READY_TO_SERVE,
+        OrderStatus.SERVED,
+        OrderStatus.CANCELLED,
     ]
 
     orders_stmt = (
@@ -299,15 +322,10 @@ async def get_expediter_tickets(
         .where(
             Order.business_id == business_id,
             Order.branch_id == branch_id,
-            or_(
-                Order.status.in_(active_order_statuses),
-                and_(
-                    Order.status == OrderStatus.CANCELLED,
-                    Order.updated_at >= datetime.now(timezone.utc) - timedelta(minutes=30),
-                ),
-            ),
+            Order.created_at >= day_start_utc,
+            Order.status.in_(active_order_statuses),
         )
-        .order_by(Order.created_at.asc())
+        .order_by(Order.created_at.desc())
     )
     orders_res = await session.execute(orders_stmt)
     orders = list(orders_res.scalars().all())

@@ -1,5 +1,5 @@
 import { useState, useEffect, type FC } from 'react'
-import { Plus, Minus } from 'lucide-react'
+import { GuestAddBrandIcon, GuestMinusBrandIcon } from './GuestBrandIcons'
 import { MenuItem, ItemVariant, ModifierOption, CourseStage, CartModifierSelection } from '../types/guest.types'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -243,7 +243,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
               disabled={quantity <= 1}
               className="p-1.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 disabled:opacity-30 rounded-full transition-colors"
             >
-              <Minus className="w-4 h-4" />
+              <GuestMinusBrandIcon className="w-4 h-4" />
             </button>
             <span className="w-9 text-center font-mono font-semibold text-sm">
               {quantity}
@@ -252,7 +252,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
               onClick={() => setQuantity(quantity + 1)}
               className="p-1.5 text-zinc-600 dark:text-zinc-400 hover:bg-zinc-200 dark:hover:bg-zinc-800 rounded-full transition-colors"
             >
-              <Plus className="w-4 h-4" />
+              <GuestAddBrandIcon className="w-4 h-4" />
             </button>
           </div>
 

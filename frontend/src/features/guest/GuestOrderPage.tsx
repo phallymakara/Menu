@@ -1,6 +1,11 @@
 import { useState, useMemo, useEffect, useRef, type FC } from 'react'
 import { useParams, useSearchParams } from 'react-router-dom'
-import { Bell, Utensils, AlertCircle, CheckCircle2, XCircle } from 'lucide-react'
+import {
+  GuestCallStaffBrandIcon,
+  GuestDishBrandIcon,
+  GuestAlertBrandIcon,
+  GuestSuccessBrandIcon,
+} from './components/GuestBrandIcons'
 import { useQueryClient } from '@tanstack/react-query'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import { Category, MenuItem, CourseStage, PlacedOrderRound, TableContextInfo } from './types/guest.types'
@@ -558,28 +563,37 @@ export const GuestOrderPage: FC = () => {
 
           const itemId = data.order_item_id || data.item_id
           const rawStatus = String(data.status || data.target_status || '').toUpperCase()
+          const orderStatus = String(data.order_status || '').toUpperCase()
           if (itemId && rawStatus) {
             updateItemStatus(itemId, rawStatus as any)
           }
+          if (data?.order_id && orderStatus === 'READY_TO_SERVE') {
+            updateRoundStatus(data.order_id, 'ready')
+          } else if (data?.order_id && orderStatus === 'SERVED') {
+            updateRoundStatus(data.order_id, 'served')
+          }
 
           const itemName = language === 'km' && data.item_name_km ? data.item_name_km : (data.item_name_en || '')
-          if (rawStatus === 'PREPARING' || rawStatus === 'IN_PREP') {
+          if ((rawStatus === 'COOKING' || rawStatus === 'PREPARING' || rawStatus === 'IN_PREP') && itemName) {
+            setNotificationType('success')
             playChime(587.33, 880, 0.45)
             setNotificationMsg(
               language === 'km'
-                ? `ផ្ទះបាយបានទទួល ${itemName ? `"${itemName}" ` : ''}ហើយកំពុងរៀបចំជូនលោកអ្នក`
-                : `Kitchen received ${itemName ? `"${itemName}" ` : 'your order'} and is preparing it`
+                ? `ផ្ទះបាយកំពុងចម្អិន "${itemName}" ជូនលោកអ្នក`
+                : `Kitchen is cooking "${itemName}" for you`
             )
             setTimeout(() => setNotificationMsg(null), 5000)
-          } else if (rawStatus === 'READY') {
+          } else if (rawStatus === 'READY' || rawStatus === 'READY_TO_SERVE') {
+            setNotificationType('success')
             playSuccessSound()
             setNotificationMsg(
               language === 'km'
-                ? `មុខម្ហូប ${itemName ? `"${itemName}" ` : ''}រួចរាល់ហើយ! បុគ្គលិកកំពុងយកមកជូនលោកអ្នក`
+                ? `មុខម្ហូប ${itemName ? `"${itemName}" ` : 'របស់អ្នក'}រួចរាល់ហើយ! បុគ្គលិកកំពុងយកមកជូនលោកអ្នក`
                 : `${itemName ? `"${itemName}" ` : 'Your order '}is ready! Staff is bringing it to your table`
             )
             setTimeout(() => setNotificationMsg(null), 6000)
           } else if (rawStatus === 'SERVED') {
+            setNotificationType('success')
             setNotificationMsg(
               language === 'km'
                 ? `បានជូនមុខម្ហូប ${itemName ? `"${itemName}"` : ''} ពិសាដោយរីករាយ!`
@@ -851,7 +865,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
   if (verifyError) {
     return (
       <div className="min-h-screen bg-zinc-50 dark:bg-zinc-950 flex flex-col items-center justify-center p-6 text-center space-y-4 max-w-sm mx-auto">
-        <AlertCircle className="w-8 h-8 text-red-500" />
+        <GuestAlertBrandIcon className="w-8 h-8" />
         <div className="space-y-1">
           <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
             {language === 'km' ? 'មិនអាចបើកម៉ឺនុយបានទេ' : 'Unable to Open Menu'}
@@ -884,11 +898,11 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
           }`}
         >
           {notificationType === 'error' ? (
-            <XCircle className="w-4 h-4 text-rose-400 shrink-0" />
+            <GuestAlertBrandIcon className="w-4 h-4 shrink-0" />
           ) : notificationType === 'success' ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+            <GuestSuccessBrandIcon className="w-4 h-4 shrink-0" />
           ) : (
-            <Bell className="w-4 h-4 text-emerald-400 shrink-0" />
+            <GuestCallStaffBrandIcon className="w-4 h-4 text-emerald-400 shrink-0" />
           )}
           <span className="truncate">{notificationMsg}</span>
         </div>
@@ -919,7 +933,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
         {totalItemsCount === 0 ? (
           <div className="p-8 text-center space-y-4 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900">
             <div className="w-12 h-12 rounded-xl border border-zinc-200 dark:border-zinc-800 flex items-center justify-center mx-auto text-zinc-500">
-              <Utensils className="w-5 h-5" />
+              <GuestDishBrandIcon className="w-5 h-5" />
             </div>
             <div className="space-y-1">
               <h3 className="font-semibold text-sm text-zinc-900 dark:text-zinc-100">
@@ -935,7 +949,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
               onClick={handleCallWaiter}
               className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
             >
-              <Bell className="w-3.5 h-3.5" />
+              <GuestCallStaffBrandIcon className="w-3.5 h-3.5" />
               {t('serviceHub.guest.callStaff')}
             </button>
           </div>

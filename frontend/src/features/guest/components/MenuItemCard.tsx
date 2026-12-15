@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { Plus, Utensils } from 'lucide-react'
+import { GuestAddBrandIcon, GuestDishBrandIcon } from './GuestBrandIcons'
 import { MenuItem, CourseStage } from '../types/guest.types'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -49,7 +49,7 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect }) => {
           />
         ) : (
           <div className="w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800">
-            <Utensils className="w-8 h-8 opacity-40" />
+            <GuestDishBrandIcon className="w-8 h-8 opacity-40" />
           </div>
         )}
 
@@ -103,7 +103,7 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect }) => {
           }
           className="relative w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-90 text-white flex items-center justify-center shadow-md hover:shadow-lg transition-all cursor-pointer shrink-0"
         >
-          <Plus className="w-4 h-4 sm:w-5 sm:h-5 stroke-[2.5]" />
+          <GuestAddBrandIcon className="w-4 h-4 sm:w-5 sm:h-5" />
           {totalQuantity > 0 && (
             <span className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold font-mono flex items-center justify-center border-2 border-white dark:border-zinc-900 shadow-xs animate-in zoom-in-75 duration-150">
               {totalQuantity}

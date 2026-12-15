@@ -1,5 +1,9 @@
 import { type FC } from 'react'
-import { Trash2, SendHorizontal, Utensils } from 'lucide-react'
+import {
+  GuestRemoveBrandIcon,
+  GuestSendOrderBrandIcon,
+  GuestDishBrandIcon,
+} from './GuestBrandIcons'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
@@ -72,7 +76,7 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
                         loading="lazy"
                       />
                     ) : (
-                      <Utensils className="w-5 h-5 text-zinc-400 opacity-40" />
+                      <GuestDishBrandIcon className="w-5 h-5 text-zinc-400 opacity-40" />
                     )}
                   </div>
 
@@ -132,7 +136,7 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
                       className="p-1.5 text-zinc-400 hover:text-red-500 rounded-lg hover:bg-red-50 dark:hover:bg-red-950/40 transition-colors cursor-pointer"
                       title={language === 'km' ? 'លុប' : 'Remove'}
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
+                      <GuestRemoveBrandIcon className="w-3.5 h-3.5" />
                     </button>
                   </div>
                 </div>
@@ -168,7 +172,7 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
               className="w-full justify-center gap-2"
               size="lg"
             >
-              <SendHorizontal className="w-4 h-4" />
+              <GuestSendOrderBrandIcon className="w-4 h-4" />
               <span>Order</span>
             </Button>
           </div>

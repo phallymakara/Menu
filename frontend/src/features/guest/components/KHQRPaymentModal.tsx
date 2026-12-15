@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { ExternalLink, CheckCircle2 } from 'lucide-react'
+import { GuestExternalLinkBrandIcon, GuestSuccessBrandIcon } from './GuestBrandIcons'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
@@ -50,7 +50,7 @@ export const KHQRPaymentModal: FC<KHQRPaymentModalProps> = ({
           /* Payment Success Confirmation */
           <div className="py-6 space-y-4 text-center animate-in zoom-in-95 duration-200">
             <div className="w-16 h-16 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-10 h-10" />
+              <GuestSuccessBrandIcon className="w-10 h-10" />
             </div>
 
             <div className="space-y-1">
@@ -163,7 +163,7 @@ export const KHQRPaymentModal: FC<KHQRPaymentModalProps> = ({
                 href={`bakong://qr?data=EMVCO_KHQR_${totalUSD}`}
                 className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-lg bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors"
               >
-                <ExternalLink className="w-3.5 h-3.5" />
+                <GuestExternalLinkBrandIcon className="w-3.5 h-3.5" />
                 <span>{language === 'km' ? 'បើកកម្មវិធីបាគង (Open Bakong App)' : 'Open in Bakong App'}</span>
               </a>
 

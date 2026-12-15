@@ -319,8 +319,8 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
         />
 
         <div className="fixed inset-y-0 right-0 flex items-center justify-end p-4 sm:p-6 pointer-events-none">
-          {/* Compact panel with fixed width and no shadow */}
-          <div className="w-[calc(100vw-32px)] sm:w-[395px] md:w-[410px] pointer-events-auto rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 h-[calc(100vh-24px)] max-h-[920px] flex flex-col justify-between shadow-none animate-in slide-in-from-right duration-300">
+          {/* Compact panel with fixed width and rich shadow */}
+          <div className="w-[calc(100vw-32px)] sm:w-[395px] md:w-[410px] pointer-events-auto rounded-[22px] sm:rounded-[24px] border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 p-5 h-[calc(100vh-24px)] max-h-[920px] flex flex-col justify-between shadow-2xl shadow-zinc-900/20 dark:shadow-black/60 animate-in slide-in-from-right duration-300">
 
             {/* 1. Header */}
             <div className="flex items-center justify-between pb-3 border-b border-zinc-100 dark:border-zinc-800 shrink-0">
@@ -512,19 +512,10 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
                     </span>
                   </button>
                 ) : effectiveStatus === 'ready' ? (
-                  <button
-                    type="button"
-                    onClick={handleTicketBump}
-                    disabled={isBumpingTicket}
-                    className="w-full py-2.5 px-3 rounded-xl text-xs font-bold flex items-center justify-center gap-2 bg-zinc-900 hover:bg-zinc-800 dark:bg-zinc-100 dark:hover:bg-zinc-200 text-white dark:text-zinc-950 cursor-pointer select-text shadow-md shadow-zinc-900/20 hover:shadow-lg transition-all"
-                  >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span>
-                      {isBumpingTicket
-                        ? (language === 'km' ? 'កំពុងបញ្ចប់...' : 'Serving...')
-                        : (language === 'km' ? 'បានលើកម្ហូបជូនភ្ញៀវ (Complete & Serve)' : 'Serve Ticket')}
-                    </span>
-                  </button>
+                  <div className="py-2.5 px-3 rounded-xl text-xs font-bold text-center bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-center gap-1.5">
+                    <CheckCircle2 className="w-4 h-4 shrink-0" />
+                    <span>{language === 'km' ? 'រួចរាល់ (Ready)' : 'Ready'}</span>
+                  </div>
                 ) : effectiveStatus === 'rejected' ? (
                   <div className="py-2.5 px-3 rounded-xl text-xs font-bold text-center bg-red-100 dark:bg-red-950/40 text-red-600 dark:text-red-400 border border-red-200 dark:border-red-900/60">
                     {language === 'km' ? 'បានបដិសេធ' : 'Rejected'}
@@ -711,11 +702,11 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
                 handleMarkReady()
               }}
               disabled={isMarkingReady}
-              className="px-4 py-1 rounded-full bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white text-xs sm:text-sm font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-md shadow-emerald-950/20 hover:shadow-lg select-text transition-all cursor-pointer whitespace-nowrap"
-              title={language === 'km' ? 'ចុចដើម្បីដាក់ថារួចរាល់ និងហៅអ្នករត់តុ' : 'Click to mark Ready & alert service'}
+              className="px-4 py-1 rounded-full bg-amber-500 hover:bg-amber-600 active:scale-95 text-white text-xs sm:text-sm font-black uppercase tracking-wider inline-flex items-center justify-center gap-1.5 shadow-md shadow-amber-950/20 hover:shadow-lg select-text transition-all cursor-pointer whitespace-nowrap"
+              title={language === 'km' ? 'កំពុងចម្អិន — ចុចម្តងទៀតពេលរួចរាល់' : 'Cooking — Click again when Ready'}
             >
-              <BellRing className="w-3.5 h-3.5 shrink-0" />
-              <span>{isMarkingReady ? '...' : 'Ready'}</span>
+              <Flame className="w-3.5 h-3.5 shrink-0" />
+              <span>{isMarkingReady ? '...' : 'Cooking'}</span>
             </button>
           ) : effectiveStatus === 'ready' ? (
             <div className="inline-flex items-center justify-center gap-1.5 text-emerald-600 dark:text-emerald-400 whitespace-nowrap">

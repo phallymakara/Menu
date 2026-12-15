@@ -1,5 +1,10 @@
 import { useState, useRef, type FC } from 'react'
-import { Check, Send } from 'lucide-react'
+import {
+  SERVICE_REQUEST_TYPE_ICONS,
+  RequestAssistanceBrandIcon,
+  ServiceCheckBrandIcon,
+  ServiceSendBrandIcon,
+} from './serviceRequestIcons'
 import { Modal } from '@/components/ui/Modal'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { playSuccessSound } from '@/lib/audio'
@@ -15,7 +20,6 @@ import {
   serviceRequestTypeHintKey,
   serviceRequestTypeLabelKey,
 } from '../utils/serviceRequests'
-import { SERVICE_REQUEST_TYPE_ICONS } from './serviceRequestIcons'
 
 export interface GuestServiceRequestModalProps {
   isOpen: boolean
@@ -78,6 +82,7 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
     <Modal
       isOpen={isOpen}
       onClose={onClose}
+      headerIcon={<RequestAssistanceBrandIcon className="w-6 h-6" />}
       title={
         tableNumber
           ? interpolate(t('serviceHub.guest.modalTitle'), { table: tableNumber })
@@ -105,14 +110,8 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-3">
-                  <div
-                    className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                      isSelected
-                        ? 'bg-emerald-600 text-white'
-                        : 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400'
-                    }`}
-                  >
-                    <Icon className="w-4 h-4" />
+                  <div className="w-8 h-8 flex items-center justify-center shrink-0">
+                    <Icon className="w-5 h-5" />
                   </div>
                   <div>
                     <h4 className="font-bold text-xs text-zinc-950 dark:text-zinc-50 leading-tight">
@@ -131,7 +130,7 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
                       : 'border-zinc-300 dark:border-zinc-700'
                   }`}
                 >
-                  {isSelected && <Check className="w-3 h-3" />}
+                  {isSelected && <ServiceCheckBrandIcon className="w-3 h-3" />}
                 </div>
               </button>
             )
@@ -177,7 +176,7 @@ export const GuestServiceRequestModal: FC<GuestServiceRequestModalProps> = ({
           disabled={!canSend}
           className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
         >
-          <Send className="w-4 h-4" />
+          <ServiceSendBrandIcon className="w-4 h-4" />
           <span>{t(busy ? 'serviceHub.guest.sending' : 'serviceHub.guest.send')}</span>
         </button>
       </div>

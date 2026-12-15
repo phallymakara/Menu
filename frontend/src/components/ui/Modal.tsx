@@ -8,6 +8,7 @@ export interface ModalProps {
   onClose: () => void
   title?: string
   description?: string
+  headerIcon?: ReactNode
   children: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'full'
   isBottomSheet?: boolean
@@ -18,6 +19,7 @@ export const Modal: FC<ModalProps> = ({
   onClose,
   title,
   description,
+  headerIcon,
   children,
   size = 'md',
   isBottomSheet = false,
@@ -66,9 +68,12 @@ export const Modal: FC<ModalProps> = ({
       >
         {/* Header */}
         <div className="flex items-start justify-between gap-4 pb-4 border-b border-zinc-100 dark:border-zinc-800">
-          <div>
-            {title && <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-tight">{title}</h3>}
-            {description && <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{description}</p>}
+          <div className="flex items-start gap-2.5 min-w-0">
+            {headerIcon && <div className="shrink-0 mt-0.5">{headerIcon}</div>}
+            <div className="min-w-0">
+              {title && <h3 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 leading-tight">{title}</h3>}
+              {description && <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-1">{description}</p>}
+            </div>
           </div>
           <button
             onClick={onClose}
