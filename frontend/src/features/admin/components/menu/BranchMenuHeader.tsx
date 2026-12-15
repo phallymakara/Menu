@@ -2,6 +2,7 @@ import type { FC } from 'react'
 import { Building2, GitCompare, RotateCcw, Plus, Layers } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import type { BranchResponse } from '../../hooks/useTenantQueries'
 
 interface BranchMenuHeaderProps {
@@ -37,20 +38,21 @@ export const BranchMenuHeader: FC<BranchMenuHeaderProps> = ({
           <span className="text-xs font-semibold text-zinc-500 dark:text-zinc-400 uppercase tracking-wider shrink-0">
             {isKm ? 'វិសាលភាពសាខា' : 'Catalog Scope'}:
           </span>
-          <select
+          <Select
             value={selectedBranchId ?? ''}
-            onChange={(e) => onSelectBranch(e.target.value ? e.target.value : null)}
-            className="text-xs sm:text-sm font-medium py-1.5 px-2.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-          >
-            <option value="">
-              {isKm ? '🏢 បញ្ជីមុខម្ហូបមេ (Master HQ)' : '🏢 Master Brand Catalog (HQ)'}
-            </option>
-            {branches.map((b) => (
-              <option key={b.id} value={b.id}>
-                📍 {isKm && b.name_km ? b.name_km : b.name_en}
-              </option>
-            ))}
-          </select>
+            onChange={(val) => onSelectBranch(val ? val : null)}
+            ariaLabel={isKm ? 'វិសាលភាពសាខា' : 'Catalog Scope'}
+            options={[
+              {
+                value: '',
+                label: isKm ? '🏢 បញ្ជីមុខម្ហូបមេ (Master HQ)' : '🏢 Master Brand Catalog (HQ)',
+              },
+              ...branches.map((b) => ({
+                value: b.id,
+                label: `📍 ${isKm && b.name_km ? b.name_km : b.name_en}`,
+              })),
+            ]}
+          />
         </div>
 
         {/* Global Catalog Comparison & Sync */}

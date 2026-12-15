@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useCartStore } from '../stores/useCartStore'
 import { useLanguageStore } from '@/stores/useLanguageStore'
+import type { GuestStorePreset } from '../utils/businessTypeConfig'
 
 export interface CartReviewSheetProps {
   isOpen: boolean
@@ -17,6 +18,7 @@ export interface CartReviewSheetProps {
   isSubmitting?: boolean
   tableNumber?: string
   errorMessage?: string | null
+  storePreset?: GuestStorePreset
 }
 
 export const CartReviewSheet: FC<CartReviewSheetProps> = ({
@@ -26,6 +28,7 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
   isSubmitting = false,
   tableNumber,
   errorMessage,
+  storePreset,
 }) => {
   const { language } = useLanguageStore()
   const { items, updateQuantity, removeItem, getTotalUSD } = useCartStore()
@@ -173,7 +176,13 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
               size="lg"
             >
               <GuestSendOrderBrandIcon className="w-4 h-4" />
-              <span>Order</span>
+              <span>
+                {storePreset
+                  ? language === 'km'
+                    ? storePreset.submitOrderKm
+                    : storePreset.submitOrderEn
+                  : 'Order'}
+              </span>
             </Button>
           </div>
         )}

@@ -107,6 +107,8 @@ export interface TableContextInfo {
   dining_area_name: string | null
   business_id: string
   business_name: string
+  business_type?: string | null
+  pay_first?: boolean
   branch_id: string
   branch_name: string
   exchange_rate: number

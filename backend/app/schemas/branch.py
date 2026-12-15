@@ -109,6 +109,10 @@ class BranchBase(BaseModel):
         default=None,
         description="Whether branch prices include service charge",
     )
+    pay_first: bool | None = Field(
+        default=None,
+        description="Whether guests pay first (True) or pay later (False); null uses business_type default",
+    )
     operating_hours: dict[str, Any] | None = Field(
         default=None,
         description="Weekly operating schedule and split shifts",
@@ -140,6 +144,7 @@ class BranchUpdate(BaseModel):
     is_tax_inclusive: bool | None = None
     service_charge_percentage: Decimal | None = Field(default=None, ge=0, le=100)
     is_service_charge_inclusive: bool | None = None
+    pay_first: bool | None = None
     operating_hours: dict[str, Any] | None = Field(default=None)
     is_active: bool | None = Field(default=None)
     bakong_account_id: str | None = Field(
@@ -178,6 +183,7 @@ class BranchResponse(BaseModel):
     is_tax_inclusive: bool | None = None
     service_charge_percentage: Decimal | None = None
     is_service_charge_inclusive: bool | None = None
+    pay_first: bool | None = None
     operating_hours: dict[str, Any] | list[Any] | None = None
     bakong_account_id: str | None = None
     bakong_merchant_name: str | None = None

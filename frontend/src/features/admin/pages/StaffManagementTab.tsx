@@ -15,6 +15,7 @@ import {
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import {
   useCurrentUser,
   useStaffMembers,
@@ -850,19 +851,23 @@ export const StaffManagementTab: FC = () => {
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
                     {language === 'km' ? 'តួនាទី' : 'Role'}
                   </label>
-                  <select
+                  <Select
                     value={newStaff.role}
-                    onChange={(e) =>
-                      setNewStaff({ ...newStaff, role: e.target.value as StaffMember['role'] })
+                    onChange={(val) =>
+                      setNewStaff({ ...newStaff, role: val as StaffMember['role'] })
                     }
-                    className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:border-emerald-600 transition-all"
-                  >
-                    <option value="WAITER">{language === 'km' ? 'អ្នករត់តុ (Waiter)' : 'Waiter'}</option>
-                    <option value="CASHIER">{language === 'km' ? 'បេឡា (Cashier)' : 'Cashier'}</option>
-                    <option value="KITCHEN">{language === 'km' ? 'ចុងភៅ (Kitchen)' : 'Kitchen'}</option>
-                    <option value="MANAGER">{language === 'km' ? 'អ្នកគ្រប់គ្រង (Manager)' : 'Manager'}</option>
-                    <option value="INVENTORY">{language === 'km' ? 'ស្តុក (Inventory)' : 'Inventory'}</option>
-                  </select>
+                    size="md"
+                    className="w-full"
+                    triggerClassName="px-4 py-2.5 rounded-full"
+                    ariaLabel={language === 'km' ? 'តួនាទី' : 'Role'}
+                    options={[
+                      { value: 'WAITER', label: language === 'km' ? 'អ្នករត់តុ (Waiter)' : 'Waiter' },
+                      { value: 'CASHIER', label: language === 'km' ? 'បេឡា (Cashier)' : 'Cashier' },
+                      { value: 'KITCHEN', label: language === 'km' ? 'ចុងភៅ (Kitchen)' : 'Kitchen' },
+                      { value: 'MANAGER', label: language === 'km' ? 'អ្នកគ្រប់គ្រង (Manager)' : 'Manager' },
+                      { value: 'INVENTORY', label: language === 'km' ? 'ស្តុក (Inventory)' : 'Inventory' },
+                    ]}
+                  />
                 </div>
 
                 <div>

@@ -15,9 +15,8 @@ import {
 } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
-import { useAuthStore } from '@/stores/useAuthStore'
-import { useWebSocket } from '@/lib/websocket'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import { apiFetch } from '@/lib/api-client'
 import { unwrap } from '@/lib/api-error'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'
@@ -187,33 +186,6 @@ export const DiningTablesTab: FC = () => {
   const singleQrMutation = useSingleTableQr(businessId, branchId)
   const regenQrMutation = useRegenerateTableQr(businessId, branchId)
   const { data: qrCodes } = useTableQrCodes(businessId, branchId)
-
-  // Real-time WebSocket connection to keep tables and status updated live
-  const { token: accessToken } = useAuthStore()
-  const wsUrl =
-    accessToken && isUuid(branchId) ? `/ws/branches/${branchId}?token=${accessToken}&room_type=pos` : null
-
-  useWebSocket(wsUrl, {
-    autoConnect: !!wsUrl,
-    onMessage: (rawMsg) => {
-      try {
-        const data = typeof rawMsg === 'object' && rawMsg !== null ? (rawMsg as any) : {}
-        const evt = String(data.event || data.type || '').toLowerCase()
-        if (
-          evt.startsWith('table') ||
-          evt.startsWith('order') ||
-          evt === 'payment_settled' ||
-          evt === 'payment.settled'
-        ) {
-          queryClient.invalidateQueries({ queryKey: ['tables', businessId, branchId] })
-          queryClient.invalidateQueries({ queryKey: ['dining-areas', businessId, branchId] })
-          queryClient.invalidateQueries({ queryKey: ['table-qr-codes', businessId, branchId] })
-        }
-      } catch {
-        // Ignore parse error
-      }
-    },
-  })
 
   const isLoading = isSwitchingBranch || ((isAreasLoading || isTablesLoading) && tables.length === 0)
 
@@ -1282,17 +1254,18 @@ export const DiningTablesTab: FC = () => {
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
                   {language === 'km' ? 'តំបន់' : 'Dining Area / Zone'}
                 </label>
-                <select
+                <Select
                   value={batchZoneId}
-                  onChange={(e) => setBatchZoneId(e.target.value)}
-                  className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:border-emerald-600 transition-all"
-                >
-                  {zones.map((z) => (
-                    <option key={z.id} value={z.id}>
-                      {language === 'km' ? z.name_km : z.name_en}
-                    </option>
-                  ))}
-                </select>
+                  onChange={setBatchZoneId}
+                  size="md"
+                  className="w-full"
+                  triggerClassName="px-4 py-2.5 rounded-full"
+                  ariaLabel={language === 'km' ? 'តំបន់' : 'Dining Area / Zone'}
+                  options={zones.map((z) => ({
+                    value: z.id,
+                    label: language === 'km' ? z.name_km : z.name_en,
+                  }))}
+                />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -1672,18 +1645,21 @@ export const DiningTablesTab: FC = () => {
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
                   {language === 'km' ? 'តំបន់' : 'Dining Area / Zone'}
                 </label>
-                <select
+                <Select
                   value={singleTableForm.dining_area_id}
-                  onChange={(e) => setSingleTableForm({ ...singleTableForm, dining_area_id: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:border-emerald-600 transition-all"
-                >
-                  <option value="">{language === 'km' ? 'គ្មានតំបន់ (ចម្បង)' : 'No Area (General)'}</option>
-                  {zones.map((z) => (
-                    <option key={z.id} value={z.id}>
-                      {language === 'km' ? z.name_km : z.name_en}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setSingleTableForm({ ...singleTableForm, dining_area_id: val })}
+                  size="md"
+                  className="w-full"
+                  triggerClassName="px-4 py-2.5 rounded-full"
+                  ariaLabel={language === 'km' ? 'តំបន់' : 'Dining Area / Zone'}
+                  options={[
+                    { value: '', label: language === 'km' ? 'គ្មានតំបន់ (ចម្បង)' : 'No Area (General)' },
+                    ...zones.map((z) => ({
+                      value: z.id,
+                      label: language === 'km' ? z.name_km : z.name_en,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="pt-2 flex items-center justify-end gap-2">
@@ -1827,18 +1803,21 @@ export const DiningTablesTab: FC = () => {
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1">
                   {language === 'km' ? 'តំបន់' : 'Dining Area / Zone'}
                 </label>
-                <select
+                <Select
                   value={editTableForm.dining_area_id}
-                  onChange={(e) => setEditTableForm({ ...editTableForm, dining_area_id: e.target.value })}
-                  className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:outline-none focus:border-emerald-600 transition-all"
-                >
-                  <option value="">{language === 'km' ? 'គ្មានតំបន់ (ចម្បង)' : 'No Area (General)'}</option>
-                  {zones.map((z) => (
-                    <option key={z.id} value={z.id}>
-                      {language === 'km' ? z.name_km : z.name_en}
-                    </option>
-                  ))}
-                </select>
+                  onChange={(val) => setEditTableForm({ ...editTableForm, dining_area_id: val })}
+                  size="md"
+                  className="w-full"
+                  triggerClassName="px-4 py-2.5 rounded-full"
+                  ariaLabel={language === 'km' ? 'តំបន់' : 'Dining Area / Zone'}
+                  options={[
+                    { value: '', label: language === 'km' ? 'គ្មានតំបន់ (ចម្បង)' : 'No Area (General)' },
+                    ...zones.map((z) => ({
+                      value: z.id,
+                      label: language === 'km' ? z.name_km : z.name_en,
+                    })),
+                  ]}
+                />
               </div>
 
               <div className="flex items-center gap-2 pt-1">

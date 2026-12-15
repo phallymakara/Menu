@@ -7,7 +7,7 @@ import { X, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useUserRoleAccess } from '@/features/auth/hooks/useUserRoleAccess'
-import { useWebSocket } from '@/lib/websocket'
+import { useWebSocket, useVisibilitySync } from '@/lib/websocket'
 import { PageLoader } from '@/components/ui/PageLoader'
 import { isUuid } from '@/lib/utils'
 
@@ -64,23 +64,55 @@ export const AdminLayout: FC = () => {
       ? `/ws/branches/${activeBranchId}?token=${accessToken}&room_type=pos`
       : null
 
+  const refreshAdminQueries = () => {
+    queryClient.invalidateQueries({ queryKey: ['tables'] })
+    queryClient.invalidateQueries({ queryKey: ['dining-areas'] })
+    queryClient.invalidateQueries({ queryKey: ['orders'] })
+    queryClient.invalidateQueries({ queryKey: ['analytics'] })
+    queryClient.invalidateQueries({ queryKey: ['categories'] })
+    queryClient.invalidateQueries({ queryKey: ['menu-items'] })
+    queryClient.invalidateQueries({ queryKey: ['branch-published-menu'] })
+    queryClient.invalidateQueries({ queryKey: ['branches'] })
+    queryClient.invalidateQueries({ queryKey: ['branch'] })
+  }
+
+  useVisibilitySync(refreshAdminQueries, !!wsUrl)
+
   useWebSocket(wsUrl, {
     autoConnect: !!wsUrl,
+    onOpen: refreshAdminQueries,
     onMessage: (rawMsg) => {
       try {
         const data = typeof rawMsg === 'object' && rawMsg !== null ? (rawMsg as any) : {}
         const evt = String(data.event || data.type || '').toLowerCase()
-        if (evt === 'menu.updated' || evt === 'category.updated') {
+        if (
+          evt === 'menu.updated' ||
+          evt === 'category.updated' ||
+          evt === 'item.updated' ||
+          evt === 'branch_menu.updated'
+        ) {
           queryClient.invalidateQueries({ queryKey: ['categories'] })
           queryClient.invalidateQueries({ queryKey: ['menu-items'] })
+          queryClient.invalidateQueries({ queryKey: ['branch-published-menu'] })
+          queryClient.invalidateQueries({ queryKey: ['branch-menu-items'] })
+          queryClient.invalidateQueries({ queryKey: ['branch-categories'] })
         } else if (evt.startsWith('order') || evt.startsWith('table') || evt.startsWith('payment')) {
           queryClient.invalidateQueries({ queryKey: ['tables'] })
+          queryClient.invalidateQueries({ queryKey: ['table-qr-codes'] })
           queryClient.invalidateQueries({ queryKey: ['dining-areas'] })
           queryClient.invalidateQueries({ queryKey: ['orders'] })
           queryClient.invalidateQueries({ queryKey: ['analytics'] })
-        } else if (evt === 'store.updated') {
+          queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
+        } else if (evt === 'store.updated' || evt === 'branch.updated') {
+          queryClient.invalidateQueries({ queryKey: ['businesses'] })
           queryClient.invalidateQueries({ queryKey: ['business'] })
+          queryClient.invalidateQueries({ queryKey: ['branches'] })
+          queryClient.invalidateQueries({ queryKey: ['branch'] })
           queryClient.invalidateQueries({ queryKey: ['store-settings'] })
+          queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
+        } else if (evt.startsWith('staff') || evt.startsWith('member')) {
+          queryClient.invalidateQueries({ queryKey: ['staff'] })
+          queryClient.invalidateQueries({ queryKey: ['audit-logs'] })
         }
       } catch {
         // Ignore parse error

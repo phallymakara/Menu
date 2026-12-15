@@ -14,6 +14,12 @@ from app.schemas.branch import BranchCreate, BranchUpdate
 logger = structlog.get_logger("app.services.branch_service")
 
 
+def default_pay_first_for_business_type(business_type: str | None) -> bool:
+    """Returns the default payment timing for a business type (True = Pay First, False = Pay Later)."""
+    upper = (business_type or "").strip().upper()
+    return upper in {"CAFE", "BAKERY", "DRINK_SHOP", "FOOD_STALL"}
+
+
 async def create_branch(
     session: AsyncSession,
     tenant: TenantContext,
@@ -270,6 +276,16 @@ async def update_branch(
         details={"updated_fields": list(update_data.keys())},
     )
     await session.commit()
+
+    from app.core.ws_manager import ws_manager
+
+    await ws_manager.broadcast_to_rooms(
+        rooms=[f"branch:{branch.id}:pos", f"branch:{branch.id}:guests"],
+        event="branch.updated",
+        data={"branch_id": str(branch.id), "updated_fields": list(update_data.keys())},
+        business_id=business_id,
+        branch_id=branch.id,
+    )
 
     logger.info(
         "Branch updated successfully",

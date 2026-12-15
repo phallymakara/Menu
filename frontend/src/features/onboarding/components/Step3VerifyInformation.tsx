@@ -6,13 +6,11 @@ import {
 } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'
-import { BusinessType } from '../types/onboarding.types'
+import { BusinessType, normalizeBusinessType } from '../types/onboarding.types'
 import {
   RestaurantBizIcon,
   CafeBizIcon,
   BakeryBizIcon,
-  DrinkShopBizIcon,
-  FoodStallBizIcon,
   BranchStoreIcon,
   BranchPhoneIcon,
   BranchLocationIcon,
@@ -37,10 +35,10 @@ export const Step3VerifyInformation: FC = () => {
     },
     CAFE: {
       icon: CafeBizIcon,
-      titleKm: 'ហាងកាហ្វេ',
-      titleEn: 'Café & Coffee',
-      descKm: 'ជម្រើសទំហំកែវ កម្រិតផ្អែម/ទឹកកក និងគិតប្រាក់រហ័ស',
-      descEn: 'Cup sizing, sweetness/ice mods & quick checkout',
+      titleKm: 'ហាងកាហ្វេ និងភេសជ្ជៈ',
+      titleEn: 'Café & Beverage',
+      descKm: 'កាហ្វេ តែគុជ ទំហំកែវ កម្រិតផ្អែម/ទឹកកក និងគិតប្រាក់រហ័ស',
+      descEn: 'Coffee, tea, boba, cup sizing & sweetness/ice mods',
     },
     BAKERY: {
       icon: BakeryBizIcon,
@@ -49,23 +47,9 @@ export const Step3VerifyInformation: FC = () => {
       descKm: 'នំស្រស់ប្រចាំថ្ងៃ ស្តុកដុំ និងគិតប្រាក់បញ្ជរ',
       descEn: 'Packaged items, fresh daily batches & counter POS',
     },
-    DRINK_SHOP: {
-      icon: DrinkShopBizIcon,
-      titleKm: 'ហាងភេសជ្ជៈ / តែគុជ',
-      titleEn: 'Beverage / Tea',
-      descKm: 'ជម្រើសថែម Topping (គុជ, ចាហួយ) និងចេញរហ័ស',
-      descEn: 'Topping modifiers (Boba, Jelly) & fast service',
-    },
-    FOOD_STALL: {
-      icon: FoodStallBizIcon,
-      titleKm: 'តូបអាហារ / អាហាររហ័ស',
-      titleEn: 'Food Stall / Fast Food',
-      descKm: 'កុម្ម៉ង់រហ័សត្រឹម ១ ចុច និងទទួលម្ហូបតាមលេខកូដ',
-      descEn: 'Rapid 1-tap counter ordering & buzzer pickup',
-    },
   }
 
-  const selectedType = typeDetails[businessProfile.business_type] || typeDetails.RESTAURANT
+  const selectedType = typeDetails[normalizeBusinessType(businessProfile.business_type)]
   const TypeIcon = selectedType.icon
   const storeDisplayName = businessProfile.name_en || businessProfile.name_km || (isKm ? 'គ្មានឈ្មោះ' : 'No Name')
   const branchDisplayName = branch.name_en || storeDisplayName

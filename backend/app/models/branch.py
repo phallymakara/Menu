@@ -105,6 +105,13 @@ class Branch(UUIDPrimaryKeyMixin, TimestampMixin, Base):
         nullable=True,
     )
 
+    pay_first: Mapped[bool | None] = mapped_column(
+        Boolean,
+        default=None,
+        nullable=True,
+        comment="Null inherits business_type default (True for CAFE/BAKERY, False for RESTAURANT)",
+    )
+
     operating_hours: Mapped[dict | list | None] = mapped_column(
         JSON,
         nullable=True,

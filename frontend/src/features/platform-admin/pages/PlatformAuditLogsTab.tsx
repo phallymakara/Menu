@@ -18,6 +18,7 @@ import {
   Clock,
   RotateCcw,
 } from 'lucide-react'
+import { Select } from '@/components/ui/Select'
 import {
   usePlatformAuditLogs,
   usePlatformAuditLogDetail,
@@ -165,23 +166,27 @@ export const PlatformAuditLogsTab: FC = () => {
             <label htmlFor={resourceTypeSelectId} className="sr-only">
               {isKm ? 'ប្រភេទធនធាន' : 'Resource Type'}
             </label>
-            <select
+            <Select
               id={resourceTypeSelectId}
               value={selectedResourceType}
-              onChange={(e) => {
-                setSelectedResourceType(e.target.value)
+              onChange={(val) => {
+                setSelectedResourceType(val)
                 setPage(1)
               }}
-              className="w-full px-3 py-2 rounded-2xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
-            >
-              <option value="all">{isKm ? 'ធនធានទាំងអស់ (All Resources)' : 'All Resources'}</option>
-              <option value="user">User Account</option>
-              <option value="organization">Organization</option>
-              <option value="subscription">Subscription</option>
-              <option value="plan">Plan Tier</option>
-              <option value="branch">Branch</option>
-              <option value="auth">Authentication</option>
-            </select>
+              size="md"
+              className="w-full"
+              triggerClassName="rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700"
+              ariaLabel={isKm ? 'ប្រភេទធនធាន' : 'Resource Type'}
+              options={[
+                { value: 'all', label: isKm ? 'ធនធានទាំងអស់ (All Resources)' : 'All Resources' },
+                { value: 'user', label: 'User Account' },
+                { value: 'organization', label: 'Organization' },
+                { value: 'subscription', label: 'Subscription' },
+                { value: 'plan', label: 'Plan Tier' },
+                { value: 'branch', label: 'Branch' },
+                { value: 'auth', label: 'Authentication' },
+              ]}
+            />
           </div>
 
           {/* Tenant Organization Selector */}
@@ -189,22 +194,28 @@ export const PlatformAuditLogsTab: FC = () => {
             <label htmlFor={orgFilterSelectId} className="sr-only">
               {isKm ? 'ភោជនីយដ្ឋាន' : 'Organization'}
             </label>
-            <select
+            <Select
               id={orgFilterSelectId}
               value={selectedOrgId}
-              onChange={(e) => {
-                setSelectedOrgId(e.target.value)
+              onChange={(val) => {
+                setSelectedOrgId(val)
                 setPage(1)
               }}
-              className="w-full px-3 py-2 rounded-2xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
-            >
-              <option value="all">{isKm ? 'ភោជនីយដ្ឋានទាំងអស់ (All Organizations)' : 'All Tenant Organizations'}</option>
-              {orgsData?.items?.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name} ({org.slug})
-                </option>
-              ))}
-            </select>
+              size="md"
+              className="w-full"
+              triggerClassName="rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700"
+              ariaLabel={isKm ? 'ភោជនីយដ្ឋាន' : 'Organization'}
+              options={[
+                {
+                  value: 'all',
+                  label: isKm ? 'ភោជនីយដ្ឋានទាំងអស់ (All Organizations)' : 'All Tenant Organizations',
+                },
+                ...(orgsData?.items?.map((org) => ({
+                  value: org.id,
+                  label: `${org.name} (${org.slug})`,
+                })) ?? []),
+              ]}
+            />
           </div>
         </div>
 

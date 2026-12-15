@@ -16,6 +16,7 @@ import {
   ShieldAlert,
   MoreHorizontal,
 } from 'lucide-react'
+import { Select } from '@/components/ui/Select'
 import {
   usePlatformOrganizations,
   usePlatformOrganizationDetail,
@@ -408,18 +409,20 @@ export const PlatformOrganizationsTab: FC = () => {
 
               <div className="flex items-center gap-1.5 text-zinc-400">
                 <span>{isKm ? 'បង្ហាញ:' : 'Show:'}</span>
-                <select
-                  value={pageSize}
-                  onChange={(e) => {
-                    setPageSize(Number(e.target.value))
+                <Select
+                  value={String(pageSize)}
+                  onChange={(val) => {
+                    setPageSize(Number(val))
                     setPage(1)
                   }}
-                  className="px-2 py-1 rounded-md text-[11px] bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-zinc-700 dark:text-zinc-300 focus:outline-none"
-                >
-                  <option value={10}>10</option>
-                  <option value={20}>20</option>
-                  <option value={50}>50</option>
-                </select>
+                  triggerClassName="px-2 py-1 rounded-md text-[11px]"
+                  ariaLabel={isKm ? 'បង្ហាញ' : 'Show'}
+                  options={[
+                    { value: '10', label: '10' },
+                    { value: '20', label: '20' },
+                    { value: '50', label: '50' },
+                  ]}
+                />
               </div>
             </div>
 
@@ -782,18 +785,18 @@ export const PlatformOrganizationsTab: FC = () => {
                 <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block mb-1.5">
                   {isKm ? 'ជ្រើសរើសគម្រោងថ្មី:' : 'Assign Plan Tier:'}
                 </label>
-                <select
+                <Select
                   value={overridePlanId}
-                  onChange={(e) => setOverridePlanId(e.target.value)}
-                  className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
-                  required
-                >
-                  {plansData.map((plan) => (
-                    <option key={plan.id} value={plan.id}>
-                      {plan.name} — {formatUSD(plan.price_usd_monthly)}/mo ({plan.code})
-                    </option>
-                  ))}
-                </select>
+                  onChange={setOverridePlanId}
+                  size="md"
+                  className="w-full"
+                  triggerClassName="px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950"
+                  ariaLabel={isKm ? 'ជ្រើសរើសគម្រោងថ្មី' : 'Assign Plan Tier'}
+                  options={plansData.map((plan) => ({
+                    value: plan.id,
+                    label: `${plan.name} — ${formatUSD(plan.price_usd_monthly)}/mo (${plan.code})`,
+                  }))}
+                />
               </div>
 
               {/* Trial Ends Date Picker */}

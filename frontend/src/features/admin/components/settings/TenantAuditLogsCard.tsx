@@ -2,11 +2,60 @@ import { useMemo, useState, type FC } from 'react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import { Select } from '@/components/ui/Select'
 import { useTenantAuditLogs, type AuditLogResponse } from '../../hooks/useSubscriptionQueries'
 import { useStaffMembers } from '../../hooks/useStaffQueries'
+import { useBusinesses, useBranches } from '../../hooks/useTenantQueries'
 
 interface TenantAuditLogsCardProps {
   orgId: string | null
+}
+
+const ACTION_LABELS: Record<string, { en: string; km: string }> = {
+  'member.invite': { en: 'Member Invited', km: 'អញ្ជើញបុគ្គលិក' },
+  'order.void': { en: 'Order Voided', km: 'លុបការកុម្ម៉ង់' },
+  'branch.switch': { en: 'Branch Switched', km: 'ប្តូរសាខា' },
+  'subscription.change': { en: 'Subscription Changed', km: 'ប្តូរគម្រោងសេវាកម្ម' },
+}
+
+const RESOURCE_LABELS: Record<string, { en: string; km: string }> = {
+  member: { en: 'Staff Member', km: 'បុគ្គលិក' },
+  user: { en: 'User', km: 'អ្នកប្រើប្រាស់' },
+  order: { en: 'Order', km: 'ការកុម្ម៉ង់' },
+  branch: { en: 'Branch', km: 'សាខា' },
+  organization: { en: 'Organization', km: 'អង្គភាព' },
+}
+
+function formatActionLabel(action: string, isKm: boolean): string {
+  const mapped = ACTION_LABELS[action]
+  if (mapped) return isKm ? mapped.km : mapped.en
+  return action
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
+function formatResourceTypeLabel(resourceType: string, isKm: boolean): string {
+  const mapped = RESOURCE_LABELS[resourceType.toLowerCase()]
+  if (mapped) return isKm ? mapped.km : mapped.en
+  return resourceType
+    .split(/[._-]+/)
+    .filter(Boolean)
+    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .join(' ')
+}
+
+function getDetailValue(
+  details: Record<string, unknown> | null | undefined,
+  keys: string[]
+): string | null {
+  if (!details || typeof details !== 'object') return null
+  for (const key of keys) {
+    const val = details[key]
+    if (typeof val === 'string' && val.trim()) return val.trim()
+  }
+  return null
 }
 
 function formatAuditDetails(details?: Record<string, unknown> | null): string {
@@ -35,16 +84,34 @@ export const TenantAuditLogsCard: FC<TenantAuditLogsCardProps> = ({ orgId }) => 
     resource_type: resourceFilter || undefined,
   })
   const { data: staffMembers = [] } = useStaffMembers(orgId)
+  const { data: businesses = [] } = useBusinesses()
+  const activeBusinessId = localStorage.getItem('emenu_business_id') || businesses[0]?.id || null
+  const { data: branches = [] } = useBranches(activeBusinessId)
 
   const userMap = useMemo(() => {
     const map = new Map<string, string>()
     for (const m of staffMembers) {
-      if (m.user_id) {
-        map.set(m.user_id, m.full_name || m.email || m.phone || m.user_id.slice(0, 8))
+      const displayName = m.full_name || m.email || m.phone
+      if (m.user_id && displayName) {
+        map.set(m.user_id, displayName)
+      }
+      if (m.id && displayName) {
+        map.set(m.id, displayName)
       }
     }
     return map
   }, [staffMembers])
+
+  const branchMap = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const b of branches) {
+      const name = isKm && b.name_km ? b.name_km : b.name_en
+      if (name) {
+        map.set(b.id, name)
+      }
+    }
+    return map
+  }, [branches, isKm])
 
   if (!orgId) return null
 
@@ -52,51 +119,42 @@ export const TenantAuditLogsCard: FC<TenantAuditLogsCardProps> = ({ orgId }) => 
   const totalPages = auditData?.total_pages || 1
 
   return (
-    <div className="w-full h-full min-h-0 flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-sm">
-      {/* Header & Filter Controls */}
-      <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 flex items-center justify-between gap-3 flex-wrap">
-        <div>
-          <h3 className="font-semibold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
-            {isKm ? 'ប្រវត្តិសកម្មភាពប្រតិបត្តិការ' : 'Operational Audit Trail'}
-          </h3>
-          <p className="text-xs text-zinc-500 mt-0.5">
-            {isKm
-              ? 'កំណត់ត្រាសកម្មភាពសំខាន់ៗក្នុងប្រព័ន្ធសម្រាប់សន្តិសុខ'
-              : 'Security audit trail of key operational actions and changes'}
-          </p>
-        </div>
-
+    <div className="w-full h-full min-h-0 flex flex-col rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 shadow-sm">
+      {/* Filter Controls */}
+      <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 rounded-t-2xl flex items-center justify-start gap-3 flex-wrap">
         {/* Action / Resource Filters */}
         <div className="flex items-center gap-2 flex-wrap">
-          <select
+          <Select
             value={actionFilter}
-            onChange={(e) => {
-              setActionFilter(e.target.value)
+            onChange={(val) => {
+              setActionFilter(val)
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-normal text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer shadow-md shadow-zinc-900/10 hover:shadow-lg transition-shadow"
-          >
-            <option value="">{isKm ? 'គ្រប់សកម្មភាព' : 'All Actions'}</option>
-            <option value="member.invite">member.invite</option>
-            <option value="order.void">order.void</option>
-            <option value="branch.switch">branch.switch</option>
-            <option value="subscription.change">subscription.change</option>
-          </select>
+            ariaLabel={isKm ? 'តម្រងសកម្មភាព' : 'Filter by action'}
+            options={[
+              { value: '', label: isKm ? 'គ្រប់សកម្មភាព' : 'All Actions' },
+              { value: 'member.invite', label: formatActionLabel('member.invite', isKm) },
+              { value: 'order.void', label: formatActionLabel('order.void', isKm) },
+              { value: 'branch.switch', label: formatActionLabel('branch.switch', isKm) },
+              { value: 'subscription.change', label: formatActionLabel('subscription.change', isKm) },
+            ]}
+          />
 
-          <select
+          <Select
             value={resourceFilter}
-            onChange={(e) => {
-              setResourceFilter(e.target.value)
+            onChange={(val) => {
+              setResourceFilter(val)
               setPage(1)
             }}
-            className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs font-normal text-zinc-700 dark:text-zinc-300 focus:outline-none cursor-pointer shadow-md shadow-zinc-900/10 hover:shadow-lg transition-shadow"
-          >
-            <option value="">{isKm ? 'គ្រប់ធនធាន' : 'All Resources'}</option>
-            <option value="member">member</option>
-            <option value="order">order</option>
-            <option value="branch">branch</option>
-            <option value="organization">organization</option>
-          </select>
+            ariaLabel={isKm ? 'តម្រងធនធាន' : 'Filter by resource'}
+            options={[
+              { value: '', label: isKm ? 'គ្រប់ធនធាន' : 'All Resources' },
+              { value: 'member', label: formatResourceTypeLabel('member', isKm) },
+              { value: 'order', label: formatResourceTypeLabel('order', isKm) },
+              { value: 'branch', label: formatResourceTypeLabel('branch', isKm) },
+              { value: 'organization', label: formatResourceTypeLabel('organization', isKm) },
+            ]}
+          />
         </div>
       </div>
 
@@ -134,15 +192,36 @@ export const TenantAuditLogsCard: FC<TenantAuditLogsCardProps> = ({ orgId }) => 
               <tbody className="divide-y divide-zinc-100 dark:divide-zinc-800/60 font-mono text-[11px]">
                 {items.map((log: AuditLogResponse) => {
                   const actorName = log.user_id
-                    ? userMap.get(log.user_id) || log.user_id.slice(0, 8)
+                    ? userMap.get(log.user_id) ||
+                      getDetailValue(log.details, ['full_name', 'user_name', 'staff_name', 'email']) ||
+                      log.user_id.slice(0, 8)
                     : isKm
                     ? 'ប្រព័ន្ធ'
                     : 'System'
                   const detailsText = formatAuditDetails(log.details)
-                  const resourceLabel = log.resource_type
-                    ? log.resource_id
-                      ? `${log.resource_type} (${log.resource_id.slice(0, 8)})`
-                      : log.resource_type
+                  const resolvedResourceName = log.resource_id
+                    ? (log.resource_type === 'branch'
+                        ? branchMap.get(log.resource_id) ||
+                          getDetailValue(log.details, ['branch_name', isKm ? 'name_km' : 'name_en', 'name_en', 'name'])
+                        : log.resource_type === 'member' || log.resource_type === 'user'
+                        ? userMap.get(log.resource_id) ||
+                          getDetailValue(log.details, ['full_name', 'user_name', 'email'])
+                        : getDetailValue(log.details, [
+                            isKm ? 'name_km' : 'name_en',
+                            'name_en',
+                            'name',
+                            'table_number',
+                            'order_number',
+                            'code',
+                          ])) || log.resource_id.slice(0, 8)
+                    : null
+                  const resourceTypeLabel = log.resource_type
+                    ? formatResourceTypeLabel(log.resource_type, isKm)
+                    : null
+                  const resourceLabel = resourceTypeLabel
+                    ? resolvedResourceName
+                      ? `${resourceTypeLabel} (${resolvedResourceName})`
+                      : resourceTypeLabel
                     : '—'
 
                   return (
@@ -153,8 +232,8 @@ export const TenantAuditLogsCard: FC<TenantAuditLogsCardProps> = ({ orgId }) => 
                       <td className="py-2.5 pr-4 text-zinc-800 dark:text-zinc-200 font-sans font-medium whitespace-nowrap">
                         {actorName}
                       </td>
-                      <td className="py-2.5 pr-4 font-mono text-[11px] font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
-                        {log.action}
+                      <td className="py-2.5 pr-4 font-sans text-xs font-medium text-zinc-800 dark:text-zinc-200 whitespace-nowrap">
+                        {formatActionLabel(log.action, isKm)}
                       </td>
                       <td className="py-2.5 pr-4 text-zinc-600 dark:text-zinc-400 font-normal whitespace-nowrap">
                         {resourceLabel}
