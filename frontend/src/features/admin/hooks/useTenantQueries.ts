@@ -135,8 +135,9 @@ export function useUpdateBranch() {
           body: payload,
         })
       ),
-    onSuccess: (_, { businessId }) => {
+    onSuccess: (_, { businessId, branchId }) => {
       queryClient.invalidateQueries({ queryKey: ['branches', businessId] })
+      queryClient.invalidateQueries({ queryKey: ['branch', businessId, branchId] })
     },
   })
 }

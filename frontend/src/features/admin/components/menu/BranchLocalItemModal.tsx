@@ -2,6 +2,7 @@ import { useState, type FC, type FormEvent } from 'react'
 import { Loader2, Upload, X } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import type { Category } from '../../types/admin.types'
 import type { BranchLocalItemCreate } from '../../hooks/useBranchMenuQueries'
 
@@ -143,18 +144,20 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
               <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 block">
                 {isKm ? 'ប្រភេទមុខម្ហូប' : 'Category'}
               </label>
-              <select
+              <Select
                 value={categoryId}
-                onChange={(e) => setCategoryId(e.target.value)}
-                className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-              >
-                <option value="">{isKm ? 'គ្មានប្រភេទ' : 'None'}</option>
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {isKm && c.name_km ? c.name_km : c.name_en}
-                  </option>
-                ))}
-              </select>
+                onChange={setCategoryId}
+                size="md"
+                className="w-full"
+                ariaLabel={isKm ? 'ប្រភេទមុខម្ហូប' : 'Category'}
+                options={[
+                  { value: '', label: isKm ? 'គ្មានប្រភេទ' : 'None' },
+                  ...categories.map((c) => ({
+                    value: c.id,
+                    label: isKm && c.name_km ? c.name_km : c.name_en,
+                  })),
+                ]}
+              />
             </div>
 
             <div className="space-y-1">

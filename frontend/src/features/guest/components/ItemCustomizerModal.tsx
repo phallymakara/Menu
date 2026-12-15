@@ -7,17 +7,20 @@ import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useCartStore } from '../stores/useCartStore'
 import { playSuccessSound } from '@/lib/audio'
+import type { GuestStorePreset } from '../utils/businessTypeConfig'
 
 export interface ItemCustomizerModalProps {
   item: MenuItem | null
   isOpen: boolean
   onClose: () => void
+  storePreset?: GuestStorePreset
 }
 
 export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
   item,
   isOpen,
   onClose,
+  storePreset,
 }) => {
   const { t, language } = useLanguageStore()
   const { addItem } = useCartStore()
@@ -50,7 +53,9 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
       setSelectedModifiers(modMap)
 
       // Default course stage
-      if (item.category_id.includes('drink') || item.name_en.toLowerCase().includes('tea') || item.name_en.toLowerCase().includes('coffee')) {
+      if (storePreset && storePreset.type !== 'RESTAURANT') {
+        setCourseStage(storePreset.defaultCourseStage)
+      } else if (item.category_id.includes('drink') || item.name_en.toLowerCase().includes('tea') || item.name_en.toLowerCase().includes('coffee')) {
         setCourseStage('DRINKS')
       } else if (item.category_id.includes('dessert')) {
         setCourseStage('DESSERTS')
@@ -63,7 +68,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
       setQuantity(1)
       setSpecialInstructions('')
     }
-  }, [item])
+  }, [item, storePreset])
 
   if (!item) return null
 
@@ -179,43 +184,73 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
                 )}
               </div>
 
-              <div className="space-y-1.5">
-                {group.options.map((opt) => {
-                  const isChecked = groupSelections.some((o) => o.id === opt.id)
-                  const optName = language === 'km' && opt.name_km ? opt.name_km : opt.name_en
+              {storePreset?.compactSingleModifiers && isSingle ? (
+                <div className="flex flex-wrap gap-2">
+                  {group.options.map((opt) => {
+                    const isChecked = groupSelections.some((o) => o.id === opt.id)
+                    const optName = language === 'km' && opt.name_km ? opt.name_km : opt.name_en
 
-                  return (
-                    <button
-                      key={opt.id}
-                      onClick={() => handleModifierToggle(group.id, opt, isSingle)}
-                      className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-colors ${
-                        isChecked
-                          ? 'border-emerald-600/80 bg-emerald-50/30 dark:bg-emerald-950/20'
-                          : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <div
-                          className={`w-4 h-4 rounded-${isSingle ? 'full' : 'md'} border flex items-center justify-center ${
-                            isChecked
-                              ? 'border-emerald-600 bg-emerald-600 text-white'
-                              : 'border-zinc-300 dark:border-zinc-700'
-                          }`}
-                        >
-                          {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleModifierToggle(group.id, opt, true)}
+                        className={`px-3 py-2 rounded-full border text-xs font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                          isChecked
+                            ? 'border-emerald-600 bg-emerald-50/60 dark:bg-emerald-950/30 text-emerald-700 dark:text-emerald-300 font-semibold'
+                            : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300'
+                        }`}
+                      >
+                        <span>{optName}</span>
+                        {opt.price_adjustment_usd > 0 && (
+                          <span className="text-[11px] font-mono text-zinc-500 dark:text-zinc-400">
+                            +${opt.price_adjustment_usd.toFixed(2)}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              ) : (
+                <div className="space-y-1.5">
+                  {group.options.map((opt) => {
+                    const isChecked = groupSelections.some((o) => o.id === opt.id)
+                    const optName = language === 'km' && opt.name_km ? opt.name_km : opt.name_en
+
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => handleModifierToggle(group.id, opt, isSingle)}
+                        className={`w-full p-2.5 rounded-xl border text-left flex items-center justify-between transition-colors ${
+                          isChecked
+                            ? 'border-emerald-600/80 bg-emerald-50/30 dark:bg-emerald-950/20'
+                            : 'border-zinc-200 dark:border-zinc-800 hover:border-zinc-300 dark:hover:border-zinc-700 bg-white dark:bg-zinc-900'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <div
+                            className={`w-4 h-4 rounded-${isSingle ? 'full' : 'md'} border flex items-center justify-center ${
+                              isChecked
+                                ? 'border-emerald-600 bg-emerald-600 text-white'
+                                : 'border-zinc-300 dark:border-zinc-700'
+                            }`}
+                          >
+                            {isChecked && <div className="w-1.5 h-1.5 rounded-full bg-white" />}
+                          </div>
+                          <span className="text-xs text-zinc-800 dark:text-zinc-200">{optName}</span>
                         </div>
-                        <span className="text-xs text-zinc-800 dark:text-zinc-200">{optName}</span>
-                      </div>
 
-                      {opt.price_adjustment_usd > 0 && (
-                        <span className="text-xs font-mono text-zinc-500">
-                          +${opt.price_adjustment_usd.toFixed(2)}
-                        </span>
-                      )}
-                    </button>
-                  )
-                })}
-              </div>
+                        {opt.price_adjustment_usd > 0 && (
+                          <span className="text-xs font-mono text-zinc-500">
+                            +${opt.price_adjustment_usd.toFixed(2)}
+                          </span>
+                        )}
+                      </button>
+                    )
+                  })}
+                </div>
+              )}
             </div>
           )
         })}
@@ -229,7 +264,15 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
             type="text"
             value={specialInstructions}
             onChange={(e) => setSpecialInstructions(e.target.value)}
-            placeholder={language === 'km' ? 'បញ្ចូលចំណាំបន្ថែមលើមុខម្ហូប...' : 'Enter special instructions...'}
+            placeholder={
+              storePreset
+                ? language === 'km'
+                  ? storePreset.notesPlaceholderKm
+                  : storePreset.notesPlaceholderEn
+                : language === 'km'
+                ? 'បញ្ចូលចំណាំបន្ថែមលើមុខម្ហូប...'
+                : 'Enter special instructions...'
+            }
             className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-base sm:text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors"
           />
         </div>

@@ -7,8 +7,6 @@ import {
   RestaurantBizIcon,
   CafeBizIcon,
   BakeryBizIcon,
-  DrinkShopBizIcon,
-  FoodStallBizIcon,
   type BusinessIconProps,
 } from './BusinessTypeIcons'
 
@@ -35,10 +33,10 @@ export const Step1BusinessTypeProfile: FC = () => {
     {
       type: 'CAFE',
       icon: CafeBizIcon,
-      titleEn: 'Café & Coffee',
-      titleKm: 'ហាងកាហ្វេ',
-      descEn: 'Cup sizing, sweetness/ice mods & quick checkout',
-      descKm: 'ជម្រើសទំហំកែវ កម្រិតផ្អែម/ទឹកកក និងគិតប្រាក់រហ័ស',
+      titleEn: 'Café & Beverage',
+      titleKm: 'ហាងកាហ្វេ និងភេសជ្ជៈ',
+      descEn: 'Coffee, tea, boba, cup sizing & sweetness/ice mods',
+      descKm: 'កាហ្វេ តែគុជ ទំហំកែវ កម្រិតផ្អែម/ទឹកកក និងគិតប្រាក់រហ័ស',
     },
     {
       type: 'BAKERY',
@@ -47,22 +45,6 @@ export const Step1BusinessTypeProfile: FC = () => {
       titleKm: 'ហាងនំប៉័ង',
       descEn: 'Packaged items, fresh daily batches & counter POS',
       descKm: 'នំស្រស់ប្រចាំថ្ងៃ ស្តុកដុំ និងគិតប្រាក់បញ្ជរ',
-    },
-    {
-      type: 'DRINK_SHOP',
-      icon: DrinkShopBizIcon,
-      titleEn: 'Beverage / Tea',
-      titleKm: 'ហាងភេសជ្ជៈ / តែគុជ',
-      descEn: 'Topping modifiers (Boba, Jelly) & fast service',
-      descKm: 'ជម្រើសថែម Topping (គុជ, ចាហួយ) និងចេញរហ័ស',
-    },
-    {
-      type: 'FOOD_STALL',
-      icon: FoodStallBizIcon,
-      titleEn: 'Food Stall / Fast Food',
-      titleKm: 'តូបអាហារ / អាហាររហ័ស',
-      descEn: 'Rapid 1-tap counter ordering & buzzer pickup',
-      descKm: 'កុម្ម៉ង់រហ័សត្រឹម ១ ចុច និងទទួលម្ហូបតាមលេខកូដ',
     },
   ]
 

@@ -2,6 +2,7 @@ import type { ChangeEvent, Dispatch, FC, FormEvent, SetStateAction } from 'react
 import { Camera, Loader2, X } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import type { Category } from '../../types/admin.types'
 import type { MenuItemFormState } from '../../utils/menuMapping'
 import { ItemOptionsEditor } from './ItemOptionsEditor'
@@ -149,17 +150,18 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block px-1">
                 {language === 'km' ? 'ប្រភេទ' : 'Category'} *
               </label>
-              <select
+              <Select
                 value={form.category_id}
-                onChange={(e) => setForm({ ...form, category_id: e.target.value })}
-                className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
-              >
-                {categories.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {language === 'km' ? c.name_km : c.name_en}
-                  </option>
-                ))}
-              </select>
+                onChange={(val) => setForm({ ...form, category_id: val })}
+                size="md"
+                className="w-full"
+                triggerClassName="h-10 px-4 rounded-2xl"
+                ariaLabel={language === 'km' ? 'ប្រភេទ' : 'Category'}
+                options={categories.map((c) => ({
+                  value: c.id,
+                  label: language === 'km' ? c.name_km : c.name_en,
+                }))}
+              />
             </div>
 
             <div className="space-y-1">

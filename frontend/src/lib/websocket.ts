@@ -9,6 +9,8 @@ export interface WebSocketOptions {
   reconnectInterval?: number
   /** Upper bound for the reconnect delay in ms. */
   maxReconnectInterval?: number
+  /** Interval in ms for sending lightweight 'ping' keepalive frames (0 disables). */
+  heartbeatInterval?: number
   autoConnect?: boolean
 }
 
@@ -38,12 +40,18 @@ function toWebSocketUrl(url: string): string {
  * jitter and stop after a policy-violation close.
  */
 export function useWebSocket(url: string | null, options: WebSocketOptions = {}) {
-  const { reconnectInterval = 1000, maxReconnectInterval = 30000, autoConnect = true } = options
+  const {
+    reconnectInterval = 1000,
+    maxReconnectInterval = 30000,
+    heartbeatInterval = 25000,
+    autoConnect = true,
+  } = options
 
   const [isConnected, setIsConnected] = useState(false)
   const [lastMessage, setLastMessage] = useState<unknown | null>(null)
   const socketRef = useRef<WebSocket | null>(null)
   const reconnectTimeoutRef = useRef<number | null>(null)
+  const heartbeatIntervalRef = useRef<number | null>(null)
   const generationRef = useRef(0)
   const handlersRef = useRef(options)
 
@@ -54,6 +62,10 @@ export function useWebSocket(url: string | null, options: WebSocketOptions = {})
   /** Ends the current connection and its pending retry without touching state. */
   const teardown = useCallback(() => {
     generationRef.current += 1
+    if (heartbeatIntervalRef.current !== null) {
+      window.clearInterval(heartbeatIntervalRef.current)
+      heartbeatIntervalRef.current = null
+    }
     if (reconnectTimeoutRef.current !== null) {
       window.clearTimeout(reconnectTimeoutRef.current)
       reconnectTimeoutRef.current = null
@@ -122,11 +134,26 @@ export function useWebSocket(url: string | null, options: WebSocketOptions = {})
         if (!isCurrent()) return
         failedAttempts = 0
         setIsConnected(true)
+        if (heartbeatInterval > 0) {
+          if (heartbeatIntervalRef.current !== null) {
+            window.clearInterval(heartbeatIntervalRef.current)
+          }
+          heartbeatIntervalRef.current = window.setInterval(() => {
+            if (isCurrent() && socket.readyState === WebSocket.OPEN) {
+              try {
+                socket.send('ping')
+              } catch {
+                // Ignore send errors on closing socket
+              }
+            }
+          }, heartbeatInterval)
+        }
         handlersRef.current.onOpen?.()
       }
 
       socket.onmessage = (event: MessageEvent) => {
         if (!isCurrent()) return
+        if (event.data === 'pong') return
         let payload: unknown = event.data
         try {
           payload = JSON.parse(event.data)
@@ -145,6 +172,10 @@ export function useWebSocket(url: string | null, options: WebSocketOptions = {})
       socket.onclose = (event: CloseEvent) => {
         // A superseded socket closing late must not touch state or reconnect.
         if (!isCurrent()) return
+        if (heartbeatIntervalRef.current !== null) {
+          window.clearInterval(heartbeatIntervalRef.current)
+          heartbeatIntervalRef.current = null
+        }
         if (socketRef.current === socket) socketRef.current = null
         setIsConnected(false)
         handlersRef.current.onClose?.()
@@ -154,7 +185,7 @@ export function useWebSocket(url: string | null, options: WebSocketOptions = {})
     }
 
     open()
-  }, [url, autoConnect, reconnectInterval, maxReconnectInterval, teardown])
+  }, [url, autoConnect, reconnectInterval, maxReconnectInterval, heartbeatInterval, teardown])
 
   const sendMessage = useCallback((data: unknown) => {
     const socket = socketRef.current
@@ -177,4 +208,26 @@ export function useWebSocket(url: string | null, options: WebSocketOptions = {})
     connect,
     disconnect,
   }
+}
+
+/**
+ * Runs `onVisible` whenever the browser tab becomes visible again (e.g. mobile unlock or tab switch),
+ * allowing screens to catch up on any events missed while suspended.
+ */
+export function useVisibilitySync(onVisible: () => void, enabled = true) {
+  const callbackRef = useRef(onVisible)
+  useEffect(() => {
+    callbackRef.current = onVisible
+  })
+
+  useEffect(() => {
+    if (!enabled || typeof document === 'undefined') return
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        callbackRef.current()
+      }
+    }
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+    return () => document.removeEventListener('visibilitychange', handleVisibilityChange)
+  }, [enabled])
 }

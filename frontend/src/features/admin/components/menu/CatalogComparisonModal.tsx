@@ -11,6 +11,7 @@ import {
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import { Select } from '@/components/ui/Select'
 import type { BranchResponse } from '../../hooks/useTenantQueries'
 import {
   useCatalogComparison,
@@ -151,35 +152,38 @@ export const CatalogComparisonModal: FC<CatalogComparisonModalProps> = ({
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
                     {isKm ? 'វិសាលភាព Sync' : 'Sync Scope'}
                   </label>
-                  <select
+                  <Select
                     value={syncScope}
-                    onChange={(e) =>
-                      setSyncScope(e.target.value as 'ALL_ITEMS' | 'CATEGORIES_ONLY' | 'PRICING_ONLY')
+                    onChange={(val) =>
+                      setSyncScope(val as 'ALL_ITEMS' | 'CATEGORIES_ONLY' | 'PRICING_ONLY')
                     }
-                    className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
-                  >
-                    <option value="ALL_ITEMS">{isKm ? 'គ្រប់មុខម្ហូបទាំងអស់ (All Items)' : 'All Items'}</option>
-                    <option value="PRICING_ONLY">{isKm ? 'តែកម្រិតតម្លៃ (Pricing Only)' : 'Pricing Only'}</option>
-                    <option value="CATEGORIES_ONLY">{isKm ? 'តែប្រភេទ (Categories Only)' : 'Categories Only'}</option>
-                  </select>
+                    className="w-full"
+                    ariaLabel={isKm ? 'វិសាលភាព Sync' : 'Sync Scope'}
+                    options={[
+                      { value: 'ALL_ITEMS', label: isKm ? 'គ្រប់មុខម្ហូបទាំងអស់ (All Items)' : 'All Items' },
+                      { value: 'PRICING_ONLY', label: isKm ? 'តែកម្រិតតម្លៃ (Pricing Only)' : 'Pricing Only' },
+                      { value: 'CATEGORIES_ONLY', label: isKm ? 'តែប្រភេទ (Categories Only)' : 'Categories Only' },
+                    ]}
+                  />
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
                     {isKm ? 'សាខាគោលដៅ' : 'Target Branch'}
                   </label>
-                  <select
+                  <Select
                     value={targetBranchId}
-                    onChange={(e) => setTargetBranchId(e.target.value)}
-                    className="w-full px-2.5 py-1.5 text-xs rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900"
-                  >
-                    <option value="">{isKm ? 'គ្រប់សាខាទាំងអស់ (All Branches)' : 'All Branches'}</option>
-                    {branches.map((b) => (
-                      <option key={b.id} value={b.id}>
-                        {isKm && b.name_km ? b.name_km : b.name_en}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setTargetBranchId}
+                    className="w-full"
+                    ariaLabel={isKm ? 'សាខាគោលដៅ' : 'Target Branch'}
+                    options={[
+                      { value: '', label: isKm ? 'គ្រប់សាខាទាំងអស់ (All Branches)' : 'All Branches' },
+                      ...branches.map((b) => ({
+                        value: b.id,
+                        label: isKm && b.name_km ? b.name_km : b.name_en,
+                      })),
+                    ]}
+                  />
                 </div>
 
                 <div className="flex flex-col justify-end gap-1.5">

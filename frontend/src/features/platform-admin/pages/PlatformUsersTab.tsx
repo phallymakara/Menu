@@ -21,6 +21,7 @@ import {
   AlertTriangle,
   UserCheck,
 } from 'lucide-react'
+import { Select } from '@/components/ui/Select'
 import {
   usePlatformUsers,
   usePlatformUserDetail,
@@ -264,38 +265,48 @@ export const PlatformUsersTab: FC = () => {
             <label htmlFor={userOrgSelectId} className="sr-only">
               {isKm ? 'ជ្រើសរើសភោជនីយដ្ឋាន' : 'Filter by Organization'}
             </label>
-            <select
+            <Select
               id={userOrgSelectId}
               value={selectedOrgId}
-              onChange={(e) => {
-                setSelectedOrgId(e.target.value)
+              onChange={(val) => {
+                setSelectedOrgId(val)
                 setPage(1)
               }}
-              className="w-full px-3 py-2 rounded-2xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
-            >
-              <option value="all">{isKm ? 'ភោជនីយដ្ឋានទាំងអស់ (All Organizations)' : 'All Tenant Organizations'}</option>
-              {orgsData?.items?.map((org) => (
-                <option key={org.id} value={org.id}>
-                  {org.name} ({org.slug})
-                </option>
-              ))}
-            </select>
+              size="md"
+              className="w-full"
+              triggerClassName="rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700"
+              ariaLabel={isKm ? 'ជ្រើសរើសភោជនីយដ្ឋាន' : 'Filter by Organization'}
+              options={[
+                {
+                  value: 'all',
+                  label: isKm ? 'ភោជនីយដ្ឋានទាំងអស់ (All Organizations)' : 'All Tenant Organizations',
+                },
+                ...(orgsData?.items?.map((org) => ({
+                  value: org.id,
+                  label: `${org.name} (${org.slug})`,
+                })) ?? []),
+              ]}
+            />
           </div>
 
           {/* Privilege Filter */}
           <div className="md:col-span-3">
-            <select
+            <Select
               value={selectedPrivilege}
-              onChange={(e) => {
-                setSelectedPrivilege(e.target.value as 'all' | 'admin' | 'standard')
+              onChange={(val) => {
+                setSelectedPrivilege(val as 'all' | 'admin' | 'standard')
                 setPage(1)
               }}
-              className="w-full px-3 py-2 rounded-2xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
-            >
-              <option value="all">{isKm ? 'សិទ្ធិទាំងអស់ (All Privileges)' : 'All Privileges'}</option>
-              <option value="admin">{isKm ? 'Super Admin ប៉ុណ្ណោះ' : 'Super Admins Only'}</option>
-              <option value="standard">{isKm ? 'អ្នកប្រើប្រាស់ទូទៅ' : 'Standard Users'}</option>
-            </select>
+              size="md"
+              className="w-full"
+              triggerClassName="rounded-2xl bg-zinc-50 dark:bg-zinc-800/60 border-zinc-200 dark:border-zinc-700"
+              ariaLabel={isKm ? 'សិទ្ធិ' : 'Privilege'}
+              options={[
+                { value: 'all', label: isKm ? 'សិទ្ធិទាំងអស់ (All Privileges)' : 'All Privileges' },
+                { value: 'admin', label: isKm ? 'Super Admin ប៉ុណ្ណោះ' : 'Super Admins Only' },
+                { value: 'standard', label: isKm ? 'អ្នកប្រើប្រាស់ទូទៅ' : 'Standard Users' },
+              ]}
+            />
           </div>
         </div>
 

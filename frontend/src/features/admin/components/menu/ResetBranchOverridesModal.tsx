@@ -2,6 +2,7 @@ import { useState, type FC, type FormEvent } from 'react'
 import { AlertCircle, Loader2, X } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import type { Category } from '../../types/admin.types'
 import type { ResetBranchOverridesRequest } from '../../hooks/useBranchMenuQueries'
 
@@ -115,18 +116,20 @@ export const ResetBranchOverridesModal: FC<ResetBranchOverridesModalProps> = ({
             <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200 block">
               {isKm ? 'វិសាលភាពប្រភេទ (Category Scope)' : 'Filter by Category (Optional)'}
             </label>
-            <select
+            <Select
               value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              className="w-full px-3 py-2 text-xs sm:text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
-            >
-              <option value="">{isKm ? 'គ្រប់ប្រភេទទាំងអស់ (All Categories)' : 'All Categories'}</option>
-              {categories.map((c) => (
-                <option key={c.id} value={c.id}>
-                  {isKm && c.name_km ? c.name_km : c.name_en}
-                </option>
-              ))}
-            </select>
+              onChange={setCategoryId}
+              size="md"
+              className="w-full"
+              ariaLabel={isKm ? 'វិសាលភាពប្រភេទ (Category Scope)' : 'Filter by Category'}
+              options={[
+                { value: '', label: isKm ? 'គ្រប់ប្រភេទទាំងអស់ (All Categories)' : 'All Categories' },
+                ...categories.map((c) => ({
+                  value: c.id,
+                  label: isKm && c.name_km ? c.name_km : c.name_en,
+                })),
+              ]}
+            />
           </div>
 
           <div className="flex items-center justify-end pt-3 border-t border-zinc-100 dark:border-zinc-800 gap-2">

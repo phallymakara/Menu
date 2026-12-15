@@ -1,4 +1,18 @@
-export type BusinessType = 'RESTAURANT' | 'CAFE' | 'BAKERY' | 'DRINK_SHOP' | 'FOOD_STALL'
+export type BusinessType = 'RESTAURANT' | 'CAFE' | 'BAKERY'
+
+/** Normalizes stored/legacy business_type strings to one of the 3 active types. */
+export function normalizeBusinessType(value?: string | null): BusinessType {
+  const upper = (value || '').trim().toUpperCase()
+  if (upper === 'CAFE' || upper === 'DRINK_SHOP') return 'CAFE'
+  if (upper === 'BAKERY') return 'BAKERY'
+  return 'RESTAURANT'
+}
+
+/** Returns the default payment timing for a business type (True = Pay First, False = Pay Later). */
+export function getDefaultPayFirstForBusinessType(value?: string | null): boolean {
+  const normalized = normalizeBusinessType(value)
+  return normalized === 'CAFE' || normalized === 'BAKERY'
+}
 
 export interface BusinessProfileForm {
   business_type: BusinessType

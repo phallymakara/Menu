@@ -1,4 +1,4 @@
-export type BusinessType = 'RESTAURANT' | 'CAFE' | 'BAKERY' | 'DRINK_SHOP' | 'FOOD_STALL'
+export type BusinessType = 'RESTAURANT' | 'CAFE' | 'BAKERY'
 
 export interface UserProfile {
   id: string

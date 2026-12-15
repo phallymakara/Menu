@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { act, renderHook } from '@testing-library/react'
-import { useWebSocket } from './websocket'
+import { useWebSocket, useVisibilitySync } from './websocket'
 
 /** Minimal WebSocket stand-in whose server-side events the tests trigger by hand. */
 class FakeWebSocket {
@@ -117,5 +117,22 @@ describe('useWebSocket', () => {
     act(() => lastSocket().serverClose(1013))
     act(() => vi.advanceTimersByTime(500))
     expect(sockets()).toHaveLength(2)
+  })
+
+  it('triggers useVisibilitySync when the tab becomes visible', () => {
+    const onVisible = vi.fn()
+    renderHook(() => useVisibilitySync(onVisible, true))
+
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(onVisible).not.toHaveBeenCalled()
+
+    Object.defineProperty(document, 'visibilityState', { value: 'visible', configurable: true })
+    act(() => {
+      document.dispatchEvent(new Event('visibilitychange'))
+    })
+    expect(onVisible).toHaveBeenCalledTimes(1)
   })
 })

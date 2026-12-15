@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react'
 import { Check, ArrowLeftRight, Layers, FileText, Loader2, AlertCircle } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
+import { Select } from '@/components/ui/Select'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { POSTable } from '../types/pos.types'
 import {
@@ -361,18 +362,20 @@ export const POSTableActionsModal: FC<POSTableActionsModalProps> = ({
                     {isKm ? 'មិនមានតុទំនេរសម្រាប់ផ្ទេរទៅទេ។' : 'No available tables to transfer to.'}
                   </p>
                 ) : (
-                  <select
+                  <Select
                     value={targetTableId}
-                    onChange={(e) => setTargetTableId(e.target.value)}
-                    className="w-full px-3 py-2 rounded-lg border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:outline-none"
-                  >
-                    <option value="">{isKm ? '-- ជ្រើសរើសតុ --' : '-- Select Table --'}</option>
-                    {availableTargetTables.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.table_number}
-                      </option>
-                    ))}
-                  </select>
+                    onChange={setTargetTableId}
+                    className="w-full"
+                    triggerClassName="py-2 rounded-lg"
+                    ariaLabel={isKm ? 'ជ្រើសរើសតុទំនេរដើម្បីប្តូរភ្ញៀវទៅ' : 'Select Target Table'}
+                    options={[
+                      { value: '', label: isKm ? '-- ជ្រើសរើសតុ --' : '-- Select Table --' },
+                      ...availableTargetTables.map((t) => ({
+                        value: t.id,
+                        label: t.table_number,
+                      })),
+                    ]}
+                  />
                 )}
 
                 <button

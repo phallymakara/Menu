@@ -11,6 +11,7 @@ import {
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import { useBusinesses, useBranches } from '../../hooks/useTenantQueries'
 import { useMenuItems, useCategories, type MenuItemResponse } from '../../hooks/useMenuQueries'
 import {
@@ -345,11 +346,11 @@ export const BranchMenuSettings: FC = () => {
           {isLoadingBranches ? (
             <span className="text-xs text-zinc-400">Loading...</span>
           ) : branches.length > 0 ? (
-            <select
+            <Select
               id="branch-select"
               value={selectedBranchId ?? ''}
-              onChange={(e) => {
-                const newId = e.target.value || null
+              onChange={(val) => {
+                const newId = val || null
                 setIsSwitchingBranch(true)
                 setSelectedBranchId(newId)
                 setSearchQuery('')
@@ -365,14 +366,12 @@ export const BranchMenuSettings: FC = () => {
                   )
                 }
               }}
-              className="text-xs sm:text-sm font-medium py-1.5 px-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-sm cursor-pointer"
-            >
-              {branches.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {isKm && b.name_km ? b.name_km : b.name_en}
-                </option>
-              ))}
-            </select>
+              ariaLabel={isKm ? 'ជ្រើសរើសសាខា' : 'Select Branch'}
+              options={branches.map((b) => ({
+                value: b.id,
+                label: isKm && b.name_km ? b.name_km : b.name_en,
+              }))}
+            />
           ) : (
             <span className="text-xs text-zinc-500">
               {isKm ? 'មិនទាន់មានសាខា' : 'No branches found'}

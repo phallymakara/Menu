@@ -1,6 +1,7 @@
 import { useState, type FC } from 'react'
 import { Lock, Trash2 } from 'lucide-react'
 import { Modal } from '@/components/ui/Modal'
+import { Select } from '@/components/ui/Select'
 import { POSPlacedItem } from '../types/pos.types'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 
@@ -83,17 +84,17 @@ export const POSSupervisorVoidModal: FC<POSSupervisorVoidModalProps> = ({
           <label className="text-xs font-semibold text-zinc-700 dark:text-zinc-300">
             {language === 'km' ? 'មូលហេតុនៃការលុប (Audit Reason)' : 'Void Reason Code'}:
           </label>
-          <select
+          <Select
             value={reason}
-            onChange={(e) => setReason(e.target.value)}
-            className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs outline-none focus:ring-1 focus:ring-red-500 transition-colors"
-          >
-            {reasons.map((r) => (
-              <option key={r.code} value={r.code}>
-                {language === 'km' ? r.labelKm : r.labelEn}
-              </option>
-            ))}
-          </select>
+            onChange={setReason}
+            className="w-full"
+            triggerClassName="px-4 py-2.5 rounded-full"
+            ariaLabel={language === 'km' ? 'មូលហេតុនៃការលុប' : 'Void Reason Code'}
+            options={reasons.map((r) => ({
+              value: r.code,
+              label: language === 'km' ? r.labelKm : r.labelEn,
+            }))}
+          />
         </div>
 
         {/* 4-Digit Supervisor PIN Input */}

@@ -4677,6 +4677,8 @@ export interface components {
             service_charge_percentage?: string | null;
             /** Is Service Charge Inclusive */
             is_service_charge_inclusive?: boolean | null;
+            /** Pay First */
+            pay_first?: boolean | null;
             /** Operating Hours */
             operating_hours?: {
                 [key: string]: unknown;
@@ -4762,6 +4764,8 @@ export interface components {
             service_charge_percentage?: number | string | null;
             /** Is Service Charge Inclusive */
             is_service_charge_inclusive?: boolean | null;
+            /** Pay First */
+            pay_first?: boolean | null;
             /** Operating Hours */
             operating_hours?: {
                 [key: string]: unknown;

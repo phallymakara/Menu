@@ -2,8 +2,6 @@ import { useEffect, useState, type FC, type FormEvent } from 'react'
 import { Plus } from 'lucide-react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
-import { useAuthStore } from '@/stores/useAuthStore'
-import { useWebSocket } from '@/lib/websocket'
 import { Button } from '@/components/ui/Button'
 import { getApiErrorStatus } from '@/lib/api-error'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
@@ -137,31 +135,6 @@ export const MenuManagementTab: FC = () => {
     businessId,
     editingItem?.id ?? null
   )
-
-  // Real-time WebSocket connection for instant catalog synchronization
-  const { token: accessToken } = useAuthStore()
-  const wsUrl =
-    accessToken && isUuid(selectedBranchId)
-      ? `/ws/branches/${selectedBranchId}?token=${accessToken}&room_type=pos`
-      : null
-
-  useWebSocket(wsUrl, {
-    autoConnect: !!wsUrl,
-    onMessage: (rawMsg) => {
-      try {
-        const data = typeof rawMsg === 'object' && rawMsg !== null ? (rawMsg as any) : {}
-        const evt = String(data.event || data.type || '').toLowerCase()
-        if (evt === 'menu.updated' || evt === 'category.updated') {
-          queryClient.invalidateQueries({ queryKey: ['categories', businessId] })
-          queryClient.invalidateQueries({ queryKey: ['menu-items', businessId] })
-          queryClient.invalidateQueries({ queryKey: ['branch-menu-items'] })
-          queryClient.invalidateQueries({ queryKey: ['branch-categories'] })
-        }
-      } catch {
-        // Ignore parse error
-      }
-    },
-  })
 
   useEffect(() => {
     if (directCategoryDetail && isCategoryModalOpen && editingCategory?.id === directCategoryDetail.id) {

@@ -566,6 +566,13 @@ async def verify_public_table(
 
     branch = table.branch
     business = table.business
+    from app.services.branch_service import default_pay_first_for_business_type
+
+    effective_pay_first = (
+        branch.pay_first
+        if (branch is not None and branch.pay_first is not None)
+        else default_pay_first_for_business_type(business.business_type if business else None)
+    )
     ordering_url = build_ordering_url(
         branch_id=branch_id,
         table_id=table.id,
@@ -584,6 +591,8 @@ async def verify_public_table(
         branch_name_en=branch.name_en if branch else "",
         business_id=business.id if business else table.business_id,
         business_name_en=business.name_en if business else "",
+        business_type=business.business_type if business else "RESTAURANT",
+        pay_first=effective_pay_first,
         currency="USD",
         ordering_url=ordering_url,
         logo_url=business.logo_url if business else None,

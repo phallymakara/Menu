@@ -1,9 +1,18 @@
-import { useState, type FC } from 'react'
+import { useEffect, useState, type FC } from 'react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import { getApiErrorMessage } from '@/lib/api-error'
 import type { components } from '@/types/api'
-import { useBusinesses, useBusiness, useBranch, useUpdateBusiness } from '../hooks/useTenantQueries'
+import {
+  useBusinesses,
+  useBusiness,
+  useBranch,
+  useBranches,
+  useUpdateBusiness,
+  useUpdateBranch,
+} from '../hooks/useTenantQueries'
+import { getDefaultPayFirstForBusinessType } from '@/features/onboarding/types/onboarding.types'
 import { useUploadMedia } from '../hooks/useMediaQueries'
 import { BranchMenuSettings } from '../components/menu/BranchMenuSettings'
 import { TenantSubscriptionCard } from '../components/settings/TenantSubscriptionCard'
@@ -16,13 +25,35 @@ export const StoreSettingsTab: FC = () => {
   const { language } = useLanguageStore()
   const { data: businesses = [], isLoading, isError } = useBusinesses()
   const storedBusinessId = localStorage.getItem('emenu_business_id')
-  const storedBranchId = localStorage.getItem('emenu_branch_id')
+  const [selectedBranchId, setSelectedBranchId] = useState<string | null>(() => {
+    const saved = localStorage.getItem('emenu_branch_id')
+    return saved && saved !== 'all' ? saved : null
+  })
   const business = businesses.find((b) => b.id === storedBusinessId) ?? businesses[0]
   const orgId =
     localStorage.getItem('emenu_tenant_id') || localStorage.getItem('emenu_organization_id')
 
+  useEffect(() => {
+    const syncBranch = (e?: Event) => {
+      const custom = (e as CustomEvent<{ branchId?: string }>)?.detail?.branchId
+      const nextId = custom ?? localStorage.getItem('emenu_branch_id')
+      setSelectedBranchId(nextId && nextId !== 'all' ? nextId : null)
+    }
+    window.addEventListener('branch-changed', syncBranch)
+    window.addEventListener('emenu:branch-changed', syncBranch)
+    return () => {
+      window.removeEventListener('branch-changed', syncBranch)
+      window.removeEventListener('emenu:branch-changed', syncBranch)
+    }
+  }, [])
+
   const { data: directBusiness } = useBusiness(business?.id ?? null)
-  const { data: directBranch } = useBranch(business?.id ?? null, storedBranchId)
+  const { data: directBranch } = useBranch(business?.id ?? null, selectedBranchId)
+  const { data: branches = [] } = useBranches(business?.id ?? null)
+  const activeBranch =
+    directBranch ?? branches.find((b) => b.id === selectedBranchId) ?? branches[0] ?? null
+  const updateBranch = useUpdateBranch()
+  const [branchPayError, setBranchPayError] = useState('')
 
   if (isLoading) {
     return (
@@ -66,6 +97,107 @@ export const StoreSettingsTab: FC = () => {
           )}
         </div>
       )}
+
+      {/* Branch Payment Timing (Pay First / Pay Later for Currently Selected Branch) */}
+      {activeBranch && (() => {
+        const activeBiz = directBusiness ?? business
+        const defaultPayFirst = getDefaultPayFirstForBusinessType(activeBiz.business_type)
+        const effectivePayFirst = activeBranch.pay_first ?? defaultPayFirst
+        const isUsingDefault = activeBranch.pay_first === null || activeBranch.pay_first === undefined
+
+        return (
+          <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden">
+            <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 flex items-center justify-between gap-3">
+              <div>
+                <h3 className="text-sm sm:text-base font-semibold text-zinc-950 dark:text-zinc-50">
+                  {language === 'km' ? 'លំដាប់ការទូទាត់តាមសាខា (Payment Flow)' : 'Branch Payment Timing'}
+                </h3>
+                <p className="text-xs text-zinc-500 mt-0.5">
+                  {language === 'km'
+                    ? 'ជ្រើសរើសថាតើភ្ញៀវត្រូវបង់ប្រាក់មុន ឬបង់ប្រាក់ពេលក្រោយសម្រាប់សាខាដែលកំពុងជ្រើសរើស'
+                    : 'Choose whether guests pay upfront or pay after dining for the selected branch'}
+                </p>
+              </div>
+            </div>
+
+            <div className="px-5 py-3.5 sm:px-6 flex items-center justify-between gap-4">
+              <div className="min-w-0 space-y-0.5">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-sm font-medium text-zinc-900 dark:text-zinc-100 truncate">
+                    {language === 'km'
+                      ? activeBranch.name_km || activeBranch.name_en
+                      : activeBranch.name_en}
+                  </span>
+                  {activeBranch.code && (
+                    <span className="text-xs font-mono text-zinc-400">({activeBranch.code})</span>
+                  )}
+                  {isUsingDefault && (
+                    <span className="text-[11px] text-zinc-400 dark:text-zinc-500">
+                      ({language === 'km' ? 'លំនាំដើម' : 'Default'})
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {effectivePayFirst
+                    ? language === 'km'
+                      ? 'បង់ប្រាក់មុន (ទូទាត់ពេលកុម្ម៉ង់)'
+                      : 'Pay First (Order & pay upfront)'
+                    : language === 'km'
+                    ? 'បង់ប្រាក់ពេលក្រោយ (ទូទាត់ក្រោយពេលទទួលទាន)'
+                    : 'Pay Later (Order now, pay at end)'}
+                </p>
+              </div>
+
+              <button
+                type="button"
+                role="switch"
+                aria-checked={effectivePayFirst}
+                aria-label={
+                  language === 'km'
+                    ? `ប្តូរការទូទាត់សម្រាប់ ${activeBranch.name_en}`
+                    : `Toggle pay first for ${activeBranch.name_en}`
+                }
+                disabled={updateBranch.isPending}
+                onClick={async () => {
+                  setBranchPayError('')
+                  try {
+                    await updateBranch.mutateAsync({
+                      businessId: business.id,
+                      branchId: activeBranch.id,
+                      payload: { pay_first: !effectivePayFirst },
+                    })
+                  } catch (err) {
+                    setBranchPayError(
+                      getApiErrorMessage(
+                        err,
+                        language === 'km'
+                          ? 'មិនអាចកែប្រែការកំណត់ការទូទាត់សាខាបានទេ'
+                          : 'Could not update branch payment timing.'
+                      )
+                    )
+                  }
+                }}
+                className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 focus:outline-none disabled:opacity-50 ${
+                  effectivePayFirst
+                    ? 'bg-emerald-600'
+                    : 'bg-zinc-200 dark:bg-zinc-700'
+                }`}
+              >
+                <span
+                  className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white transition duration-200 ${
+                    effectivePayFirst ? 'translate-x-5' : 'translate-x-0'
+                  }`}
+                />
+              </button>
+            </div>
+            {branchPayError && (
+              <p role="alert" className="px-5 py-2 text-xs text-red-600 dark:text-red-400 border-t border-zinc-100 dark:border-zinc-800">
+                {branchPayError}
+              </p>
+            )}
+          </div>
+        )
+      })()}
 
       {/* 2. Branch Menus & Overrides Container */}
       <div className="space-y-2">
@@ -279,14 +411,18 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
               <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block">
                 {language === 'km' ? 'រូបិយប័ណ្ណគោល (Base Currency)' : 'Base Currency'}
               </label>
-              <select
+              <Select
                 value={baseCurrency}
-                onChange={(e) => setBaseCurrency(e.target.value as 'USD' | 'KHR')}
-                className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 text-sm text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-none"
-              >
-                <option value="USD">USD ($) - United States Dollar</option>
-                <option value="KHR">KHR (៛) - Cambodian Riel</option>
-              </select>
+                onChange={(val) => setBaseCurrency(val as 'USD' | 'KHR')}
+                size="md"
+                className="w-full"
+                triggerClassName="px-3.5 py-2"
+                ariaLabel={language === 'km' ? 'រូបិយប័ណ្ណគោល (Base Currency)' : 'Base Currency'}
+                options={[
+                  { value: 'USD', label: 'USD ($) - United States Dollar' },
+                  { value: 'KHR', label: 'KHR (៛) - Cambodian Riel' },
+                ]}
+              />
             </div>
 
             <div className="space-y-1.5">

@@ -178,6 +178,8 @@ class TablePublicVerifyResponse(BaseModel):
     branch_name_en: str
     business_id: UUID
     business_name_en: str
+    business_type: str = "RESTAURANT"
+    pay_first: bool = False
     currency: str = "USD"
     ordering_url: str
     logo_url: str | None = None

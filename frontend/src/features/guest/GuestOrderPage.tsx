@@ -8,13 +8,17 @@ import {
 } from './components/GuestBrandIcons'
 import { useQueryClient } from '@tanstack/react-query'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import { Modal } from '@/components/ui/Modal'
 import { Category, MenuItem, CourseStage, PlacedOrderRound, TableContextInfo } from './types/guest.types'
+import { normalizeBusinessType } from '@/features/onboarding/types/onboarding.types'
+import { getGuestStorePreset } from './utils/businessTypeConfig'
 import { GuestHeader } from './components/GuestHeader'
 import { MenuItemCard } from './components/MenuItemCard'
 import { ItemCustomizerModal } from './components/ItemCustomizerModal'
 import { CartFloatingBar } from './components/CartFloatingBar'
 import { CartReviewSheet } from './components/CartReviewSheet'
 import { KHQRPaymentModal } from './components/KHQRPaymentModal'
+import { OrderTimelineTracker } from './components/OrderTimelineTracker'
 import { GuestServiceRequestModal } from '@/features/service-hub/components/GuestServiceRequestModal'
 import { GuestActiveRequestBanner } from '@/features/service-hub/components/GuestActiveRequestBanner'
 import type {
@@ -37,7 +41,7 @@ import { useCartStore } from './stores/useCartStore'
 import { useGuestSessionStore } from './stores/useGuestSessionStore'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { playChime, playSuccessSound } from '@/lib/audio'
-import { useWebSocket } from '@/lib/websocket'
+import { useWebSocket, useVisibilitySync } from '@/lib/websocket'
 import {
   useVerifyTable,
   useOpenTableSession,
@@ -206,6 +210,7 @@ export const GuestOrderPage: FC = () => {
   const [isCartOpen, setIsCartOpen] = useState(false)
   const [isPayModalOpen, setIsPayModalOpen] = useState(false)
   const [isPaymentSettled, setIsPaymentSettled] = useState(false)
+  const [isOrdersOpen, setIsOrdersOpen] = useState(false)
   const [notificationMsg, setNotificationMsg] = useState<string | null>(null)
   const [notificationType, setNotificationType] = useState<'info' | 'success' | 'error'>('info')
 
@@ -278,6 +283,8 @@ export const GuestOrderPage: FC = () => {
         dining_area_name: 'Main Indoor Hall',
         business_id: 'demo-biz',
         business_name: 'Brojane Coffee & Kitchen',
+        business_type: 'RESTAURANT',
+        pay_first: false,
         branch_id: 'demo-branch',
         branch_name: 'Main Branch',
         exchange_rate: 4100,
@@ -327,6 +334,10 @@ export const GuestOrderPage: FC = () => {
             : verifyData.dining_area_name_en) || null,
         business_id: verifyData.business_id,
         business_name: verifyData.business_name_en,
+        business_type: normalizeBusinessType(
+          (verifyData as { business_type?: string | null })?.business_type
+        ),
+        pay_first: (verifyData as { pay_first?: boolean })?.pay_first,
         branch_id: verifyData.branch_id,
         branch_name: verifyData.branch_name_en,
         exchange_rate: 4100,
@@ -339,10 +350,26 @@ export const GuestOrderPage: FC = () => {
         logo_url: resolvedLogo,
       }
 
-      if (sessionId && table && resolvedLogo && table.logo_url !== resolvedLogo) {
+      const resolvedPayFirst = (verifyData as { pay_first?: boolean })?.pay_first
+      const resolvedBusinessType = normalizeBusinessType(
+        (verifyData as { business_type?: string | null })?.business_type
+      )
+
+      if (
+        sessionId &&
+        table &&
+        ((resolvedLogo && table.logo_url !== resolvedLogo) ||
+          table.pay_first !== resolvedPayFirst ||
+          table.business_type !== resolvedBusinessType)
+      ) {
         setTableContext(
           effectiveToken || '',
-          { ...table, logo_url: resolvedLogo },
+          {
+            ...table,
+            logo_url: resolvedLogo ?? table.logo_url,
+            pay_first: resolvedPayFirst,
+            business_type: resolvedBusinessType,
+          },
           sessionId,
           sessionToken,
           sessionCode
@@ -490,9 +517,22 @@ export const GuestOrderPage: FC = () => {
   }, [isDemo, effectiveBranchId, effectiveTableId, effectiveToken, sessionId])
 
   // 2. Real-Time WebSocket Listener
+  const refreshGuestState = () => {
+    if (isDemo) return
+    queryClient.invalidateQueries({ queryKey: ['guest'] })
+    queryClient.invalidateQueries({ queryKey: ['guest-catalog'] })
+    queryClient.invalidateQueries({ queryKey: ['table-verify'] })
+    if (sessionId) {
+      queryClient.invalidateQueries({ queryKey: serviceRequestKeys.guest(sessionId) })
+    }
+  }
+
+  useVisibilitySync(refreshGuestState, !isDemo && !!sessionId)
+
   const wsUrl = sessionId && sessionToken ? `/ws/sessions/${sessionId}?session_token=${sessionToken}` : null
   useWebSocket(wsUrl, {
     autoConnect: !!wsUrl,
+    onOpen: refreshGuestState,
     onMessage: (rawMsg) => {
       if (isServiceRequestEvent(parseServiceHubEvent(rawMsg))) {
         queryClient.invalidateQueries({ queryKey: serviceRequestKeys.guest(sessionId) })
@@ -502,12 +542,14 @@ export const GuestOrderPage: FC = () => {
         const data = typeof rawMsg === 'object' && rawMsg !== null ? (rawMsg as any) : {}
         const evt = String(data.event || data.type || '').toLowerCase()
 
-        if (evt === 'menu.updated' || evt === 'category.updated') {
+        if (evt === 'menu.updated' || evt === 'category.updated' || evt === 'item.updated' || evt === 'branch_menu.updated') {
           queryClient.invalidateQueries({ queryKey: ['guest', 'catalog'] })
           queryClient.invalidateQueries({ queryKey: ['guest-catalog'] })
-        } else if (evt === 'store.updated') {
+        } else if (evt === 'store.updated' || evt === 'branch.updated') {
           queryClient.invalidateQueries({ queryKey: ['table-verify'] })
+          queryClient.invalidateQueries({ queryKey: ['guest', 'verify'] })
           queryClient.invalidateQueries({ queryKey: ['guest', 'catalog'] })
+          queryClient.invalidateQueries({ queryKey: ['guest-catalog'] })
           if (data?.logo_url && table) {
             setTableContext(
               effectiveToken || '',
@@ -688,7 +730,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
       setIsSubmittingOrder(false)
 
       playChime(587.33, 880, 0.4)
-      setNotificationMsg(language === 'km' ? 'បានបញ្ជូនការកុម្ម៉ង់ទៅផ្ទះបាយ!' : 'Order submitted to kitchen!')
+      setNotificationMsg(language === 'km' ? storePreset.orderSuccessKm : storePreset.orderSuccessEn)
       setTimeout(() => setNotificationMsg(null), 4000)
 
       setTimeout(() => {
@@ -748,7 +790,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
       setIsCartOpen(false)
 
       playChime(587.33, 880, 0.4)
-      setNotificationMsg(language === 'km' ? 'បានបញ្ជូនការកុម្ម៉ង់ទៅផ្ទះបាយ!' : 'Order submitted to kitchen!')
+      setNotificationMsg(language === 'km' ? storePreset.orderSuccessKm : storePreset.orderSuccessEn)
       setTimeout(() => setNotificationMsg(null), 4000)
     } catch (err: any) {
       console.error('Order submission error:', err)
@@ -769,8 +811,12 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
     }
   }
 
-  // 4. Handle Request Bill
+  // 4. Handle Request Bill (or open KHQR Pay directly when branch uses Pay First)
   const handleRequestBill = async () => {
+    if (effectivePayFirst) {
+      setIsPayModalOpen(true)
+      return
+    }
     try {
       if (isDemo) {
         setDemoServiceRequest({
@@ -847,6 +893,14 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
 
   const totalSessionUSD = orderRounds.reduce((sum, r) => sum + r.round_subtotal_usd, 0)
   const totalItemsCount = categories.reduce((sum, c) => sum + c.items.length, 0)
+  const businessType = normalizeBusinessType(table?.business_type)
+  const storePreset = useMemo(() => getGuestStorePreset(businessType), [businessType])
+  const effectivePayFirst = table?.pay_first ?? storePreset.payFirstFlow
+  const latestRound = orderRounds[orderRounds.length - 1]
+  const latestOrderReady =
+    latestRound &&
+    latestRound.items.length > 0 &&
+    latestRound.items.every((i) => i.status === 'READY' || i.status === 'SERVED')
 
   // Loading Screen
   if (isLoading) {
@@ -915,13 +969,52 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
         onRequestBill={handleRequestBill}
         onCallWaiter={handleCallWaiter}
         hasActiveOrders={orderRounds.length > 0}
+        orderRoundsCount={orderRounds.length}
+        onOpenOrders={() => setIsOrdersOpen(true)}
         categories={categories}
         activeCategory={activeCategory}
         onSelectCategory={setActiveCategory}
+        storePreset={storePreset}
       />
 
       {/* Main Content Area */}
       <main className="max-w-3xl mx-auto px-4 py-6 space-y-6">
+        {/* Compact Order Status Bar for Cafe / Bakery */}
+        {storePreset.showPickupStatusBar && latestRound && (
+          <div className="px-4 py-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <div className="text-xs font-semibold text-zinc-900 dark:text-zinc-100">
+                {latestOrderReady
+                  ? language === 'km'
+                    ? 'ការកុម្ម៉ង់រួចរាល់សម្រាប់ទទួល!'
+                    : 'Order Ready for Pickup!'
+                  : language === 'km'
+                  ? 'កំពុងរៀបចំការកុម្ម៉ង់របស់អ្នក...'
+                  : 'Preparing your order...'}
+              </div>
+              <div className="text-[11px] text-zinc-500 dark:text-zinc-400">
+                {language === 'km' ? `ជុំទី ${latestRound.round_number}` : `Order #${latestRound.round_number}`} ·{' '}
+                {latestRound.items.length} {language === 'km' ? 'មុខ' : 'items'}
+                {!effectivePayFirst && (
+                  <> · {language === 'km' ? 'ទូទាត់នៅបញ្ជរ' : 'Pay at Counter'}</>
+                )}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => (effectivePayFirst ? setIsPayModalOpen(true) : setIsOrdersOpen(true))}
+              className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0 transition-colors cursor-pointer"
+            >
+              {effectivePayFirst
+                ? language === 'km'
+                  ? 'ទូទាត់ KHQR'
+                  : 'Pay KHQR'
+                : language === 'km'
+                ? 'មើលការកុម្ម៉ង់'
+                : 'View Order'}
+            </button>
+          </div>
+        )}
         {/* Inline Order Placement Error (No Outer Box Container, Plain Red Text) */}
         {orderError && (
           <p className="text-xs text-red-500 text-center font-medium">
@@ -940,18 +1033,18 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
                 {language === 'km' ? 'ម៉ឺនុយកំពុងរៀបចំ' : 'Menu is Being Prepared'}
               </h3>
               <p className="text-xs text-zinc-500 max-w-sm mx-auto leading-relaxed">
-                {language === 'km'
-                  ? 'ភោជនីយដ្ឋានមិនទាន់បានបញ្ចូលមុខម្ហូបនៅឡើយទេ។ សូមទាក់ទងបុគ្គលិកបម្រើផ្ទាល់។'
-                  : 'No items are available right now. Please ask our staff for assistance.'}
+                {language === 'km' ? storePreset.emptyMenuDescKm : storePreset.emptyMenuDescEn}
               </p>
             </div>
-            <button
-              onClick={handleCallWaiter}
-              className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
-            >
-              <GuestCallStaffBrandIcon className="w-3.5 h-3.5" />
-              {t('serviceHub.guest.callStaff')}
-            </button>
+            {storePreset.showCallWaiter && (
+              <button
+                onClick={handleCallWaiter}
+                className="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors inline-flex items-center gap-1.5"
+              >
+                <GuestCallStaffBrandIcon className="w-3.5 h-3.5" />
+                {t('serviceHub.guest.callStaff')}
+              </button>
+            )}
           </div>
         ) : displayedItems.length === 0 ? (
           <div className="py-16 text-center space-y-2">
@@ -972,6 +1065,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
                 key={item.id}
                 item={item}
                 onSelect={setSelectedMenuItem}
+                storePreset={storePreset}
               />
             ))}
           </div>
@@ -983,6 +1077,7 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
         item={selectedMenuItem}
         isOpen={!!selectedMenuItem}
         onClose={() => setSelectedMenuItem(null)}
+        storePreset={storePreset}
       />
 
       {/* Floating Bottom Cart Bar */}
@@ -998,7 +1093,25 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
         isSubmitting={isSubmittingOrder}
         tableNumber={table?.table_number}
         errorMessage={orderError}
+        storePreset={storePreset}
       />
+
+      {/* Active Orders Timeline Sheet */}
+      <Modal
+        isOpen={isOrdersOpen}
+        onClose={() => setIsOrdersOpen(false)}
+        title={language === 'km' ? 'ការកុម្ម៉ង់របស់ខ្ញុំ' : 'My Orders'}
+        isBottomSheet={true}
+      >
+        <OrderTimelineTracker
+          rounds={orderRounds}
+          onOrderMore={() => setIsOrdersOpen(false)}
+          onRequestBill={() => {
+            setIsOrdersOpen(false)
+            handleRequestBill()
+          }}
+        />
+      </Modal>
 
       {/* Bakong KHQR Payment Modal */}
       <KHQRPaymentModal
@@ -1012,21 +1125,25 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
       />
 
       {/* Guest Active Service Request Status Banner */}
-      <GuestActiveRequestBanner
-        request={visibleBannerRequest}
-        onDismiss={() => {
-          if (bannerRequest) setDismissedBannerKey(bannerDismissKey(bannerRequest))
-        }}
-      />
+      {storePreset.showCallWaiter && (
+        <GuestActiveRequestBanner
+          request={visibleBannerRequest}
+          onDismiss={() => {
+            if (bannerRequest) setDismissedBannerKey(bannerDismissKey(bannerRequest))
+          }}
+        />
+      )}
 
       {/* Guest Service Request Modal */}
-      <GuestServiceRequestModal
-        isOpen={isRequestModalOpen}
-        onClose={closeRequestModal}
-        tableNumber={table?.table_number}
-        onSubmitRequest={handleSendServiceRequest}
-        isSubmitting={createServiceRequestMutation.isPending}
-      />
+      {storePreset.showCallWaiter && (
+        <GuestServiceRequestModal
+          isOpen={isRequestModalOpen}
+          onClose={closeRequestModal}
+          tableNumber={table?.table_number}
+          onSubmitRequest={handleSendServiceRequest}
+          isSubmitting={createServiceRequestMutation.isPending}
+        />
+      )}
     </div>
   )
 }
