@@ -2,7 +2,7 @@ import { queryOptions, useMutation, useQuery, useQueryClient } from '@tanstack/r
 import { apiFetch } from '@/lib/api-client'
 import { unwrap } from '@/lib/api-error'
 import type { components } from '@/types/api'
-import type { ModifierOption } from '../types/admin.types'
+import type { ModifierGroup } from '../types/admin.types'
 
 export type CategoryResponse = components['schemas']['CategoryResponse']
 export type MenuItemResponse = components['schemas']['MenuItemResponse']
@@ -265,58 +265,113 @@ export function useAssignItemModifierGroups(businessId: string | null) {
 export function useSaveItemOptions(businessId: string | null) {
   const queryClient = useQueryClient()
   return useMutation({
-    mutationFn: async ({ itemId, options }: { itemId: string; options: ModifierOption[] }) => {
+    mutationFn: async ({
+      itemId,
+      modifierGroups,
+    }: {
+      itemId: string
+      modifierGroups: ModifierGroup[]
+    }) => {
       const business_id = requireBusinessId(businessId)
-      const newOptions = options.filter((opt) => opt.id.startsWith('opt_'))
-      if (newOptions.length === 0) return
-
       const existingGroups = await queryClient.fetchQuery(
         itemModifierGroupsQuery(business_id, itemId)
       )
-      let groupId = existingGroups[0]?.id
-      if (!groupId) {
-        const group = unwrap(
-          await apiFetch.POST('/api/v1/businesses/{business_id}/modifier-groups', {
-            params: { path: { business_id } },
+      const existingById = new Map(existingGroups.map((g) => [g.id, g]))
+      const finalGroupIds: string[] = []
+
+      for (let idx = 0; idx < modifierGroups.length; idx++) {
+        const group = modifierGroups[idx]
+        const isLocalGroup = group.id.startsWith('grp_') || group.id.startsWith('mg_')
+        const minSel = group.is_required ? Math.max(1, group.min_selections || 1) : 0
+        const maxSel = Math.max(minSel, group.max_selections || 20)
+
+        let targetGroupId = group.id
+
+        if (isLocalGroup) {
+          const created = unwrap(
+            await apiFetch.POST('/api/v1/businesses/{business_id}/modifier-groups', {
+              params: { path: { business_id } },
+              body: {
+                name_en: group.name_en.trim() || group.name_km.trim() || 'Options',
+                name_km: group.name_km.trim() || group.name_en.trim() || 'ជម្រើសបន្ថែម',
+                min_selections: minSel,
+                max_selections: maxSel,
+                display_order: idx,
+                is_active: true,
+              },
+            })
+          )
+          targetGroupId = created.id
+        } else {
+          await apiFetch.PATCH('/api/v1/businesses/{business_id}/modifier-groups/{group_id}', {
+            params: { path: { business_id, group_id: targetGroupId } },
             body: {
-              name_en: 'Options',
-              name_km: 'ជម្រើសបន្ថែម',
-              min_selections: 0,
-              max_selections: 20,
-              display_order: 0,
-              is_active: true,
+              name_en: group.name_en.trim() || group.name_km.trim() || 'Options',
+              name_km: group.name_km.trim() || group.name_en.trim() || 'ជម្រើសបន្ថែម',
+              min_selections: minSel,
+              max_selections: maxSel,
+              display_order: idx,
             },
           })
-        )
-        groupId = group.id
+
+          // Remove deleted options from existing group
+          const prevOpts = existingById.get(targetGroupId)?.options ?? []
+          const keptIds = new Set(group.options.map((o) => o.id))
+          for (const prevOpt of prevOpts) {
+            if (!keptIds.has(prevOpt.id)) {
+              await apiFetch.DELETE(
+                '/api/v1/businesses/{business_id}/modifier-groups/{group_id}/options/{option_id}',
+                {
+                  params: {
+                    path: { business_id, group_id: targetGroupId, option_id: prevOpt.id },
+                  },
+                }
+              )
+            }
+          }
+        }
+
+        finalGroupIds.push(targetGroupId)
+
+        for (const opt of group.options) {
+          if (opt.id.startsWith('opt_')) {
+            unwrap(
+              await apiFetch.POST(
+                '/api/v1/businesses/{business_id}/modifier-groups/{group_id}/options',
+                {
+                  params: { path: { business_id, group_id: targetGroupId } },
+                  body: {
+                    name_en: opt.name_en,
+                    name_km: opt.name_km || opt.name_en,
+                    price: opt.price_usd,
+                    is_default: opt.is_default || false,
+                    is_active: true,
+                  },
+                }
+              )
+            )
+          }
+        }
+      }
+
+      const prevGroupIds = existingGroups.map((g) => g.id)
+      const groupsChanged =
+        prevGroupIds.length !== finalGroupIds.length ||
+        finalGroupIds.some((id, i) => id !== prevGroupIds[i])
+
+      if (groupsChanged) {
         unwrap(
           await apiFetch.POST('/api/v1/businesses/{business_id}/items/{item_id}/modifier-groups', {
             params: { path: { business_id, item_id: itemId } },
-            body: { group_ids: [groupId] },
+            body: { group_ids: finalGroupIds },
           })
-        )
-      }
-
-      for (const opt of newOptions) {
-        unwrap(
-          await apiFetch.POST(
-            '/api/v1/businesses/{business_id}/modifier-groups/{group_id}/options',
-            {
-              params: { path: { business_id, group_id: groupId } },
-              body: {
-                name_en: opt.name_en,
-                name_km: opt.name_km || opt.name_en,
-                price: opt.price_usd,
-                is_default: opt.is_default || false,
-                is_active: true,
-              },
-            }
-          )
         )
       }
     },
     onSuccess: (_, { itemId }) => {
       queryClient.invalidateQueries({ queryKey: ['modifier-groups', businessId, itemId] })
+      queryClient.invalidateQueries({ queryKey: ['menu-items', businessId] })
+      queryClient.invalidateQueries({ queryKey: ['branch-published-menu', businessId] })
     },
   })
 }

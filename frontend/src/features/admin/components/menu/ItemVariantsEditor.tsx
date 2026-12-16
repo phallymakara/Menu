@@ -83,31 +83,26 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
     }
   }
 
-  const handleAddStandardSizes = async () => {
+  const handleAddPresetSizes = async (preset: 'regular_large' | 'sml' | 'hot_iced') => {
     setErrorMsg(null)
+    const variantsPayload =
+      preset === 'sml'
+        ? [
+            { variant_group: 'Size', name_en: 'S', name_km: 'តូច (S)', price_adjustment: 0, is_default: true, is_active: true, display_order: 0 },
+            { variant_group: 'Size', name_en: 'M', name_km: 'កណ្តាល (M)', price_adjustment: 0.5, is_default: false, is_active: true, display_order: 1 },
+            { variant_group: 'Size', name_en: 'L', name_km: 'ធំ (L)', price_adjustment: 1.0, is_default: false, is_active: true, display_order: 2 },
+          ]
+        : preset === 'hot_iced'
+          ? [
+              { variant_group: 'Temperature', name_en: 'Hot', name_km: 'ក្តៅ', price_adjustment: 0, is_default: true, is_active: true, display_order: 0 },
+              { variant_group: 'Temperature', name_en: 'Iced', name_km: 'ទឹកកក', price_adjustment: 0.25, is_default: false, is_active: true, display_order: 1 },
+            ]
+          : [
+              { variant_group: 'Size', name_en: 'Regular', name_km: 'ធម្មតា', price_adjustment: 0, is_default: true, is_active: true, display_order: 0 },
+              { variant_group: 'Size', name_en: 'Large', name_km: 'ធំ', price_adjustment: 0.75, is_default: false, is_active: true, display_order: 1 },
+            ]
     try {
-      await batchCreateMutation.mutateAsync({
-        variants: [
-          {
-            variant_group: 'Size',
-            name_en: 'Regular',
-            name_km: 'ធម្មតា',
-            price_adjustment: 0,
-            is_default: true,
-            is_active: true,
-            display_order: 0,
-          },
-          {
-            variant_group: 'Size',
-            name_en: 'Large',
-            name_km: 'ធំ',
-            price_adjustment: 0.75,
-            is_default: false,
-            is_active: true,
-            display_order: 1,
-          },
-        ],
-      })
+      await batchCreateMutation.mutateAsync({ variants: variantsPayload })
     } catch {
       setErrorMsg(
         isKm
@@ -198,17 +193,35 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
           )}
         </h4>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 flex-wrap">
           {variants.length === 0 && !isAdding && (
-            <button
-              type="button"
-              disabled={isSubmitting}
-              onClick={handleAddStandardSizes}
-              className="px-2.5 py-1.5 text-xs font-semibold rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1 transition-colors"
-            >
-              <Layers className="w-3.5 h-3.5" />
-              <span>{isKm ? '+ ទំហំស្តង់ដារ' : '+ Standard Sizes'}</span>
-            </button>
+            <>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleAddPresetSizes('regular_large')}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 flex items-center gap-1 transition-colors cursor-pointer"
+              >
+                <Layers className="w-3.5 h-3.5" />
+                <span>{isKm ? '+ ធម្មតា / ធំ' : '+ Regular / Large'}</span>
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleAddPresetSizes('sml')}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+              >
+                + S / M / L
+              </button>
+              <button
+                type="button"
+                disabled={isSubmitting}
+                onClick={() => handleAddPresetSizes('hot_iced')}
+                className="px-2.5 py-1.5 text-xs font-semibold rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+              >
+                {isKm ? '+ ក្តៅ / ទឹកកក' : '+ Hot / Iced'}
+              </button>
+            </>
           )}
 
           {!isAdding && (
@@ -219,7 +232,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 setEditingVariantId(null)
                 setErrorMsg(null)
               }}
-              className="px-3 py-1.5 text-xs sm:text-sm font-semibold rounded-xl bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 flex items-center gap-1.5 transition-colors shrink-0"
+              className="px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-full bg-zinc-900 dark:bg-zinc-100 hover:bg-zinc-800 dark:hover:bg-zinc-200 text-white dark:text-zinc-900 flex items-center gap-1.5 transition-colors shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>{isKm ? 'បន្ថែមទំហំ' : 'Add Size'}</span>
@@ -238,12 +251,12 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
 
       {/* Existing Variants List */}
       {variants.length > 0 && (
-        <div className="space-y-1.5">
+        <div className="divide-y divide-zinc-100 dark:divide-zinc-800/80">
           {variants.map((v) =>
             editingVariantId === v.id ? (
               <div
                 key={v.id}
-                className="p-3 rounded-2xl border border-emerald-500/50 bg-emerald-50/20 dark:bg-emerald-950/20 space-y-2.5"
+                className="py-2.5 space-y-2.5"
               >
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
@@ -255,7 +268,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       value={editDraft.name_en}
                       onChange={(e) => setEditDraft({ ...editDraft, name_en: e.target.value })}
                       placeholder={isKm ? 'បញ្ចូលឈ្មោះទំហំ (អង់គ្លេស)' : 'Enter size name (English)'}
-                      className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
+                      className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
 
@@ -268,7 +281,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       value={editDraft.name_km}
                       onChange={(e) => setEditDraft({ ...editDraft, name_km: e.target.value })}
                       placeholder="បញ្ចូលឈ្មោះទំហំជាភាសាខ្មែរ"
-                      className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
+                      className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
 
@@ -287,7 +300,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                         })
                       }
                       placeholder="0.00"
-                      className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
+                      className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
                 </div>
@@ -307,7 +320,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                     <button
                       type="button"
                       onClick={handleCancelEdit}
-                      className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors"
+                      className="px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
                     >
                       {isKm ? 'បោះបង់' : 'Cancel'}
                     </button>
@@ -316,7 +329,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       type="button"
                       disabled={isSubmitting}
                       onClick={() => handleSaveEdit(v.id)}
-                      className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-xs font-semibold text-white flex items-center gap-1 transition-colors"
+                      className="px-3.5 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-xs font-semibold text-white flex items-center gap-1 transition-colors cursor-pointer"
                     >
                       {updateVariantMutation.isPending ? (
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -331,7 +344,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
             ) : (
               <div
                 key={v.id}
-                className="flex items-center justify-between py-2 px-3 rounded-2xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/50 transition-colors"
+                className="flex items-center justify-between py-2 transition-colors"
               >
                 <div className="flex items-center gap-2 min-w-0">
                   <span className="font-semibold text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 truncate">
@@ -377,7 +390,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
 
       {/* Add Variant Inline Form */}
       {isAdding && (
-        <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/60 dark:bg-zinc-900/60 space-y-2.5">
+        <div className="pt-2.5 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <div>
               <label className="text-[11px] font-semibold text-zinc-600 dark:text-zinc-400 block mb-1">
@@ -385,10 +398,11 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
               </label>
               <input
                 type="text"
+                autoFocus
                 value={draft.name_en}
                 onChange={(e) => setDraft({ ...draft, name_en: e.target.value })}
                 placeholder={isKm ? 'បញ្ចូលឈ្មោះទំហំ (អង់គ្លេស)' : 'Enter size name (English)'}
-                className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
+                className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>
 
@@ -401,7 +415,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 value={draft.name_km}
                 onChange={(e) => setDraft({ ...draft, name_km: e.target.value })}
                 placeholder="បញ្ចូលឈ្មោះទំហំជាភាសាខ្មែរ"
-                className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
+                className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>
 
@@ -417,49 +431,37 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                   setDraft({ ...draft, price_adjustment: parseFloat(e.target.value) || 0 })
                 }
                 placeholder="0.00"
-                className="w-full px-3 py-1.5 rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
+                className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-between pt-1">
-            <label className="flex items-center gap-2 cursor-pointer text-xs text-zinc-700 dark:text-zinc-300">
-              <input
-                type="checkbox"
-                checked={draft.is_default}
-                onChange={(e) => setDraft({ ...draft, is_default: e.target.checked })}
-                className="rounded border-zinc-300 text-emerald-600 focus:ring-0"
-              />
-              <span>{isKm ? 'កំណត់ជាទំហំលំនាំដើម' : 'Set as default size'}</span>
-            </label>
+          <div className="flex items-center justify-end gap-2 pt-1">
+            <button
+              type="button"
+              onClick={() => {
+                setIsAdding(false)
+                setDraft(EMPTY_VARIANT_DRAFT)
+                setErrorMsg(null)
+              }}
+              className="px-3.5 py-1.5 rounded-full border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors cursor-pointer"
+            >
+              {isKm ? 'បោះបង់' : 'Cancel'}
+            </button>
 
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => {
-                  setIsAdding(false)
-                  setDraft(EMPTY_VARIANT_DRAFT)
-                  setErrorMsg(null)
-                }}
-                className="px-3 py-1.5 rounded-xl border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-xs font-semibold text-zinc-700 dark:text-zinc-300 transition-colors"
-              >
-                {isKm ? 'បោះបង់' : 'Cancel'}
-              </button>
-
-              <button
-                type="button"
-                disabled={isSubmitting}
-                onClick={handleSaveVariant}
-                className="px-3.5 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-xs font-semibold text-white flex items-center gap-1 transition-colors"
-              >
-                {isSubmitting ? (
-                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                ) : (
-                  <Plus className="w-3.5 h-3.5" />
-                )}
-                <span>{isKm ? 'រក្សាទុក' : 'Save'}</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              disabled={isSubmitting}
+              onClick={handleSaveVariant}
+              className="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-xs font-semibold text-white flex items-center gap-1 transition-colors cursor-pointer"
+            >
+              {isSubmitting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Check className="w-3.5 h-3.5" />
+              )}
+              <span>{isKm ? 'រក្សាទុក' : 'Save'}</span>
+            </button>
           </div>
         </div>
       )}

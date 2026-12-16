@@ -1,7 +1,6 @@
 import { useState, useEffect, useMemo, type FC } from 'react'
 import {
   Plus,
-  Trash2,
   X,
   Eye,
   EyeOff,
@@ -1821,9 +1820,7 @@ export const StaffManagementTab: FC = () => {
               className="relative w-full max-w-sm bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 space-y-4 z-10 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate"
             >
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-red-50 dark:bg-red-950/40 border border-red-200/80 dark:border-red-900/60 text-red-600 dark:text-red-400 flex items-center justify-center shrink-0">
-                  <Trash2 className="w-5 h-5" />
-                </div>
+                <DeleteStaffBrandIcon className="w-6 h-6 shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1 space-y-1">
                   <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
                     {language === 'km' ? 'បញ្ជាក់ការលុបបុគ្គលិក' : 'Confirm Delete Staff'}

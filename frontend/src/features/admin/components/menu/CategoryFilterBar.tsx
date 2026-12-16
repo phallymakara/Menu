@@ -1,4 +1,4 @@
-import type { FC } from 'react'
+import type { FC, MouseEvent } from 'react'
 import { Edit3, Search, X } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import type { Category } from '../../types/admin.types'
@@ -7,7 +7,7 @@ interface CategoryFilterBarProps {
   categories: Category[]
   activeCategory: string
   onCategoryChange: (categoryId: string) => void
-  onEditCategory: (category: Category) => void
+  onEditCategory: (category: Category, e?: MouseEvent<HTMLElement>) => void
   onReorder?: (newCategories: Category[]) => void
   searchQuery: string
   onSearchChange: (query: string) => void
@@ -57,7 +57,7 @@ export const CategoryFilterBar: FC<CategoryFilterBarProps> = ({
             {/* Edit category button on hover */}
             <button
               type="button"
-              onClick={() => onEditCategory(c)}
+              onClick={(e) => onEditCategory(c, e)}
               title="Edit Category"
               className="hidden group-hover:inline-flex absolute -top-1 -right-1 p-1 rounded-md bg-zinc-800 text-white dark:bg-zinc-200 dark:text-zinc-900 hover:scale-105 transition-transform"
             >

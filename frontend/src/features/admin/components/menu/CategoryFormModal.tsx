@@ -3,12 +3,14 @@ import { Loader2, Trash2, X } from 'lucide-react'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import type { CategoryFormState } from '../../utils/menuMapping'
+import { getAnchoredModalStyle, type AnchorRect } from '../staff/StaffMemberDetailModal'
 
 interface CategoryFormModalProps {
   isEditing: boolean
   form: CategoryFormState
   setForm: Dispatch<SetStateAction<CategoryFormState>>
   isSubmitting: boolean
+  anchorRect?: AnchorRect | null
   onSubmit: (e: FormEvent) => void
   onDelete: () => void
   onClose: () => void
@@ -19,19 +21,26 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
   form,
   setForm,
   isSubmitting,
+  anchorRect = null,
   onSubmit,
   onDelete,
   onClose,
 }) => {
   const { language } = useLanguageStore()
+  const anchoredStyle = getAnchoredModalStyle(anchorRect, 420)
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
       <div
-        className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+        className={`fixed inset-0 transition-opacity ${
+          anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'
+        }`}
         onClick={() => onClose()}
       />
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-3.5 shadow-2xl modal-dialog-animate z-10 my-auto">
+      <div
+        style={anchoredStyle}
+        className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-5 sm:p-6 space-y-3.5 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
+      >
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <h3 className="font-bold text-lg text-zinc-950 dark:text-zinc-50">
             {isEditing
@@ -100,7 +109,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
                 variant="outline"
                 size="sm"
                 onClick={() => onClose()}
-                className="h-9 px-4 text-xs sm:text-sm font-medium rounded-2xl"
+                className="h-9 px-4 text-xs sm:text-sm font-medium rounded-full"
               >
                 {language === 'km' ? 'បោះបង់' : 'Cancel'}
               </Button>
@@ -109,7 +118,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
                 variant="primary"
                 size="sm"
                 disabled={isSubmitting}
-                className="h-9 px-5 text-xs sm:text-sm font-medium rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white"
+                className="h-9 px-5 text-xs sm:text-sm font-medium rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
               >
                 {isSubmitting ? (
                   <Loader2 className="w-4 h-4 animate-spin" />

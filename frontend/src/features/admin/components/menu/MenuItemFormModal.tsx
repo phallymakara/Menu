@@ -127,7 +127,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 value={form.name_en}
                 onChange={(e) => setForm({ ...form, name_en: e.target.value })}
                 placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាអង់គ្លេស' : 'Enter item name in English'}
-                className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
+                className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
 
@@ -140,7 +140,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 value={form.name_km}
                 onChange={(e) => setForm({ ...form, name_km: e.target.value })}
                 placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាខ្មែរ' : 'Enter item name in Khmer'}
-                className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
+                className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
           </div>
@@ -155,7 +155,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 onChange={(val) => setForm({ ...form, category_id: val })}
                 size="md"
                 className="w-full"
-                triggerClassName="h-10 px-4 rounded-2xl"
+                triggerClassName="h-10 px-4 rounded-full"
                 ariaLabel={language === 'km' ? 'ប្រភេទ' : 'Category'}
                 options={categories.map((c) => ({
                   value: c.id,
@@ -176,7 +176,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 value={form.price_usd || ''}
                 onChange={(e) => setForm({ ...form, price_usd: parseFloat(e.target.value) || 0 })}
                 placeholder="0.00"
-                className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
+                className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
           </div>
@@ -223,7 +223,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               variant="outline"
               size="sm"
               onClick={() => onClose()}
-              className="h-9 px-4 text-xs sm:text-sm font-medium rounded-2xl"
+              className="h-9 px-4 text-xs sm:text-sm font-medium rounded-full"
             >
               {language === 'km' ? 'បោះបង់' : 'Cancel'}
             </Button>
@@ -232,7 +232,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               variant="primary"
               size="sm"
               disabled={isSubmitting}
-              className="h-9 px-5 text-xs sm:text-sm font-medium rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white"
+              className="h-9 px-5 text-xs sm:text-sm font-medium rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {isSubmitting ? (
                 <Loader2 className="w-4 h-4 animate-spin" />

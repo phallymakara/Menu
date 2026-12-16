@@ -427,9 +427,14 @@ async def get_public_table_catalog_endpoint(
                         "id": str(v.id),
                         "name_en": v.name_en,
                         "name_km": v.name_km or v.name_en,
-                        "price_usd": float(v.price) if getattr(v, "price", None) is not None else effective_price,
+                        "price_adjustment": float(v.price_adjustment or 0),
+                        "price_usd": round(effective_price + float(v.price_adjustment or 0), 2),
+                        "is_default": bool(getattr(v, "is_default", False)),
                     }
-                    for v in (it.variants or [])
+                    for v in sorted(
+                        (it.variants or []),
+                        key=lambda x: (getattr(x, "display_order", 0), str(x.id)),
+                    )
                     if getattr(v, "is_active", True)
                 ],
                 "modifier_groups": [

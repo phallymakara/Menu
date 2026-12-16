@@ -50,6 +50,7 @@ import { CategoryFormModal } from '../components/menu/CategoryFormModal'
 import { MenuItemCard } from '../components/menu/MenuItemCard'
 import { MenuItemFormModal } from '../components/menu/MenuItemFormModal'
 import { ModifierGroupsLibraryModal } from '../components/menu/ModifierGroupsLibraryModal'
+import type { AnchorRect } from '../components/staff/StaffMemberDetailModal'
 
 /**
  * Menu catalog admin: categories, items, and Master Brand Catalog editing.
@@ -97,6 +98,7 @@ export const MenuManagementTab: FC = () => {
   // Modals state
   const [isItemModalOpen, setIsItemModalOpen] = useState(false)
   const [isCategoryModalOpen, setIsCategoryModalOpen] = useState(false)
+  const [categoryAnchorRect, setCategoryAnchorRect] = useState<AnchorRect | null>(null)
   const [isModifierLibraryOpen, setIsModifierLibraryOpen] = useState(false)
 
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null)
@@ -259,21 +261,30 @@ export const MenuManagementTab: FC = () => {
   }
 
   // --- Categories ---
-  const openCreateCategoryModal = () => {
+  const toAnchorRect = (el?: HTMLElement | null): AnchorRect | null => {
+    if (!el) return null
+    const rect = el.getBoundingClientRect()
+    return { top: rect.top, bottom: rect.bottom, left: rect.left, right: rect.right }
+  }
+
+  const openCreateCategoryModal = (e?: React.MouseEvent<HTMLElement>) => {
     setEditingCategory(null)
     setCategoryForm(EMPTY_CATEGORY_FORM)
+    setCategoryAnchorRect(toAnchorRect(e?.currentTarget))
     setIsCategoryModalOpen(true)
   }
 
-  const openEditCategoryModal = (category: Category) => {
+  const openEditCategoryModal = (category: Category, e?: React.MouseEvent<HTMLElement>) => {
     setEditingCategory(category)
     setCategoryForm({ name_en: category.name_en, name_km: category.name_km })
+    setCategoryAnchorRect(toAnchorRect(e?.currentTarget))
     setIsCategoryModalOpen(true)
   }
 
   const closeCategoryModal = () => {
     setCategoryForm(EMPTY_CATEGORY_FORM)
     setEditingCategory(null)
+    setCategoryAnchorRect(null)
     setIsCategoryModalOpen(false)
   }
 
@@ -507,7 +518,7 @@ export const MenuManagementTab: FC = () => {
         try {
           await saveItemOptions.mutateAsync({
             itemId: saved.id,
-            options: itemForm.modifier_groups.flatMap((g) => g.options),
+            modifierGroups: itemForm.modifier_groups,
           })
         } catch {
           setErrorMessage(
@@ -627,7 +638,7 @@ export const MenuManagementTab: FC = () => {
           type="button"
           variant="outline"
           size="sm"
-          onClick={openCreateCategoryModal}
+          onClick={(e) => openCreateCategoryModal(e)}
           className="h-8 text-xs font-semibold px-3 py-1 rounded-full border-zinc-300 dark:border-zinc-700 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           <Plus className="w-3 h-3 mr-1" />
@@ -777,12 +788,13 @@ export const MenuManagementTab: FC = () => {
           form={categoryForm}
           setForm={setCategoryForm}
           isSubmitting={isSubmitting}
+          anchorRect={categoryAnchorRect}
           onSubmit={handleSaveCategory}
           onDelete={() => {
             if (editingCategory) handleDeleteCategory(editingCategory.id)
-            setIsCategoryModalOpen(false)
+            closeCategoryModal()
           }}
-          onClose={() => setIsCategoryModalOpen(false)}
+          onClose={closeCategoryModal}
         />
       )}
 

@@ -137,7 +137,7 @@ describe('GuestHeader & MenuItemCard', () => {
     )
 
     const ice50Btn = screen.getByRole('button', { name: '50% Ice' })
-    expect(ice50Btn.className).toContain('rounded-full')
+    expect(ice50Btn.className).toContain('w-full')
     fireEvent.click(ice50Btn)
     expect(ice50Btn.className).toContain('border-emerald-600')
   })

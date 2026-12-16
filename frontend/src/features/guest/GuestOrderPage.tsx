@@ -441,13 +441,21 @@ export const GuestOrderPage: FC = () => {
               spicy_level: i.spicy_level,
               is_popular: i.is_popular,
               is_vegetarian: i.is_vegetarian,
-              variants: (i.variants || []).map((v: any) => ({
-                id: v.id,
-                name_en: v.name_en,
-                name_km: v.name_km,
-                price_usd: Number(v.price ?? v.price_usd ?? v.price_adjustment ?? 0),
-                is_default: v.is_default ?? false,
-              })),
+              variants: (i.variants || []).map((v: any) => {
+                const basePrice = Number(i.base_price ?? i.base_price_usd ?? i.price ?? 0)
+                return {
+                  id: v.id,
+                  name_en: v.name_en,
+                  name_km: v.name_km,
+                  price_usd:
+                    v.price_usd != null
+                      ? Number(v.price_usd)
+                      : v.price != null
+                        ? Number(v.price)
+                        : basePrice + Number(v.price_adjustment ?? 0),
+                  is_default: v.is_default ?? false,
+                }
+              }),
               modifier_groups: i.modifier_groups || [],
             })),
         }))

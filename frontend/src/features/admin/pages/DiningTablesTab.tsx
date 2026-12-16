@@ -46,6 +46,108 @@ import type { DiningZone, DiningTable } from '../types/admin.types'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import { isUuid } from '@/lib/utils'
 
+/** Custom emerald-branded icon for the Regenerate Table QR modal header. */
+const RegenQrBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    {/* QR Finder Frame */}
+    <rect
+      x="3.5"
+      y="3.5"
+      width="7"
+      height="7"
+      rx="1.8"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+    />
+    <rect
+      x="6"
+      y="6"
+      width="2"
+      height="2"
+      rx="0.5"
+      className="fill-emerald-600 dark:fill-emerald-400"
+    />
+    {/* Bottom-Left QR Finder */}
+    <rect
+      x="3.5"
+      y="13.5"
+      width="7"
+      height="7"
+      rx="1.8"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+    />
+    <rect
+      x="6"
+      y="16"
+      width="2"
+      height="2"
+      rx="0.5"
+      className="fill-emerald-600 dark:fill-emerald-400"
+    />
+    {/* Top-Right QR Finder */}
+    <rect
+      x="13.5"
+      y="3.5"
+      width="7"
+      height="7"
+      rx="1.8"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+    />
+    {/* Refresh Arc in Bottom-Right */}
+    <path
+      d="M19.8 16.5a3.3 3.3 0 1 1-1.2-2.6"
+      className="stroke-amber-600 dark:stroke-amber-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+    <path
+      d="M19.8 12.6v2.3h-2.3"
+      className="stroke-amber-600 dark:stroke-amber-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Brand Security Dot */}
+    <circle
+      cx="17"
+      cy="7"
+      r="1.6"
+      className="fill-emerald-500"
+    />
+  </svg>
+)
+
+/** Custom red-branded delete icon for Delete Table and Delete Dining Area popups. */
+const DeleteBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-5 h-5 shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M5.5 7.2h13l-1 12.1a2 2 0 0 1-2 1.8H8.5a2 2 0 0 1-2-1.8L5.5 7.2z"
+      className="fill-red-500/15 stroke-red-600 dark:stroke-red-400"
+      strokeWidth="1.6"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4 7.2h16M9.5 7.2V5a1.5 1.5 0 0 1 1.5-1.5h2A1.5 1.5 0 0 1 14.5 5v2.2M10 11.3v5.4M14 11.3v5.4"
+      className="stroke-red-600 dark:stroke-red-400"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+    <circle
+      cx="18.2"
+      cy="5.8"
+      r="1.8"
+      className="fill-red-500 stroke-white dark:stroke-zinc-900"
+      strokeWidth="1.2"
+    />
+  </svg>
+)
+
 export const DiningTablesTab: FC = () => {
   const { language } = useLanguageStore()
   const queryClient = useQueryClient()
@@ -69,6 +171,7 @@ export const DiningTablesTab: FC = () => {
   const [isZoneModalOpen, setIsZoneModalOpen] = useState(false)
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false)
   const [selectedTableForPrint, setSelectedTableForPrint] = useState<DiningTable | null>(null)
+  const [printAnchorRect, setPrintAnchorRect] = useState<AnchorRect | null>(null)
   const [deleteTableTarget, setDeleteTableTarget] = useState<{
     table: DiningTable
     anchorRect: AnchorRect
@@ -110,6 +213,7 @@ export const DiningTablesTab: FC = () => {
   const [isDownloadingSingleQr, setIsDownloadingSingleQr] = useState(false)
   const [isRegenModalOpen, setIsRegenModalOpen] = useState(false)
   const [tableForRegen, setTableForRegen] = useState<DiningTable | null>(null)
+  const [regenAnchorRect, setRegenAnchorRect] = useState<AnchorRect | null>(null)
   const [isRegenerating, setIsRegenerating] = useState(false)
 
   // Single Table Form State
@@ -608,6 +712,7 @@ export const DiningTablesTab: FC = () => {
       }
       setIsRegenModalOpen(false)
       setTableForRegen(null)
+      setRegenAnchorRect(null)
     } catch {
       alert(language === 'km' ? 'មិនអាចបង្កើតកូដសម្ងាត់ QR ថ្មីបានទេ' : 'Failed to regenerate table QR token')
     } finally {
@@ -668,7 +773,7 @@ export const DiningTablesTab: FC = () => {
           className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           <Plus className="w-3.5 h-3.5 mr-1.5" />
-          {language === 'km' ? '+ តុ' : '+ Add Table'}
+          {language === 'km' ? 'តុ' : 'Add Table'}
         </Button>
 
         <Button
@@ -793,7 +898,14 @@ export const DiningTablesTab: FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect()
+                        setPrintAnchorRect({
+                          top: rect.top,
+                          bottom: rect.bottom,
+                          left: rect.left,
+                          right: rect.right,
+                        })
                         setSelectedTableForPrint(tbl)
                         setIsPrintModalOpen(true)
                       }}
@@ -805,7 +917,14 @@ export const DiningTablesTab: FC = () => {
 
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        const rect = e.currentTarget.getBoundingClientRect()
+                        setRegenAnchorRect({
+                          top: rect.top,
+                          bottom: rect.bottom,
+                          left: rect.left,
+                          right: rect.right,
+                        })
                         setTableForRegen(tbl)
                         setIsRegenModalOpen(true)
                       }}
@@ -1068,7 +1187,7 @@ export const DiningTablesTab: FC = () => {
               className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-3.5 space-y-3 shadow-xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
             >
               <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+                <DeleteBrandIcon />
                 <span className="truncate">
                   {language === 'km'
                     ? `លុបតុ "${deleteTableTarget.table.table_number}"?`
@@ -1126,7 +1245,7 @@ export const DiningTablesTab: FC = () => {
               className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl max-w-sm w-full p-4 space-y-3 shadow-xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
             >
               <div className="flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-                <Trash2 className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0" />
+                <DeleteBrandIcon />
                 <span>{language === 'km' ? 'លុបតំបន់នេះមែនទេ?' : 'Delete this dining area?'}</span>
               </div>
 
@@ -1431,26 +1550,60 @@ export const DiningTablesTab: FC = () => {
       )}
 
       {/* Modal: Single Table QR Stand Print View */}
-      {isPrintModalOpen && selectedTableForPrint && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
-            onClick={() => setIsPrintModalOpen(false)}
-          />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
-                {language === 'km' ? 'បោះពុម្ព QR តុ' : 'Print Table QR Stand'}
-              </h3>
-              <button
-                type="button"
-                onClick={() => setIsPrintModalOpen(false)}
-                aria-label="Close"
-                className="p-2 rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {isPrintModalOpen && selectedTableForPrint && (() => {
+        const anchoredStyle: React.CSSProperties | undefined =
+          printAnchorRect && typeof window !== 'undefined'
+            ? (() => {
+                const margin = 16
+                const gap = 8
+                const vw = window.innerWidth
+                const vh = window.innerHeight
+                const width = Math.min(400, vw - margin * 2)
+                const estimatedHeight = 520
+                const left = Math.max(margin, Math.min(printAnchorRect.right - width, vw - width - margin))
+                const preferredTop =
+                  vh - printAnchorRect.bottom - margin - gap >= estimatedHeight
+                    ? printAnchorRect.bottom + gap
+                    : printAnchorRect.top - margin - gap >= estimatedHeight
+                      ? printAnchorRect.top - estimatedHeight - gap
+                      : vh - Math.min(estimatedHeight, vh - margin * 2) - margin
+                return {
+                  position: 'fixed',
+                  left,
+                  width,
+                  top: Math.max(margin, preferredTop),
+                  maxHeight: vh - margin * 2,
+                  overflowY: 'auto',
+                }
+              })()
+            : undefined
+        const closePrintModal = () => {
+          setIsPrintModalOpen(false)
+          setPrintAnchorRect(null)
+        }
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div
+              className={`fixed inset-0 transition-opacity ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
+              onClick={closePrintModal}
+            />
+            <div
+              style={anchoredStyle}
+              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full max-w-[400px] p-5 sm:p-6 text-center space-y-4 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
+            >
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                <h3 className="text-sm sm:text-base font-bold text-zinc-900 dark:text-zinc-100">
+                  {language === 'km' ? 'បោះពុម្ព QR តុ' : 'Print Table QR Stand'}
+                </h3>
+                <button
+                  type="button"
+                  onClick={closePrintModal}
+                  aria-label="Close"
+                  className="p-2 rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
             {(() => {
               const activeBiz = businesses.find((b: any) => b.id === businessId) || businesses[0]
@@ -1497,14 +1650,6 @@ export const DiningTablesTab: FC = () => {
                     <p className="text-sm sm:text-base uppercase tracking-widest text-emerald-600 font-extrabold mt-1">
                       Scan to Order
                     </p>
-                    <p className="text-xs text-zinc-500 font-medium mt-1">
-                      {selectedTableForPrint.zone_name} • {selectedTableForPrint.capacity} Seats
-                    </p>
-                    {selectedTableForPrint.qr_token && (
-                      <p className="text-[10px] font-mono text-zinc-400 mt-1 truncate">
-                        Token: ...{selectedTableForPrint.qr_token.slice(-8)}
-                      </p>
-                    )}
                   </div>
                 </div>
               )
@@ -1533,7 +1678,14 @@ export const DiningTablesTab: FC = () => {
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => {
+                  onClick={(e) => {
+                    const rect = e.currentTarget.getBoundingClientRect()
+                    setRegenAnchorRect({
+                      top: rect.top,
+                      bottom: rect.bottom,
+                      left: rect.left,
+                      right: rect.right,
+                    })
                     setTableForRegen(selectedTableForPrint)
                     setIsRegenModalOpen(true)
                   }}
@@ -1548,14 +1700,6 @@ export const DiningTablesTab: FC = () => {
               <div className="flex items-center gap-2">
                 <Button
                   type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setIsPrintModalOpen(false)}
-                >
-                  {language === 'km' ? 'បិទ' : 'Close'}
-                </Button>
-                <Button
-                  type="button"
                   variant="primary"
                   size="sm"
                   onClick={() => window.print()}
@@ -1568,67 +1712,78 @@ export const DiningTablesTab: FC = () => {
             </div>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Regenerate Table QR Confirmation (POST /{table_id}/regenerate-qr) */}
-      {isRegenModalOpen && tableForRegen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-          <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
-            onClick={() => setIsRegenModalOpen(false)}
-          />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
-            <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <h2 className="text-base sm:text-lg font-bold text-amber-600 dark:text-amber-400 flex items-center gap-2">
-                <RefreshCw className="w-5 h-5" />
-                <span>{language === 'km' ? 'បង្កើត QR សម្ងាត់ថ្មី' : 'Regenerate Table QR'}</span>
-              </h2>
-              <button
-                type="button"
-                onClick={() => setIsRegenModalOpen(false)}
-                aria-label="Close"
-                className="p-2 rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+      {isRegenModalOpen && tableForRegen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(regenAnchorRect, 360)
+        const closeRegen = () => {
+          setIsRegenModalOpen(false)
+          setRegenAnchorRect(null)
+        }
+        return (
+          <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+            <div
+              className={`fixed inset-0 transition-opacity ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
+              onClick={closeRegen}
+            />
+            <div
+              style={anchoredStyle}
+              className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-5 sm:p-6 space-y-4 shadow-2xl shadow-zinc-900/15 dark:shadow-black/50 modal-dialog-animate z-10"
+            >
+              <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
+                <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2.5">
+                  <RegenQrBrandIcon />
+                  <span>{language === 'km' ? 'បង្កើត QR សម្ងាត់ថ្មី' : 'Regenerate Table QR'}</span>
+                </h2>
+                <button
+                  type="button"
+                  onClick={closeRegen}
+                  aria-label="Close"
+                  className="p-2 rounded-full text-zinc-400 hover:bg-zinc-100 hover:text-zinc-700 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 transition-colors cursor-pointer"
+                >
+                  <X className="w-5 h-5" />
+                </button>
+              </div>
 
-            <div className="space-y-3 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
-              <p>
-                {language === 'km'
-                  ? `តើអ្នកប្រាកដជាចង់បង្កើតកូដសម្ងាត់ QR ថ្មីសម្រាប់តុ ${tableForRegen.table_number} ទេ?`
-                  : `Are you sure you want to regenerate the QR security token for Table ${tableForRegen.table_number}?`}
-              </p>
-              <div className="p-3 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/60 text-amber-800 dark:text-amber-300 text-xs">
-                ⚠️ {language === 'km'
-                  ? 'ស្ទីគ័រ QR ចាស់ដែលបិទលើតុកំពុងប្រើប្រាស់ នឹងឈប់ដំណើរការភ្លាមៗ។ អ្នកនឹងត្រូវបោះពុម្ពស្ទីគ័រ QR ថ្មីនេះដើម្បីបិទលើតុជំនួស។'
-                  : 'The existing printed QR sticker on this table will stop working immediately. You will need to print and place the newly generated QR code.'}
+              <div className="space-y-2.5 text-xs sm:text-sm text-zinc-600 dark:text-zinc-400 leading-relaxed text-left">
+                <p>
+                  {language === 'km'
+                    ? `តើអ្នកប្រាកដជាចង់បង្កើតកូដសម្ងាត់ QR ថ្មីសម្រាប់តុ ${tableForRegen.table_number} ទេ?`
+                    : `Are you sure you want to regenerate the QR security token for Table ${tableForRegen.table_number}?`}
+                </p>
+                <p className="text-amber-700 dark:text-amber-400 text-xs leading-relaxed">
+                  ⚠️ {language === 'km'
+                    ? 'ស្ទីគ័រ QR ចាស់ដែលបិទលើតុកំពុងប្រើប្រាស់ នឹងឈប់ដំណើរការភ្លាមៗ។ អ្នកនឹងត្រូវបោះពុម្ពស្ទីគ័រ QR ថ្មីនេះដើម្បីបិទលើតុជំនួស។'
+                    : 'The existing printed QR sticker on this table will stop working immediately. You will need to print and place the newly generated QR code.'}
+                </p>
+              </div>
+
+              <div className="pt-2 flex items-center justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={closeRegen}
+                >
+                  {language === 'km' ? 'បោះបង់' : 'Cancel'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  disabled={isRegenerating}
+                  onClick={handleConfirmRegenerateQr}
+                  className="bg-amber-600 hover:bg-amber-700 text-white"
+                >
+                  {isRegenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : language === 'km' ? 'បង្កើតកូដថ្មី' : 'Regenerate Now'}
+                </Button>
               </div>
             </div>
-
-            <div className="pt-2 flex items-center justify-end gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                size="sm"
-                onClick={() => setIsRegenModalOpen(false)}
-              >
-                {language === 'km' ? 'បោះបង់' : 'Cancel'}
-              </Button>
-              <Button
-                type="button"
-                variant="primary"
-                size="sm"
-                disabled={isRegenerating}
-                onClick={handleConfirmRegenerateQr}
-                className="bg-amber-600 hover:bg-amber-700 text-white"
-              >
-                {isRegenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : language === 'km' ? 'បង្កើតកូដថ្មី' : 'Regenerate Now'}
-              </Button>
-            </div>
           </div>
-        </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Create Single Table */}
       {isSingleTableModalOpen && (

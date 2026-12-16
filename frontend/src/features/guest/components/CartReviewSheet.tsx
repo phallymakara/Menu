@@ -107,9 +107,9 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
               return (
                 <div
                   key={item.cart_item_id}
-                  className="py-3 first:pt-1 last:pb-1 flex items-center gap-3 text-xs"
+                  className="py-3 first:pt-1 last:pb-1 flex items-center gap-3"
                 >
-                  {/* Product Thumbnail Photo */}
+                  {/* Thumbnail */}
                   <div className="w-12 h-12 rounded-xl bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/60 dark:border-zinc-700/60 overflow-hidden shrink-0 flex items-center justify-center">
                     {imageUrl ? (
                       <img
@@ -124,34 +124,37 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
                     )}
                   </div>
 
-                  {/* Product Details */}
-                  <div className="space-y-0.5 flex-1 min-w-0">
-                    <span className="font-bold text-xs sm:text-sm text-zinc-950 dark:text-zinc-50 truncate block leading-snug">
+                  {/* Details */}
+                  <div className="flex-1 min-w-0 flex flex-col justify-center">
+                    <span className="font-semibold text-sm text-zinc-950 dark:text-zinc-50 truncate leading-tight">
                       {displayName}
                     </span>
-                    {variantName && (
-                      <span className="text-[11px] text-zinc-500 block leading-tight">({variantName})</span>
-                    )}
-                    {item.selected_modifiers.length > 0 && (
-                      <span className="text-[10px] text-zinc-400 block truncate">
-                        + {item.selected_modifiers.map((m) => m.modifier_option_name).join(', ')}
+
+                    {(variantName || item.selected_modifiers.length > 0) && (
+                      <span className="text-[11px] text-zinc-500 dark:text-zinc-400 truncate leading-tight">
+                        {[
+                          variantName,
+                          ...item.selected_modifiers.map((m) => m.modifier_option_name),
+                        ]
+                          .filter(Boolean)
+                          .join(' · ')}
                       </span>
                     )}
+
                     {item.special_instructions && (
-                      <p className="text-[10px] text-amber-600 dark:text-amber-400 italic truncate">
-                        Note: "{item.special_instructions}"
-                      </p>
+                      <span className="text-[10px] text-amber-600 dark:text-amber-400 italic truncate leading-tight">
+                        "{item.special_instructions}"
+                      </span>
                     )}
-                    <div className="flex items-center gap-1.5 pt-0.5">
-                      <CurrencyDisplay
-                        amountUSD={item.unit_price_usd}
-                        className="text-xs font-bold text-emerald-600 dark:text-emerald-400"
-                      />
-                    </div>
+
+                    <CurrencyDisplay
+                      amountUSD={item.unit_price_usd * item.quantity}
+                      className="text-sm font-bold text-emerald-600 dark:text-emerald-400 leading-tight"
+                    />
                   </div>
 
                   {/* Quantity Controls & Remove Action */}
-                  <div className="flex items-center gap-1.5 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0 self-center">
                     <div className="flex items-center rounded-lg border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-800/80 p-0.5 shadow-2xs">
                       <button
                         type="button"
