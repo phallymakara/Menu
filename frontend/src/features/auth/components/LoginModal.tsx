@@ -148,7 +148,7 @@ export const LoginModal: FC<LoginModalProps> = ({ isOpen, onClose }) => {
                   setPassword(e.target.value)
                   if (errorMessage) setErrorMessage(null)
                 }}
-                placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់' : 'Enter password'}
+                placeholder={isKm ? 'ពាក្យសម្ងាត់គណនីរបស់អ្នក' : 'Your account password'}
                 className={`w-full pl-11 pr-11 py-2.5 sm:py-3 rounded-full border ${
                   errorMessage
                     ? 'border-red-500 focus:border-red-500'

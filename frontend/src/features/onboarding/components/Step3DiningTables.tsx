@@ -131,7 +131,7 @@ export const Step3DiningTables: FC = () => {
               type="text"
               value={newAreaNameEn}
               onChange={(e) => setNewAreaNameEn(e.target.value)}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះតំបន់' : 'Enter zone name'}
+              placeholder={language === 'km' ? 'ឧ. Terrace' : 'e.g. Terrace'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>
@@ -144,7 +144,7 @@ export const Step3DiningTables: FC = () => {
               type="text"
               value={newPrefix}
               onChange={(e) => setNewPrefix(e.target.value.toUpperCase())}
-              placeholder="B-"
+              placeholder={language === 'km' ? 'ឧ. T-' : 'e.g. T-'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-mono text-center focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>
@@ -159,6 +159,7 @@ export const Step3DiningTables: FC = () => {
               max={100}
               value={newTablesCount}
               onChange={(e) => setNewTablesCount(Number(e.target.value))}
+              placeholder={language === 'km' ? 'ឧ. 10' : 'e.g. 10'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-center focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>
@@ -173,6 +174,7 @@ export const Step3DiningTables: FC = () => {
               max={50}
               value={newCapacity}
               onChange={(e) => setNewCapacity(Number(e.target.value))}
+              placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-center focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>

@@ -267,7 +267,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       type="text"
                       value={editDraft.name_en}
                       onChange={(e) => setEditDraft({ ...editDraft, name_en: e.target.value })}
-                      placeholder={isKm ? 'បញ្ចូលឈ្មោះទំហំ (អង់គ្លេស)' : 'Enter size name (English)'}
+                      placeholder={isKm ? 'ឧ. Large' : 'e.g. Large'}
                       className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
@@ -280,7 +280,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                       type="text"
                       value={editDraft.name_km}
                       onChange={(e) => setEditDraft({ ...editDraft, name_km: e.target.value })}
-                      placeholder="បញ្ចូលឈ្មោះទំហំជាភាសាខ្មែរ"
+                      placeholder={isKm ? 'ឧ. ធំ' : 'e.g. ធំ'}
                       className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
@@ -299,7 +299,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                           price_adjustment: parseFloat(e.target.value) || 0,
                         })
                       }
-                      placeholder="0.00"
+                      placeholder={isKm ? 'ឧ. 0.50' : 'e.g. 0.50'}
                       className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
                     />
                   </div>
@@ -401,7 +401,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 autoFocus
                 value={draft.name_en}
                 onChange={(e) => setDraft({ ...draft, name_en: e.target.value })}
-                placeholder={isKm ? 'បញ្ចូលឈ្មោះទំហំ (អង់គ្លេស)' : 'Enter size name (English)'}
+                placeholder={isKm ? 'ឧ. Large' : 'e.g. Large'}
                 className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>
@@ -414,7 +414,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 type="text"
                 value={draft.name_km}
                 onChange={(e) => setDraft({ ...draft, name_km: e.target.value })}
-                placeholder="បញ្ចូលឈ្មោះទំហំជាភាសាខ្មែរ"
+                placeholder={isKm ? 'ឧ. ធំ' : 'e.g. ធំ'}
                 className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>
@@ -430,7 +430,7 @@ export const ItemVariantsEditor: FC<ItemVariantsEditorProps> = ({ businessId, it
                 onChange={(e) =>
                   setDraft({ ...draft, price_adjustment: parseFloat(e.target.value) || 0 })
                 }
-                placeholder="0.00"
+                placeholder={isKm ? 'ឧ. 0.50' : 'e.g. 0.50'}
                 className="w-full px-3.5 py-1.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs font-mono outline-none focus:border-zinc-900 dark:focus:border-zinc-100"
               />
             </div>

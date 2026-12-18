@@ -203,7 +203,8 @@ export const GuestOrderPage: FC = () => {
   const effectiveBranchId = routeBranchId || searchParams.get('branch_id')
   const effectiveTableId = tableIdParam
   const effectiveToken = tokenParam || qr_token
-  const isDemo = !effectiveBranchId || effectiveToken?.includes('demo')
+  const isDemo = Boolean(effectiveToken?.startsWith('demo-'))
+  const hasMissingTableParams = !isDemo && (!effectiveBranchId || !effectiveTableId || !effectiveToken)
 
   // State
   const [categories, setCategories] = useState<Category[]>(() => (isDemo ? SAMPLE_CATEGORIES : []))
@@ -266,8 +267,8 @@ export const GuestOrderPage: FC = () => {
   const [demoServiceRequest, setDemoServiceRequest] = useState<GuestServiceRequest | null>(null)
   const [dismissedBannerKey, setDismissedBannerKey] = useState<string | null>(null)
 
-  const isLoading = !isDemo && (isVerifyLoading || isCatalogLoading) && categories.length === 0
-  const verifyError = !isDemo && verifyQueryError
+  const isLoading = !isDemo && !hasMissingTableParams && (isVerifyLoading || isCatalogLoading) && categories.length === 0
+  const verifyError = !isDemo && (hasMissingTableParams || verifyQueryError)
     ? (language === 'km'
         ? 'មិនអាចស្វែងរកតុនេះបានទេ។ សូមទាក់ទងបុគ្គលិកដើម្បីទទួលបាន QR កូដត្រឹមត្រូវ។'
         : 'Could not verify table QR code. Please ask our staff for assistance.')
@@ -1079,10 +1080,11 @@ const toBackendCourseStage = (stage?: CourseStage | string): 'drinks' | 'starter
         isOpen={isPayModalOpen}
         onClose={() => setIsPayModalOpen(false)}
         totalUSD={Number(sessionBillData?.financials?.grand_total_usd) || totalSessionUSD}
-        tableNumber={table?.table_number || '08'}
-        merchantName={table?.bakong_merchant_name || table?.business_name || 'Bistro'}
+        tableNumber={table?.table_number || (isDemo ? '08' : '')}
+        merchantName={table?.bakong_merchant_name || table?.business_name || ''}
         isSettled={isPaymentSettled}
-        onSimulateSettlement={() => setIsPaymentSettled(true)}
+        isDemo={isDemo}
+        onSimulateSettlement={isDemo ? () => setIsPaymentSettled(true) : undefined}
       />
 
       {/* Guest Active Service Request Status Banner */}

@@ -991,7 +991,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះជាភាសាអង់គ្លេស' : 'Enter name in English'}
+                  placeholder={language === 'km' ? 'ឧ. Terrace' : 'e.g. Terrace'}
                   value={zoneForm.name_en}
                   onChange={(e) => {
                     setZoneForm({ ...zoneForm, name_en: e.target.value })
@@ -1014,7 +1014,7 @@ export const DiningTablesTab: FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះជាភាសាខ្មែរ' : 'Enter name in Khmer'}
+                  placeholder={language === 'km' ? 'ឧ. រានហាល' : 'e.g. រានហាល'}
                   value={zoneForm.name_km}
                   onChange={(e) => setZoneForm({ ...zoneForm, name_km: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1030,7 +1030,7 @@ export const DiningTablesTab: FC = () => {
                   step="0.01"
                   min="0"
                   max="999.99"
-                  placeholder="0.00"
+                  placeholder={language === 'km' ? 'ឧ. 0.50' : 'e.g. 0.50'}
                   value={zoneForm.service_charge}
                   onChange={(e) => setZoneForm({ ...zoneForm, service_charge: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1091,7 +1091,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះជាភាសាអង់គ្លេស' : 'Enter name in English'}
+                  placeholder={language === 'km' ? 'ឧ. Terrace' : 'e.g. Terrace'}
                   value={editAreaForm.name_en}
                   onChange={(e) => {
                     setEditAreaForm({ ...editAreaForm, name_en: e.target.value })
@@ -1114,7 +1114,7 @@ export const DiningTablesTab: FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះជាភាសាខ្មែរ' : 'Enter name in Khmer'}
+                  placeholder={language === 'km' ? 'ឧ. រានហាល' : 'e.g. រានហាល'}
                   value={editAreaForm.name_km}
                   onChange={(e) => setEditAreaForm({ ...editAreaForm, name_km: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1130,7 +1130,7 @@ export const DiningTablesTab: FC = () => {
                   step="0.01"
                   min="0"
                   max="999.99"
-                  placeholder="0.00"
+                  placeholder={language === 'km' ? 'ឧ. 0.50' : 'e.g. 0.50'}
                   value={editAreaForm.service_charge}
                   onChange={(e) => setEditAreaForm({ ...editAreaForm, service_charge: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1459,7 +1459,7 @@ export const DiningTablesTab: FC = () => {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     required
-                    placeholder={language === 'km' ? 'បញ្ចូលចំនួនតុ' : 'Enter count'}
+                    placeholder={language === 'km' ? 'ឧ. 10' : 'e.g. 10'}
                     value={batchCount}
                     onKeyDown={(e) => {
                       if (
@@ -1494,7 +1494,7 @@ export const DiningTablesTab: FC = () => {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     required
-                    placeholder={language === 'km' ? 'បញ្ចូលចំនួនកៅអី' : 'Enter capacity'}
+                    placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
                     value={batchCapacity}
                     onKeyDown={(e) => {
                       if (
@@ -1816,7 +1816,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'បញ្ចូលលេខតុ ឬឈ្មោះតុ' : 'Enter table number or label'}
+                  placeholder={language === 'km' ? 'ឧ. T-01' : 'e.g. T-01'}
                   value={singleTableForm.table_number}
                   onChange={(e) => {
                     setSingleTableForm({ ...singleTableForm, table_number: e.target.value })
@@ -1842,6 +1842,7 @@ export const DiningTablesTab: FC = () => {
                   min="1"
                   max="100"
                   required
+                  placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
                   value={singleTableForm.capacity}
                   onChange={(e) => {
                     setSingleTableForm({ ...singleTableForm, capacity: e.target.value })
@@ -1961,6 +1962,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
+                  placeholder={language === 'km' ? 'ឧ. T-01' : 'e.g. T-01'}
                   value={editTableForm.table_number}
                   onChange={(e) => {
                     setEditTableForm({ ...editTableForm, table_number: e.target.value })
@@ -1986,6 +1988,7 @@ export const DiningTablesTab: FC = () => {
                   min="1"
                   max="100"
                   required
+                  placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
                   value={editTableForm.capacity}
                   onChange={(e) => {
                     setEditTableForm({ ...editTableForm, capacity: e.target.value })

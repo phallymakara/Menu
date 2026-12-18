@@ -111,7 +111,7 @@ export const POSSupervisorVoidModal: FC<POSSupervisorVoidModalProps> = ({
               setPin(e.target.value)
               setErrorMsg(null)
             }}
-            placeholder="••••"
+            placeholder={language === 'km' ? 'លេខ PIN ៤ ខ្ទង់' : '4-digit PIN'}
             className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-center font-mono font-bold text-lg tracking-widest outline-none focus:ring-1 focus:ring-red-500 transition-colors"
             autoFocus
           />

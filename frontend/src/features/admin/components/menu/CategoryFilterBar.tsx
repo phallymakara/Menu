@@ -74,7 +74,7 @@ export const CategoryFilterBar: FC<CategoryFilterBarProps> = ({
           type="text"
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          placeholder={isKm ? 'ស្វែងរកមុខម្ហូប...' : 'Search menu...'}
+          placeholder={isKm ? 'ស្វែងរកតាមឈ្មោះមុខម្ហូប…' : 'Search by item name…'}
           className="w-full h-9 pl-10 pr-8 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 placeholder:text-xs leading-normal outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-all shadow-md shadow-zinc-900/10 focus:shadow-lg"
         />
         {searchQuery && (

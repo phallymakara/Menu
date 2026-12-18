@@ -307,3 +307,260 @@ export const GuestExternalLinkBrandIcon: FC<BrandIconProps> = ({ className = 'w-
     />
   </svg>
 )
+
+/** Custom emerald-branded coffee cup icon for coffee & espresso items. */
+export const GuestCoffeeBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M5 9.5h11v5.8a4.2 4.2 0 01-4.2 4.2H9.2A4.2 4.2 0 015 15.3V9.5z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M16 11h1.8a2.2 2.2 0 010 4.4H16"
+      className="stroke-current"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.5 6.8c0-1 .8-1.4.8-2.3M12 6.8c0-1 .8-1.4.8-2.3"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded tea & matcha cup icon with leaf accent. */
+export const GuestTeaBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M5 11h14v3a5.5 5.5 0 01-5.5 5.5h-3A5.5 5.5 0 015 14v-3z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4 19.5h16"
+      className="stroke-current"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+    />
+    <path
+      d="M12 10.5c0-3.2 2-5.5 5-6-0.4 3.1-2.2 5.3-5 6z"
+      className="fill-emerald-500/25 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.65"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12 10.5c-1.8-.8-3-2-3.5-3.8"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded cold drink / smoothie / juice cup with straw. */
+export const GuestColdDrinkBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M6.8 9.5h10.4l-1.2 9.4a1.6 1.6 0 01-1.6 1.4H9.6A1.6 1.6 0 018 18.9L6.8 9.5z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5.5 9.5h13"
+      className="stroke-current"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M12.2 9.5L14 4.2l2.6-.5"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.4 13.8c1.2-.7 2.4-.7 3.6 0s2.4.7 3.6 0"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded bakery & croissant icon. */
+export const GuestBakeryBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M4.5 14.5c0-4.4 3.4-7.5 7.5-7.5s7.5 3.1 7.5 7.5c0 1.8-1.2 3-2.8 3-1.1 0-1.9-.6-2.5-1.3a3.6 3.6 0 01-4.4 0c-.6.7-1.4 1.3-2.5 1.3-1.6 0-2.8-1.2-2.8-3z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M9.5 7.5l-.8 7.5M14.5 7.5l.8 7.5"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded cake slice & dessert icon. */
+export const GuestDessertBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M4.5 12.5L14.5 7c2.8 1.2 4.8 3.2 5 5.5v6a1.5 1.5 0 01-1.5 1.5H6a1.5 1.5 0 01-1.5-1.5v-6z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M4.5 12.5h15M4.5 16h15"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.65"
+      strokeLinecap="round"
+    />
+    <circle
+      cx="14.2"
+      cy="6.3"
+      r="1.8"
+      className="fill-emerald-500/30 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.5"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded ice cream cone icon. */
+export const GuestIceCreamBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M8 11.5h8l-3.2 8.2a.9.9 0 01-1.6 0L8 11.5z"
+      className="stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7.5 11.5a2.3 2.3 0 01-.3-4.3A4.2 4.2 0 0112 4a4.2 4.2 0 014.8 3.2 2.3 2.3 0 01-.3 4.3h-9z"
+      className="fill-emerald-500/18 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded rice & noodle bowl with chopsticks icon. */
+export const GuestBowlBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M4 12h16a8 8 0 01-16 0z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.5 19.5h7"
+      className="stroke-current"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+    <path
+      d="M9 12L17.5 5M12.5 12L20 7.5"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded steaming soup bowl icon. */
+export const GuestSoupBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M4 12.5h16a7.5 7.5 0 01-7.5 7.5h-1A7.5 7.5 0 014 12.5z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.5 9.2c0-1.1.8-1.5.8-2.6M12 9.2c0-1.1.8-1.5.8-2.6M15.5 9.2c0-1.1.8-1.5.8-2.6"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded salad bowl with leafy greens icon. */
+export const GuestSaladBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M4.5 13h15a7.5 7.5 0 01-15 0z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M7 13c-.3-2.6 1.3-4.6 3.5-5 1.2 1.1 1.6 2.9 1.3 5"
+      className="fill-emerald-500/20 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.65"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M12.2 13c-.2-2.7 1.3-5.2 4.2-6 .6 2.5-.2 4.6-2 6"
+      className="fill-emerald-500/20 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.65"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded fries & snacks box icon. */
+export const GuestSnackBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M6.2 11h11.6l-1.1 7.6a1.6 1.6 0 01-1.6 1.4H8.9a1.6 1.6 0 01-1.6-1.4L6.2 11z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M8.5 11V6.2M11 11V4.8M13.5 11V5.5M15.8 11V7"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+    />
+  </svg>
+)
+
+/** Custom emerald-branded beer mug & alcohol icon. */
+export const GuestAlcoholBrandIcon: FC<BrandIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <path
+      d="M6 9.5h9.5v9a1.5 1.5 0 01-1.5 1.5H7.5A1.5 1.5 0 016 18.5v-9z"
+      className="fill-emerald-500/18 stroke-current"
+      strokeWidth="1.75"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M15.5 11.2h2a2 2 0 012 2v1.6a2 2 0 01-2 2h-2"
+      className="stroke-current"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M5.8 9.5a2 2 0 011.2-3.5 2.5 2.5 0 014.4-.5 2.4 2.4 0 014.1 1.2 1.8 1.8 0 01.2 2.8"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)

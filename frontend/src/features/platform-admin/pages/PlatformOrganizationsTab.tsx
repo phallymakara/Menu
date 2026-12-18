@@ -711,7 +711,7 @@ export const PlatformOrganizationsTab: FC = () => {
                 <textarea
                   value={statusReason}
                   onChange={(e) => setStatusReason(e.target.value)}
-                  placeholder={isKm ? 'បញ្ជាក់ពីមូលហេតុនៃការផ្អាក ឬប្តូរស្ថានភាព...' : 'Record administrative rationale for this status update...'}
+                  placeholder={isKm ? 'ឧ. ផ្អាកដោយសារយឺតយ៉ាវការទូទាត់ប្រចាំខែ' : 'e.g. Suspended due to overdue monthly invoice'}
                   rows={2}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 text-sm resize-none"
                 />
@@ -833,7 +833,7 @@ export const PlatformOrganizationsTab: FC = () => {
                 <textarea
                   value={overrideNotes}
                   onChange={(e) => setOverrideNotes(e.target.value)}
-                  placeholder={isKm ? 'មូលហេតុនៃការផ្តល់ជូន ឬប្តូរគម្រោង...' : 'Reason for complimentary upgrade or trial extension...'}
+                  placeholder={isKm ? 'ឧ. ពន្យារពេលសាកល្បង ១៤ ថ្ងៃសម្រាប់ការដាក់ឱ្យប្រើប្រាស់' : 'e.g. 14-day trial extension during onboarding'}
                   rows={2}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 text-sm resize-none"
                 />

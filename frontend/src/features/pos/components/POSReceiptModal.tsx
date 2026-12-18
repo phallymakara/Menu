@@ -27,15 +27,15 @@ export interface POSReceiptModalProps {
 export const POSReceiptModal: FC<POSReceiptModalProps> = ({
   isOpen,
   onClose,
-  tableNumber = 'T-01',
-  branchName = 'Siem Reap Bistro',
+  tableNumber = '',
+  branchName = '',
   totalUSD,
   totalKHR,
   subtotalUSD,
   serviceChargeUSD = 0,
   taxUSD,
   paymentMethod = 'CASH',
-  receiptNumber = 'REC-1048',
+  receiptNumber = '',
   businessId = null,
   branchId = null,
   sessionId = null,
@@ -122,17 +122,17 @@ export const POSReceiptModal: FC<POSReceiptModalProps> = ({
           >
             {/* Header */}
             <div className="text-center space-y-0.5 border-b border-dashed border-zinc-200 dark:border-zinc-800 pb-2">
-              <h4 className="font-bold text-sm tracking-wider uppercase">{branchName}</h4>
-              <p className="text-[11px] text-zinc-500">Siem Reap, Cambodia</p>
-              <p className="text-[10px] text-zinc-400">VAT TIN: K001-9021482</p>
+              {branchName && <h4 className="font-bold text-sm tracking-wider uppercase">{branchName}</h4>}
               <p className="text-[10px] text-zinc-400">{new Date().toLocaleString()}</p>
             </div>
 
             {/* Table & Metadata */}
-            <div className="flex justify-between text-[11px] text-zinc-500 border-b border-dashed border-zinc-200 dark:border-zinc-800 pb-2">
-              <span>Table: {tableNumber}</span>
-              <span>#{receiptNumber}</span>
-            </div>
+            {(tableNumber || receiptNumber) && (
+              <div className="flex justify-between text-[11px] text-zinc-500 border-b border-dashed border-zinc-200 dark:border-zinc-800 pb-2">
+                <span>{tableNumber ? `${isKm ? 'តុ' : 'Table'}: ${tableNumber}` : ''}</span>
+                <span>{receiptNumber ? `#${receiptNumber}` : ''}</span>
+              </div>
+            )}
 
             {/* Totals */}
             <div className="space-y-1 pt-1 text-xs">

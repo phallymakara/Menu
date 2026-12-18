@@ -143,7 +143,7 @@ export const BranchItemOverrideModal: FC<BranchItemOverrideModalProps> = ({
                     min="0"
                     value={customPrice}
                     onChange={(e) => setCustomPrice(e.target.value)}
-                    placeholder="0.00"
+                    placeholder={isKm ? 'ឧ. 2.50' : 'e.g. 2.50'}
                     className="w-full pl-7 pr-3 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>

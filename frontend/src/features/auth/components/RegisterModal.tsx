@@ -258,7 +258,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
                   setPassword(e.target.value)
                   if (fieldErrors.password) setFieldErrors((prev) => ({ ...prev, password: undefined }))
                 }}
-                placeholder={isKm ? 'បញ្ចូលពាក្យសម្ងាត់' : 'Enter password'}
+                placeholder={isKm ? 'យ៉ាងតិច ៨ តួអក្សរ' : 'At least 8 characters'}
                 className={`w-full pl-11 pr-11 py-2 sm:py-2.5 rounded-full border ${
                   fieldErrors.password
                     ? 'border-red-500 focus:border-red-500'
@@ -302,7 +302,7 @@ export const RegisterModal: FC<RegisterModalProps> = ({ isOpen, onClose }) => {
                   setConfirmPassword(e.target.value)
                   if (fieldErrors.confirmPassword) setFieldErrors((prev) => ({ ...prev, confirmPassword: undefined }))
                 }}
-                placeholder={isKm ? 'បញ្ជាក់ពាក្យសម្ងាត់ឡើងវិញ' : 'Confirm your password'}
+                placeholder={isKm ? 'វាយពាក្យសម្ងាត់ម្តងទៀត' : 'Re-enter your password'}
                 className={`w-full pl-11 pr-5 py-2 sm:py-2.5 rounded-full border ${
                   fieldErrors.confirmPassword
                     ? 'border-red-500 focus:border-red-500'

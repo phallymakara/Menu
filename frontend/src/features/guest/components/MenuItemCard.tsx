@@ -1,5 +1,6 @@
 import { useState, type FC } from 'react'
-import { GuestAddToCartBrandIcon, GuestDishBrandIcon } from './GuestBrandIcons'
+import { GuestAddToCartBrandIcon } from './GuestBrandIcons'
+import { ItemFallbackIcon } from '../utils/itemFallbackIcon'
 import { MenuItem, CourseStage } from '../types/guest.types'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -10,9 +11,10 @@ export interface MenuItemCardProps {
   item: MenuItem
   onSelect: (item: MenuItem) => void
   storePreset?: GuestStorePreset
+  categoryName?: string | null
 }
 
-export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect, storePreset }) => {
+export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect, storePreset, categoryName }) => {
   const { language } = useLanguageStore()
   const { items, addItem } = useCartStore()
   const [imgFailed, setImgFailed] = useState(false)
@@ -57,7 +59,7 @@ export const MenuItemCard: FC<MenuItemCardProps> = ({ item, onSelect, storePrese
           />
         ) : (
           <div className={`w-full h-full flex items-center justify-center text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800 ${isSoldOut ? 'grayscale-[30%]' : ''}`}>
-            <GuestDishBrandIcon className="w-8 h-8 opacity-40" />
+            <ItemFallbackIcon item={item} categoryName={categoryName} className="w-8 h-8 opacity-40" />
           </div>
         )}
 

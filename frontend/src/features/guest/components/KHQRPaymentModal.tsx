@@ -14,6 +14,7 @@ export interface KHQRPaymentModalProps {
   merchantName?: string
   tableNumber?: string
   isSettled?: boolean
+  isDemo?: boolean
   onSimulateSettlement?: () => void
 }
 
@@ -21,9 +22,10 @@ export const KHQRPaymentModal: FC<KHQRPaymentModalProps> = ({
   isOpen,
   onClose,
   totalUSD,
-  merchantName = 'Bistro Siem Reap',
-  tableNumber = '08',
+  merchantName = '',
+  tableNumber = '',
   isSettled = false,
+  isDemo = false,
   onSimulateSettlement,
 }) => {
   const { t, language } = useLanguageStore()
@@ -150,7 +152,13 @@ export const KHQRPaymentModal: FC<KHQRPaymentModalProps> = ({
 
             {/* Total Payable Display */}
             <div className="space-y-1">
-              <span className="text-xs text-zinc-500 block">{merchantName} • Table {tableNumber}</span>
+              {(merchantName || tableNumber) && (
+                <span className="text-xs text-zinc-500 block">
+                  {[merchantName, tableNumber ? `${language === 'km' ? 'តុ' : 'Table'} ${tableNumber}` : '']
+                    .filter(Boolean)
+                    .join(' • ')}
+                </span>
+              )}
               <div className="text-3xl font-extrabold text-zinc-950 dark:text-zinc-50 font-mono">
                 {displayAmount}
               </div>
@@ -167,13 +175,15 @@ export const KHQRPaymentModal: FC<KHQRPaymentModalProps> = ({
                 <span>{language === 'km' ? 'បើកកម្មវិធីបាគង (Open Bakong App)' : 'Open in Bakong App'}</span>
               </a>
 
-              {/* Dev Simulation button for instant test */}
-              <button
-                onClick={handleSimulate}
-                className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline pt-1 block mx-auto font-medium"
-              >
-                {language === 'km' ? 'ចុចទីនេះដើម្បីសាកល្បងថាបានបង់ប្រាក់រួច (Demo)' : 'Simulate Successful Payment (Demo)'}
-              </button>
+              {/* Demo-only payment simulation button */}
+              {isDemo && onSimulateSettlement && (
+                <button
+                  onClick={handleSimulate}
+                  className="text-xs text-emerald-600 dark:text-emerald-400 hover:underline pt-1 block mx-auto font-medium"
+                >
+                  {language === 'km' ? 'ចុចទីនេះដើម្បីសាកល្បងថាបានបង់ប្រាក់រួច (Demo)' : 'Simulate Successful Payment (Demo)'}
+                </button>
+              )}
             </div>
           </>
         )}

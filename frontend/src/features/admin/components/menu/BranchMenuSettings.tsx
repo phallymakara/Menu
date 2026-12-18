@@ -448,7 +448,7 @@ export const BranchMenuSettings: FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder={isKm ? 'ស្វែងរកមុខម្ហូប...' : 'Search items...'}
+                  placeholder={isKm ? 'ស្វែងរកតាមឈ្មោះមុខម្ហូប…' : 'Search by item name…'}
                   className="w-full pl-9 pr-3 py-2 text-xs rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-sm"
                 />
               </div>

@@ -768,7 +768,7 @@ export const PlatformPlansTab: FC = () => {
                     value={formCode}
                     disabled={!!editingPlan}
                     onChange={(e) => setFormCode(e.target.value)}
-                    placeholder={isKm ? 'បញ្ចូលកូដសម្គាល់គម្រោង' : 'Enter plan code'}
+                    placeholder={isKm ? 'ឧ. pro_monthly' : 'e.g. pro_monthly'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 disabled:opacity-50"
                   />
@@ -785,7 +785,7 @@ export const PlatformPlansTab: FC = () => {
                     type="text"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    placeholder={isKm ? 'បញ្ចូលឈ្មោះគម្រោង' : 'Enter plan display name'}
+                    placeholder={isKm ? 'ឧ. Pro Plan' : 'e.g. Pro Plan'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -800,7 +800,7 @@ export const PlatformPlansTab: FC = () => {
                 <textarea
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder={isKm ? 'រៀបរាប់អំពីគោលដៅនៃគម្រោងនេះ...' : 'Summary of who this tier is designed for...'}
+                  placeholder={isKm ? 'ឧ. សម្រាប់ហាងកាហ្វេ និងភោជនីយដ្ឋានដែលមានច្រើនសាខា' : 'e.g. For growing cafes and multi-branch restaurants'}
                   rows={2}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 resize-none"
                 />
@@ -818,6 +818,7 @@ export const PlatformPlansTab: FC = () => {
                     min="0"
                     value={formPriceMonthly}
                     onChange={(e) => setFormPriceMonthly(e.target.value)}
+                    placeholder={isKm ? 'ឧ. 19.00' : 'e.g. 19.00'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -833,6 +834,7 @@ export const PlatformPlansTab: FC = () => {
                     min="0"
                     value={formPriceAnnually}
                     onChange={(e) => setFormPriceAnnually(e.target.value)}
+                    placeholder={isKm ? 'ឧ. 190.00' : 'e.g. 190.00'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -849,6 +851,7 @@ export const PlatformPlansTab: FC = () => {
                     type="number"
                     value={formMaxBranches}
                     onChange={(e) => setFormMaxBranches(e.target.value)}
+                    placeholder={isKm ? 'ឧ. 3' : 'e.g. 3'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -862,6 +865,7 @@ export const PlatformPlansTab: FC = () => {
                     type="number"
                     value={formMaxStaff}
                     onChange={(e) => setFormMaxStaff(e.target.value)}
+                    placeholder={isKm ? 'ឧ. 15' : 'e.g. 15'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />

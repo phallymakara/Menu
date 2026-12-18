@@ -136,7 +136,7 @@ export const ItemOptionsEditor: FC<ItemOptionsEditorProps> = ({ modifierGroups, 
               type="text"
               value={groupDraft.name_km}
               onChange={(e) => setGroupDraft({ ...groupDraft, name_km: e.target.value })}
-              placeholder={isKm ? 'ឈ្មោះក្រុម (KM) ឧ. កម្រិតទឹកកក' : 'Group Name (KM)'}
+              placeholder={isKm ? 'ឈ្មោះក្រុម (KM) ឧ. កម្រិតទឹកកក' : 'Group Name (KM), e.g. កម្រិតទឹកកក'}
               className="w-full h-9 px-3.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs sm:text-sm outline-none focus:border-emerald-600"
             />
           </div>
@@ -331,14 +331,14 @@ export const ItemOptionsEditor: FC<ItemOptionsEditorProps> = ({ modifierGroups, 
                         type="text"
                         value={optionDraft.name_en}
                         onChange={(e) => setOptionDraft({ ...optionDraft, name_en: e.target.value })}
-                        placeholder={isKm ? 'ឈ្មោះជម្រើស (EN)' : 'Option name (EN)'}
+                        placeholder={isKm ? 'ជម្រើស (EN) ឧ. Less Ice' : 'Option (EN), e.g. Less Ice'}
                         className="w-full min-w-0 h-9 px-3.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none focus:border-emerald-600"
                       />
                       <input
                         type="text"
                         value={optionDraft.name_km}
                         onChange={(e) => setOptionDraft({ ...optionDraft, name_km: e.target.value })}
-                        placeholder={isKm ? 'ឈ្មោះជម្រើស (KM)' : 'Option name (KM)'}
+                        placeholder={isKm ? 'ជម្រើស (KM) ឧ. ទឹកកកតិច' : 'Option (KM), e.g. ទឹកកកតិច'}
                         className="w-full min-w-0 h-9 px-3.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs outline-none focus:border-emerald-600"
                       />
                     </div>
@@ -353,7 +353,7 @@ export const ItemOptionsEditor: FC<ItemOptionsEditorProps> = ({ modifierGroups, 
                           min="0"
                           value={optionDraft.price_usd}
                           onChange={(e) => setOptionDraft({ ...optionDraft, price_usd: e.target.value })}
-                          placeholder="0.00"
+                          placeholder={isKm ? 'ឧ. 0.50' : 'e.g. 0.50'}
                           className="w-full h-9 pl-6 pr-3 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-xs font-mono text-right outline-none focus:border-emerald-600"
                         />
                       </div>

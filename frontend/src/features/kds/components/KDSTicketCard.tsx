@@ -589,7 +589,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
               type="text"
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
-              placeholder={language === 'km' ? 'បញ្ជាក់មូលហេតុ...' : 'Specify reason...'}
+              placeholder={language === 'km' ? 'ឧ. អស់ទឹកដោះគោស្រស់' : 'e.g. Out of fresh milk'}
               className="w-full mt-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none"
               autoFocus
             />

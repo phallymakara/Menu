@@ -115,7 +115,7 @@ export const LoginPage: FC = () => {
                 setPassword(e.target.value)
                 if (errorMessage) setErrorMessage(null)
               }}
-              placeholder="••••••••"
+              placeholder={language === 'km' ? 'ពាក្យសម្ងាត់គណនីរបស់អ្នក' : 'Your account password'}
               className={`w-full pl-11 pr-11 py-3 rounded-full border ${
                 errorMessage
                   ? 'border-red-500 focus:border-red-500'

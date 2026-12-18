@@ -751,8 +751,8 @@ export const StaffManagementTab: FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
               language === 'km'
-                ? 'ស្វែងរកបុគ្គលិក...'
-                : 'Search staff...'
+                ? 'ស្វែងរកតាមឈ្មោះ អ៊ីមែល ឬលេខទូរស័ព្ទ…'
+                : 'Search by name, email or phone…'
             }
             className="w-full pl-10 pr-4 py-2 text-xs sm:text-sm rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-all shadow-md shadow-zinc-900/10 focus:shadow-lg"
           />
@@ -1078,7 +1078,7 @@ export const StaffManagementTab: FC = () => {
                   type="text"
                   required
                   autoComplete="off"
-                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះពេញ' : 'Enter full name'}
+                  placeholder={language === 'km' ? 'ឧ. សុខ ចាន់ធា' : 'e.g. Sok Chantha'}
                   value={newStaff.full_name}
                   onChange={(e) => {
                     setNewStaff({ ...newStaff, full_name: e.target.value })
@@ -1103,7 +1103,7 @@ export const StaffManagementTab: FC = () => {
                   <input
                     type="text"
                     autoComplete="off"
-                    placeholder={language === 'km' ? 'បញ្ចូលលេខទូរស័ព្ទ' : 'Enter phone number'}
+                    placeholder={language === 'km' ? 'ឧ. 012 345 678' : 'e.g. 012 345 678'}
                     value={newStaff.phone}
                     onChange={(e) => {
                       setNewStaff({ ...newStaff, phone: e.target.value })
@@ -1123,7 +1123,7 @@ export const StaffManagementTab: FC = () => {
                   <input
                     type="email"
                     autoComplete="off"
-                    placeholder={language === 'km' ? 'បញ្ចូលអ៊ីមែល' : 'Enter email'}
+                    placeholder={language === 'km' ? 'ឧ. sokha@example.com' : 'e.g. sokha@example.com'}
                     value={newStaff.email}
                     onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
                     className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all"
@@ -1165,7 +1165,7 @@ export const StaffManagementTab: FC = () => {
                     type="password"
                     maxLength={4}
                     autoComplete="new-password"
-                    placeholder={language === 'km' ? 'បញ្ចូលកូដ PIN' : 'Enter PIN'}
+                    placeholder={language === 'km' ? 'លេខ PIN ៤ ខ្ទង់' : '4-digit PIN'}
                     value={newStaff.pin_code}
                     onChange={(e) => {
                       setNewStaff({ ...newStaff, pin_code: e.target.value.replace(/\D/g, '').slice(0, 4) })
@@ -1191,7 +1191,7 @@ export const StaffManagementTab: FC = () => {
                   <input
                     type="password"
                     autoComplete="new-password"
-                    placeholder={language === 'km' ? 'បញ្ចូលពាក្យសម្ងាត់' : 'Enter password'}
+                    placeholder={language === 'km' ? 'យ៉ាងតិច ៨ តួអក្សរ' : 'At least 8 characters'}
                     value={newStaff.password}
                     required
                     minLength={8}
@@ -1595,7 +1595,7 @@ export const StaffManagementTab: FC = () => {
                     required
                     value={editForm.full_name}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, full_name: e.target.value }))}
-                    placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះពេញ' : 'Enter full name'}
+                    placeholder={language === 'km' ? 'ឧ. សុខ ចាន់ធា' : 'e.g. Sok Chantha'}
                     className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all"
                   />
                 </div>
@@ -1608,7 +1608,7 @@ export const StaffManagementTab: FC = () => {
                     type="text"
                     value={editForm.phone}
                     onChange={(e) => setEditForm((prev) => ({ ...prev, phone: e.target.value }))}
-                    placeholder={language === 'km' ? 'បញ្ចូលលេខទូរស័ព្ទ' : 'Enter phone number'}
+                    placeholder={language === 'km' ? 'ឧ. 012 345 678' : 'e.g. 012 345 678'}
                     className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600 transition-all"
                   />
                 </div>
@@ -1658,7 +1658,7 @@ export const StaffManagementTab: FC = () => {
                           pin_code: e.target.value.replace(/\D/g, '').slice(0, 4),
                         }))
                       }
-                      placeholder={language === 'km' ? '៤ ខ្ទង់' : '4 digits'}
+                      placeholder={language === 'km' ? 'លេខ PIN ៤ ខ្ទង់' : '4-digit PIN'}
                       className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm font-mono tracking-widest focus:outline-none focus:border-emerald-600 transition-all"
                     />
                   </div>
@@ -1774,7 +1774,7 @@ export const StaffManagementTab: FC = () => {
                     setPinInput(e.target.value.replace(/\D/g, '').slice(0, 4))
                     if (pinError) setPinError(null)
                   }}
-                  placeholder="••••"
+                  placeholder={language === 'km' ? 'លេខ PIN ៤ ខ្ទង់' : '4-digit PIN'}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-center text-base font-mono tracking-[0.4em] focus:outline-none focus:border-emerald-600 transition-all"
                 />
               </div>

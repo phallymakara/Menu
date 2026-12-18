@@ -286,7 +286,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                   type="text"
                   value={nameEn}
                   onChange={(e) => setNameEn(e.target.value)}
-                  placeholder={isKm ? 'បញ្ចូលឈ្មោះស្ថានីយផ្ទះបាយ (អង់គ្លេស)' : 'Enter kitchen station name (English)'}
+                  placeholder={isKm ? 'ឧ. Coffee Bar' : 'e.g. Coffee Bar'}
                   className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-400"
                 />
               </div>
@@ -299,7 +299,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder={isKm ? 'បញ្ចូលកូដស្ថានីយ' : 'Enter station code'}
+                  placeholder={isKm ? 'ឧ. BAR' : 'e.g. BAR'}
                   className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-mono uppercase outline-none focus:border-zinc-400"
                 />
               </div>
@@ -313,7 +313,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                 type="text"
                 value={nameKm}
                 onChange={(e) => setNameKm(e.target.value)}
-                placeholder="បញ្ចូលឈ្មោះស្ថានីយផ្ទះបាយជាភាសាខ្មែរ"
+                placeholder={isKm ? 'ឧ. បារកាហ្វេ' : 'e.g. បារកាហ្វេ'}
                 className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-400"
               />
             </div>

@@ -666,7 +666,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     setNewBranchForm({ ...newBranchForm, name_en: val, name_km: val })
                     if (branchErrors.name_en) setBranchErrors((prev) => ({ ...prev, name_en: '' }))
                   }}
-                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះសាខា' : 'Enter branch name'}
+                  placeholder={language === 'km' ? 'ឧ. Dlane Coffee – BKK1' : 'e.g. Dlane Coffee – BKK1'}
                   className={`w-full px-4 py-2.5 rounded-full border bg-white dark:bg-zinc-950 text-sm outline-none transition-colors ${
                     branchErrors.name_en
                       ? 'border-red-500 focus:border-red-500'
@@ -692,7 +692,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     setNewBranchForm({ ...newBranchForm, phone: e.target.value })
                     if (branchErrors.phone) setBranchErrors((prev) => ({ ...prev, phone: '' }))
                   }}
-                  placeholder={language === 'km' ? 'បញ្ចូលលេខទូរស័ព្ទ' : 'Enter phone number'}
+                  placeholder={language === 'km' ? 'ឧ. 012 345 678' : 'e.g. 012 345 678'}
                   className={`w-full px-4 py-2.5 rounded-full border bg-white dark:bg-zinc-950 text-sm outline-none transition-colors ${
                     branchErrors.phone
                       ? 'border-red-500 focus:border-red-500'
@@ -718,7 +718,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     setNewBranchForm({ ...newBranchForm, address: e.target.value })
                     if (branchErrors.address) setBranchErrors((prev) => ({ ...prev, address: '' }))
                   }}
-                  placeholder={language === 'km' ? 'បញ្ចូលអាសយដ្ឋានទីតាំង' : 'Enter physical address'}
+                  placeholder={language === 'km' ? 'ឧ. ផ្លូវ ៥១, បឹងកេងកង១, ភ្នំពេញ' : 'e.g. St. 51, BKK1, Phnom Penh'}
                   className={`w-full px-4 py-2.5 rounded-full border bg-white dark:bg-zinc-950 text-sm outline-none transition-colors ${
                     branchErrors.address
                       ? 'border-red-500 focus:border-red-500'

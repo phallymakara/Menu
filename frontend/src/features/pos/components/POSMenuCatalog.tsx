@@ -1,6 +1,7 @@
 import { useState, useMemo, type FC } from 'react'
 import { Search, Plus, Minus, Send, Trash2, Utensils } from 'lucide-react'
 import { Category, MenuItem, ItemVariant, ModifierOption, CourseStage } from '@/features/guest/types/guest.types'
+import { ItemFallbackIcon } from '@/features/guest/utils/itemFallbackIcon'
 import { POSCartItem, POSTable } from '../types/pos.types'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { Modal } from '@/components/ui/Modal'
@@ -66,17 +67,20 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
       .filter((cat) => cat.items.length > 0)
   }, [categories, activeCategoryId, searchQuery])
 
-  // Map of menu item id to image_url for fast cart lookup
-  const itemImageMap = useMemo(() => {
-    const map = new Map<string, string | null>()
+  // Map of menu item id to image_url and category name for fast cart lookup
+  const { itemImageMap, itemCategoryMap } = useMemo(() => {
+    const imgMap = new Map<string, string | null>()
+    const catMap = new Map<string, string>()
     categories.forEach((cat) => {
+      const catLabel = `${cat.name_en} ${cat.name_km ?? ''}`.trim()
       cat.items.forEach((item) => {
         if (item.id) {
-          map.set(item.id, item.image_url || null)
+          imgMap.set(item.id, item.image_url || null)
+          catMap.set(item.id, catLabel)
         }
       })
     })
-    return map
+    return { itemImageMap: imgMap, itemCategoryMap: catMap }
   }, [categories])
 
   // Open item customizer
@@ -217,7 +221,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={language === 'km' ? 'ស្វែងរកមុខម្ហូប...' : 'Search menu item...'}
+                placeholder={language === 'km' ? 'ស្វែងរកតាមឈ្មោះមុខម្ហូប…' : 'Search by item name…'}
                 className="w-full pl-10 pr-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-all shadow-sm focus:shadow-md"
               />
             </div>
@@ -280,7 +284,11 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                           />
                         ) : (
                           <div className="w-full h-full flex flex-col items-center justify-center text-zinc-400 dark:text-zinc-600 bg-zinc-100 dark:bg-zinc-800/80">
-                            <Utensils className="w-7 h-7 opacity-30" />
+                            <ItemFallbackIcon
+                              item={item}
+                              categoryName={`${cat.name_en} ${cat.name_km ?? ''}`}
+                              className="w-7 h-7 opacity-40"
+                            />
                           </div>
                         )}
 
@@ -431,7 +439,11 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                         loading="lazy"
                       />
                     ) : (
-                      <Utensils className="w-5 h-5 text-zinc-400 opacity-40" />
+                      <ItemFallbackIcon
+                        item={{ name_en: item.item_name_en, name_km: item.item_name_km }}
+                        categoryName={itemCategoryMap.get(item.menu_item_id)}
+                        className="w-5 h-5 text-zinc-400 opacity-40"
+                      />
                     )}
                   </div>
 
@@ -505,7 +517,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
               type="text"
               value={guestNotes}
               onChange={(e) => setGuestNotes(e.target.value)}
-              placeholder={language === 'km' ? 'បញ្ចូលចំណាំតុ...' : 'Enter table notes...'}
+              placeholder={language === 'km' ? 'ឧ. ថ្ងៃកំណើត – សូមយកទៀនមកជាមួយ' : 'e.g. Birthday – bring candle'}
               className="w-full px-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs outline-none transition-colors"
             />
           </div>
@@ -600,7 +612,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                 type="text"
                 value={specialInstructions}
                 onChange={(e) => setSpecialInstructions(e.target.value)}
-                placeholder={language === 'km' ? 'បញ្ចូលចំណាំបន្ថែមលើមុខម្ហូប...' : 'Enter special instructions...'}
+                placeholder={language === 'km' ? 'ឧ. ទឹកកកតិច មិនដាក់ស្ករ' : 'e.g. Less ice, no sugar'}
                 className="w-full px-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs outline-none transition-colors"
               />
             </div>

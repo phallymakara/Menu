@@ -391,7 +391,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
               type="text"
               value={nameEn}
               onChange={(e) => setNameEn(e.target.value)}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះហាង' : 'Enter store name'}
+              placeholder={language === 'km' ? 'ឧ. Dlane Coffee' : 'e.g. Dlane Coffee'}
               className="w-full px-3.5 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-none"
             />
           </div>
@@ -438,7 +438,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
                   setExchangeRate(numericVal)
                   if (currencyErrors.exchangeRate) setCurrencyErrors((prev) => ({ ...prev, exchangeRate: '' }))
                 }}
-                placeholder={language === 'km' ? 'បញ្ចូលអត្រាប្តូរប្រាក់' : 'Enter exchange rate'}
+                placeholder={language === 'km' ? 'ឧ. 4100' : 'e.g. 4100'}
                 className={`w-full px-3.5 py-2 rounded-xl border bg-white dark:bg-zinc-900/50 text-sm font-mono text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none transition-colors shadow-none ${
                   currencyErrors.exchangeRate
                     ? 'border-red-500 focus:border-red-500'
@@ -467,7 +467,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
                   setVatRate(numericVal)
                   if (currencyErrors.vatRate) setCurrencyErrors((prev) => ({ ...prev, vatRate: '' }))
                 }}
-                placeholder={language === 'km' ? 'បញ្ចូលអត្រាពន្ធ VAT (%)' : 'Enter VAT (%)'}
+                placeholder={language === 'km' ? 'ឧ. 10' : 'e.g. 10'}
                 className={`w-full px-3.5 py-2 rounded-xl border bg-white dark:bg-zinc-900/50 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none transition-colors shadow-none ${
                   currencyErrors.vatRate
                     ? 'border-red-500 focus:border-red-500'
@@ -494,7 +494,7 @@ const StoreSettingsForm: FC<{ business: Business }> = ({ business }) => {
                   setServiceChargeRate(numericVal)
                   if (currencyErrors.serviceChargeRate) setCurrencyErrors((prev) => ({ ...prev, serviceChargeRate: '' }))
                 }}
-                placeholder={language === 'km' ? 'បញ្ចូលថ្លៃសេវា (%)' : 'Enter service charge (%)'}
+                placeholder={language === 'km' ? 'ឧ. 5' : 'e.g. 5'}
                 className={`w-full px-3.5 py-2 rounded-xl border bg-white dark:bg-zinc-900/50 text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 outline-none transition-colors shadow-none ${
                   currencyErrors.serviceChargeRate
                     ? 'border-red-500 focus:border-red-500'

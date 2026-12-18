@@ -238,9 +238,11 @@ export const PlatformAdminLayout: FC = () => {
                   <div className="text-xs font-bold text-zinc-900 dark:text-zinc-100 truncate">
                     {user?.full_name || 'Admin'}
                   </div>
-                  <div className="text-[10px] text-zinc-400 truncate">
-                    {user?.email || 'admin@emenu.com'}
-                  </div>
+                  {user?.email && (
+                    <div className="text-[10px] text-zinc-400 truncate">
+                      {user.email}
+                    </div>
+                  )}
                 </div>
                 <LogoutButton
                   align="right"

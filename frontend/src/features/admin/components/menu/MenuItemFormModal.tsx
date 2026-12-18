@@ -126,7 +126,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 required
                 value={form.name_en}
                 onChange={(e) => setForm({ ...form, name_en: e.target.value })}
-                placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាអង់គ្លេស' : 'Enter item name in English'}
+                placeholder={language === 'km' ? 'ឧ. Iced Latte' : 'e.g. Iced Latte'}
                 className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
@@ -139,7 +139,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 type="text"
                 value={form.name_km}
                 onChange={(e) => setForm({ ...form, name_km: e.target.value })}
-                placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាខ្មែរ' : 'Enter item name in Khmer'}
+                placeholder={language === 'km' ? 'ឧ. ឡាតេទឹកកក' : 'e.g. ឡាតេទឹកកក'}
                 className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
@@ -175,7 +175,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 required
                 value={form.price_usd || ''}
                 onChange={(e) => setForm({ ...form, price_usd: parseFloat(e.target.value) || 0 })}
-                placeholder="0.00"
+                placeholder={language === 'km' ? 'ឧ. 2.50' : 'e.g. 2.50'}
                 className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
@@ -189,7 +189,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               rows={2}
               value={form.description_en}
               onChange={(e) => setForm({ ...form, description_en: e.target.value })}
-              placeholder={language === 'km' ? 'បញ្ចូលការពិពណ៌នាមុខម្ហូបជាភាសាអង់គ្លេស...' : 'Enter item description in English...'}
+              placeholder={language === 'km' ? 'ឧ. Double espresso with fresh milk over ice' : 'e.g. Double espresso with fresh milk over ice'}
               className="w-full px-4 py-2.5 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-relaxed resize-none"
             />
           </div>
@@ -202,7 +202,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               rows={2}
               value={form.description_km}
               onChange={(e) => setForm({ ...form, description_km: e.target.value })}
-              placeholder={language === 'km' ? 'បញ្ចូលការពិពណ៌នាមុខម្ហូបជាភាសាខ្មែរ...' : 'Enter item description in Khmer...'}
+              placeholder={language === 'km' ? 'ឧ. កាហ្វេអេសប្រេសសូពីរស៊ុតជាមួយទឹកដោះគោស្រស់ និងទឹកកក' : 'e.g. កាហ្វេអេសប្រេសសូពីរស៊ុតជាមួយទឹកដោះគោស្រស់ និងទឹកកក'}
               className="w-full px-4 py-2.5 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-relaxed resize-none"
             />
           </div>

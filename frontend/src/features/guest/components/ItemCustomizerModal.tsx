@@ -1,5 +1,6 @@
 import { useState, useEffect, type FC } from 'react'
-import { GuestAddBrandIcon, GuestMinusBrandIcon, GuestDishBrandIcon } from './GuestBrandIcons'
+import { GuestAddBrandIcon, GuestMinusBrandIcon } from './GuestBrandIcons'
+import { ItemFallbackIcon } from '../utils/itemFallbackIcon'
 import { MenuItem, ItemVariant, ModifierOption, CourseStage, CartModifierSelection } from '../types/guest.types'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
@@ -14,6 +15,7 @@ export interface ItemCustomizerModalProps {
   isOpen: boolean
   onClose: () => void
   storePreset?: GuestStorePreset
+  categoryName?: string | null
 }
 
 export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
@@ -21,6 +23,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
   isOpen,
   onClose,
   storePreset,
+  categoryName,
 }) => {
   const { t, language } = useLanguageStore()
   const { addItem } = useCartStore()
@@ -137,7 +140,7 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
           {item.image_url ? (
             <img src={item.image_url} alt="" aria-hidden="true" className="w-full h-full object-cover" />
           ) : (
-            <GuestDishBrandIcon className="w-6 h-6 text-zinc-400 opacity-50" />
+            <ItemFallbackIcon item={item} categoryName={categoryName} className="w-6 h-6 text-zinc-400 opacity-50" />
           )}
         </div>
       }
@@ -251,8 +254,8 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
                   ? storePreset.notesPlaceholderKm
                   : storePreset.notesPlaceholderEn
                 : language === 'km'
-                ? 'បញ្ចូលចំណាំបន្ថែមលើមុខម្ហូប...'
-                : 'Enter special instructions...'
+                ? 'ឧ. ទឹកកកតិច មិនដាក់ស្ករ'
+                : 'e.g. Less ice, no sugar'
             }
             className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-base sm:text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors"
           />

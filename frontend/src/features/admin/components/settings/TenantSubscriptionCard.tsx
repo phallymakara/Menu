@@ -160,7 +160,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
             <div className="text-base font-semibold text-zinc-900 dark:text-zinc-100 truncate pt-0.5">
               {subscription.current_period_ends_at
                 ? new Date(subscription.current_period_ends_at).toLocaleDateString()
-                : (isKm ? 'មិនមាន' : 'N/A')}
+                : (isKm ? 'មិនមាន' : 'None')}
             </div>
           </div>
         </div>

@@ -240,7 +240,7 @@ export const CatalogComparisonModal: FC<CatalogComparisonModalProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isKm ? 'ស្វែងរកមុខម្ហូប ឬប្រភេទ...' : 'Filter items or category...'}
+              placeholder={isKm ? 'ស្វែងរកតាមឈ្មោះមុខម្ហូប ឬប្រភេទ…' : 'Search by item name or category…'}
               className="w-full pl-8 pr-3 py-1.5 text-xs rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
             />
           </div>

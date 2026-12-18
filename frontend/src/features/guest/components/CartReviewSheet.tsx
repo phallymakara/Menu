@@ -3,8 +3,8 @@ import { X } from 'lucide-react'
 import {
   GuestRemoveBrandIcon,
   GuestSendOrderBrandIcon,
-  GuestDishBrandIcon,
 } from './GuestBrandIcons'
+import { ItemFallbackIcon } from '../utils/itemFallbackIcon'
 import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 import { Button } from '@/components/ui/Button'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
@@ -20,6 +20,7 @@ export interface CartReviewSheetProps {
   tableNumber?: string
   errorMessage?: string | null
   storePreset?: GuestStorePreset
+  categoryNamesById?: Record<string, string>
 }
 
 export const CartReviewSheet: FC<CartReviewSheetProps> = ({
@@ -30,6 +31,7 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
   tableNumber,
   errorMessage,
   storePreset,
+  categoryNamesById,
 }) => {
   const { language } = useLanguageStore()
   const { items, updateQuantity, removeItem, getTotalUSD } = useCartStore()
@@ -120,7 +122,11 @@ export const CartReviewSheet: FC<CartReviewSheetProps> = ({
                         loading="lazy"
                       />
                     ) : (
-                      <GuestDishBrandIcon className="w-5 h-5 text-zinc-400 opacity-40" />
+                      <ItemFallbackIcon
+                        item={item.menu_item}
+                        categoryName={categoryNamesById?.[item.menu_item.category_id]}
+                        className="w-5 h-5 text-zinc-400 opacity-40"
+                      />
                     )}
                   </div>
 

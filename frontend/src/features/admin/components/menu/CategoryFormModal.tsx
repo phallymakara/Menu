@@ -71,7 +71,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
               required
               value={form.name_en}
               onChange={(e) => setForm({ ...form, name_en: e.target.value })}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះប្រភេទជាភាសាអង់គ្លេស' : 'Enter category name in English'}
+              placeholder={language === 'km' ? 'ឧ. Coffee & Tea' : 'e.g. Coffee & Tea'}
               className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
             />
           </div>
@@ -84,7 +84,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
               type="text"
               value={form.name_km}
               onChange={(e) => setForm({ ...form, name_km: e.target.value })}
-              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះប្រភេទជាភាសាខ្មែរ' : 'Enter category name in Khmer'}
+              placeholder={language === 'km' ? 'ឧ. កាហ្វេ និងតែ' : 'e.g. កាហ្វេ និងតែ'}
               className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
             />
           </div>

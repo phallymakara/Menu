@@ -772,7 +772,7 @@ export const POSPage: FC = () => {
                       type="text"
                       value={menuSearchQuery}
                       onChange={(e) => setMenuSearchQuery(e.target.value)}
-                      placeholder={language === 'km' ? 'ស្វែងរកមុខម្ហូប...' : 'Search menu item...'}
+                      placeholder={language === 'km' ? 'ស្វែងរកតាមឈ្មោះមុខម្ហូប…' : 'Search by item name…'}
                       className="w-full pl-10 pr-8 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-all shadow-sm focus:shadow-md"
                     />
                     {menuSearchQuery && (
