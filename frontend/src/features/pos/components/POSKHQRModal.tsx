@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, type FC } from 'react'
-import { QrCode, RefreshCw, Check, Loader2 } from 'lucide-react'
+import { QrCode, RefreshCw, Check, Loader2 } from '@/components/ui/BrandIcons'
 import { Modal } from '@/components/ui/Modal'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import { useLanguageStore } from '@/stores/useLanguageStore'

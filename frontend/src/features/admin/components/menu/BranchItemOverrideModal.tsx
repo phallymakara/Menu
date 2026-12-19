@@ -1,12 +1,14 @@
 import { useState, type FC, type FormEvent } from 'react'
-import { Loader2, RotateCcw, X } from 'lucide-react'
+import { Loader2, RotateCcw, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import type { BranchMenuItemDisplayResponse } from '../../hooks/useBranchMenuQueries'
+import { getAnchoredModalStyle, type AnchorRect } from '../staff/StaffMemberDetailModal'
 
 interface BranchItemOverrideModalProps {
   item: BranchMenuItemDisplayResponse
   isSubmitting: boolean
+  anchorRect?: AnchorRect | null
   onSubmit: (data: {
     price_override: number | null
     availability_status: 'AVAILABLE' | 'TEMPORARILY_OUT_OF_STOCK' | 'HIDDEN'
@@ -18,6 +20,7 @@ interface BranchItemOverrideModalProps {
 export const BranchItemOverrideModal: FC<BranchItemOverrideModalProps> = ({
   item,
   isSubmitting,
+  anchorRect = null,
   onSubmit,
   onRevertToMaster,
   onClose,
@@ -36,6 +39,15 @@ export const BranchItemOverrideModal: FC<BranchItemOverrideModalProps> = ({
     (item.availability_status as 'AVAILABLE' | 'TEMPORARILY_OUT_OF_STOCK' | 'HIDDEN') || 'AVAILABLE'
   )
   const [error, setError] = useState<string | null>(null)
+  const initialAvailability =
+    (item.availability_status as 'AVAILABLE' | 'TEMPORARILY_OUT_OF_STOCK' | 'HIDDEN') || 'AVAILABLE'
+  const initialCustomPriceStr = hasExistingPriceOverride
+    ? String(item.price_override)
+    : String(item.master_price ?? 0)
+  const isDirty =
+    useCustomPrice !== hasExistingPriceOverride ||
+    (useCustomPrice && (parseFloat(customPrice) || 0) !== (parseFloat(initialCustomPriceStr) || 0)) ||
+    availabilityStatus !== initialAvailability
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault()
@@ -80,10 +92,18 @@ export const BranchItemOverrideModal: FC<BranchItemOverrideModalProps> = ({
     }
   }
 
+  const anchoredStyle = getAnchoredModalStyle(anchorRect, 448)
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-5 z-10 my-auto">
+      <div
+        className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-xs'}`}
+        onClick={onClose}
+      />
+      <div
+        style={anchoredStyle}
+        className={`relative w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-5 shadow-2xl z-10 ${anchoredStyle ? '' : 'max-w-md my-auto'}`}
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div>
@@ -143,7 +163,7 @@ export const BranchItemOverrideModal: FC<BranchItemOverrideModalProps> = ({
                     min="0"
                     value={customPrice}
                     onChange={(e) => setCustomPrice(e.target.value)}
-                    placeholder={isKm ? 'ឧ. 2.50' : 'e.g. 2.50'}
+                    placeholder={isKm ? 'បញ្ចូលតម្លៃពិសេសប្រចាំសាខា (USD)' : 'Enter custom branch price (USD)'}
                     className="w-full pl-7 pr-3 py-2 text-sm font-medium rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
                   />
                 </div>
@@ -226,7 +246,7 @@ export const BranchItemOverrideModal: FC<BranchItemOverrideModalProps> = ({
                 type="submit"
                 variant="primary"
                 size="sm"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !isDirty}
                 className="text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
               >
                 {isSubmitting && <Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" />}

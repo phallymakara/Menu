@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { X, Check, Copy, Link2, Sparkles, Clock } from 'lucide-react'
+import { X, Check, Copy, Link2, Sparkles, Clock } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import type { InviteResponse } from '../../hooks/useStaffQueries'

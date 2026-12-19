@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Plus, Trash2, Users, LayoutGrid } from 'lucide-react'
+import { Plus, Trash2, Users, LayoutGrid } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'
@@ -131,7 +131,7 @@ export const Step3DiningTables: FC = () => {
               type="text"
               value={newAreaNameEn}
               onChange={(e) => setNewAreaNameEn(e.target.value)}
-              placeholder={language === 'km' ? 'ឧ. Terrace' : 'e.g. Terrace'}
+              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះតំបន់អង្គុយ' : 'Enter seating zone name'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>
@@ -144,7 +144,7 @@ export const Step3DiningTables: FC = () => {
               type="text"
               value={newPrefix}
               onChange={(e) => setNewPrefix(e.target.value.toUpperCase())}
-              placeholder={language === 'km' ? 'ឧ. T-' : 'e.g. T-'}
+              placeholder={language === 'km' ? 'បញ្ចូលអក្សរនាំមុខលេខតុ' : 'Enter table number prefix'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm font-mono text-center focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>
@@ -159,7 +159,7 @@ export const Step3DiningTables: FC = () => {
               max={100}
               value={newTablesCount}
               onChange={(e) => setNewTablesCount(Number(e.target.value))}
-              placeholder={language === 'km' ? 'ឧ. 10' : 'e.g. 10'}
+              placeholder={language === 'km' ? 'បញ្ចូលចំនួនតុ' : 'Enter number of tables'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-center focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>
@@ -174,7 +174,7 @@ export const Step3DiningTables: FC = () => {
               max={50}
               value={newCapacity}
               onChange={(e) => setNewCapacity(Number(e.target.value))}
-              placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
+              placeholder={language === 'km' ? 'បញ្ចូលចំនួនកៅអីក្នុងមួយតុ' : 'Enter seats per table'}
               className="w-full px-4 py-2.5 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-sm text-center focus:border-zinc-900 dark:focus:border-zinc-300 outline-none transition-colors"
             />
           </div>

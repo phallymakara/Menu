@@ -1,6 +1,6 @@
 import { useEffect, type FC, ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
-import { ShieldAlert, ArrowLeft, Store } from 'lucide-react'
+import { ShieldAlert, ArrowLeft, Store } from '@/components/ui/BrandIcons'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useCurrentUser } from '@/features/admin/hooks/useStaffQueries'

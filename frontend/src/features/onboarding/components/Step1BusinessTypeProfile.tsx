@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'
 import { BusinessType } from '../types/onboarding.types'

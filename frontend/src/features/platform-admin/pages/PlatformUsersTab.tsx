@@ -20,7 +20,7 @@ import {
   RefreshCw,
   AlertTriangle,
   UserCheck,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { Select } from '@/components/ui/Select'
 import {
   usePlatformUsers,
@@ -33,6 +33,11 @@ import {
   type AdminUserListItem,
 } from '../hooks'
 import { useLanguageStore } from '@/stores/useLanguageStore'
+import {
+  getAnchoredModalStyle,
+  toAnchorRect,
+  type AnchorRect,
+} from '@/features/admin/components/staff/StaffMemberDetailModal'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
@@ -64,8 +69,11 @@ export const PlatformUsersTab: FC = () => {
   // Drawer & Modal States
   const [detailUserId, setDetailUserId] = useState<string | null>(null)
   const [statusModalUser, setStatusModalUser] = useState<AdminUserListItem | null>(null)
+  const [statusAnchorRect, setStatusAnchorRect] = useState<AnchorRect | null>(null)
   const [adminModalUser, setAdminModalUser] = useState<AdminUserListItem | null>(null)
+  const [adminAnchorRect, setAdminAnchorRect] = useState<AnchorRect | null>(null)
   const [passwordModalUser, setPasswordModalUser] = useState<AdminUserListItem | null>(null)
+  const [passwordAnchorRect, setPasswordAnchorRect] = useState<AnchorRect | null>(null)
 
   // Form states for Status Change
   const [newStatus, setNewStatus] = useState<UserStatus>('active')
@@ -114,21 +122,24 @@ export const PlatformUsersTab: FC = () => {
   const resetPasswordMutation = useAdminResetPassword()
 
   // Handlers
-  const handleOpenStatusModal = (u: AdminUserListItem) => {
+  const handleOpenStatusModal = (u: AdminUserListItem, anchorRect?: AnchorRect | null) => {
+    setStatusAnchorRect(anchorRect ?? null)
     setStatusModalUser(u)
     setNewStatus(u.status)
     setStatusReason('')
     setStatusError(null)
   }
 
-  const handleOpenAdminModal = (u: AdminUserListItem) => {
+  const handleOpenAdminModal = (u: AdminUserListItem, anchorRect?: AnchorRect | null) => {
+    setAdminAnchorRect(anchorRect ?? null)
     setAdminModalUser(u)
     setNewAdminVal(!u.is_platform_admin)
     setAdminReason('')
     setAdminError(null)
   }
 
-  const handleOpenPasswordModal = (u: AdminUserListItem) => {
+  const handleOpenPasswordModal = (u: AdminUserListItem, anchorRect?: AnchorRect | null) => {
+    setPasswordAnchorRect(anchorRect ?? null)
     setPasswordModalUser(u)
     setNewPassword(generateSecurePassword())
     setPasswordError(null)
@@ -503,7 +514,7 @@ export const PlatformUsersTab: FC = () => {
                           {/* Toggle Platform Admin Privilege */}
                           <button
                             type="button"
-                            onClick={() => handleOpenAdminModal(user)}
+                            onClick={(e) => handleOpenAdminModal(user, toAnchorRect(e.currentTarget))}
                             title={
                               user.is_platform_admin
                                 ? isKm
@@ -521,7 +532,7 @@ export const PlatformUsersTab: FC = () => {
                           {/* Reset Password */}
                           <button
                             type="button"
-                            onClick={() => handleOpenPasswordModal(user)}
+                            onClick={(e) => handleOpenPasswordModal(user, toAnchorRect(e.currentTarget))}
                             title={isKm ? 'កំណត់ពាក្យសម្ងាត់ឡើងវិញ' : 'Reset Password'}
                             className="p-1.5 rounded-xl text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/40 transition-colors"
                           >
@@ -531,7 +542,7 @@ export const PlatformUsersTab: FC = () => {
                           {/* Change Account Status */}
                           <button
                             type="button"
-                            onClick={() => handleOpenStatusModal(user)}
+                            onClick={(e) => handleOpenStatusModal(user, toAnchorRect(e.currentTarget))}
                             title={isKm ? 'ប្តូរស្ថានភាពគណនី' : 'Change Account Status'}
                             className="p-1.5 rounded-lg text-zinc-500 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
                           >
@@ -737,7 +748,7 @@ export const PlatformUsersTab: FC = () => {
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
                           const listItem: AdminUserListItem = {
                             id: userDetail.id,
                             full_name: userDetail.full_name,
@@ -748,7 +759,7 @@ export const PlatformUsersTab: FC = () => {
                             created_at: userDetail.created_at,
                             updated_at: userDetail.updated_at,
                           }
-                          handleOpenAdminModal(listItem)
+                          handleOpenAdminModal(listItem, toAnchorRect(e.currentTarget))
                         }}
                         className="p-2.5 rounded-2xl border border-[#167e61]/30 bg-[#167e61]/5 text-[#167e61] dark:text-[#22ab84] text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-[#167e61]/10 transition-colors"
                       >
@@ -764,7 +775,7 @@ export const PlatformUsersTab: FC = () => {
 
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
                           const listItem: AdminUserListItem = {
                             id: userDetail.id,
                             full_name: userDetail.full_name,
@@ -775,7 +786,7 @@ export const PlatformUsersTab: FC = () => {
                             created_at: userDetail.created_at,
                             updated_at: userDetail.updated_at,
                           }
-                          handleOpenPasswordModal(listItem)
+                          handleOpenPasswordModal(listItem, toAnchorRect(e.currentTarget))
                         }}
                         className="p-2.5 rounded-xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/60 dark:bg-amber-950/20 text-amber-700 dark:text-amber-300 text-xs font-semibold flex items-center justify-center gap-1.5 hover:bg-amber-100 dark:hover:bg-amber-900/30 transition-colors"
                       >
@@ -794,14 +805,19 @@ export const PlatformUsersTab: FC = () => {
       {/* =========================================================================
           MODAL 1: CHANGE USER STATUS
       ========================================================================== */}
-      {statusModalUser && (
+      {statusModalUser && (() => {
+        const anchoredStyle = getAnchoredModalStyle(statusAnchorRect, 420)
+        return (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={isKm ? 'ប្តូរស្ថានភាពគណនី' : 'Change Account Status'}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className={`fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 animate-in fade-in duration-150 ${anchoredStyle ? 'bg-black/15' : 'bg-black/60 backdrop-blur-sm'}`}
         >
-          <div className="w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-5">
+          <div
+            style={anchoredStyle}
+            className={`w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-5 ${anchoredStyle ? '' : 'max-w-md'}`}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 flex items-center justify-center">
@@ -886,8 +902,8 @@ export const PlatformUsersTab: FC = () => {
                   onChange={(e) => setStatusReason(e.target.value)}
                   placeholder={
                     isKm
-                      ? 'ឧ. ផ្អាកបណ្ដោះអាសន្នតាមសំណើរបស់ម្ចាស់ហាង'
-                      : 'e.g. Suspended per store owner request'
+                      ? 'បញ្ជាក់មូលហេតុនៃការផ្លាស់ប្តូរស្ថានភាពគណនី'
+                      : 'Enter reason for this account status change'
                   }
                   className="w-full px-3 py-2 rounded-2xl text-xs bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 resize-none"
                 />
@@ -903,8 +919,11 @@ export const PlatformUsersTab: FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={updateStatusMutation.isPending}
-                  className="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#167e61] text-white hover:bg-[#12674f] disabled:opacity-50 transition-colors flex items-center gap-1.5 shadow-sm"
+                  disabled={
+                    updateStatusMutation.isPending ||
+                    (newStatus === statusModalUser.status && !statusReason.trim())
+                  }
+                  className="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#167e61] text-white hover:bg-[#12674f] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 shadow-sm"
                 >
                   {updateStatusMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {isKm ? 'រក្សាទុក' : 'Save Changes'}
@@ -913,19 +932,25 @@ export const PlatformUsersTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* =========================================================================
           MODAL 2: TOGGLE SUPER ADMIN PRIVILEGES
       ========================================================================== */}
-      {adminModalUser && (
+      {adminModalUser && (() => {
+        const anchoredStyle = getAnchoredModalStyle(adminAnchorRect, 420)
+        return (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={isKm ? 'កែប្រែសិទ្ធិ Platform Super Admin' : 'Modify Super Admin Role'}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className={`fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 animate-in fade-in duration-150 ${anchoredStyle ? 'bg-black/15' : 'bg-black/60 backdrop-blur-sm'}`}
         >
-          <div className="w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-5">
+          <div
+            style={anchoredStyle}
+            className={`w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-5 ${anchoredStyle ? '' : 'max-w-md'}`}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl bg-[#167e61]/10 text-[#167e61] dark:text-[#22ab84] flex items-center justify-center">
@@ -1000,8 +1025,8 @@ export const PlatformUsersTab: FC = () => {
                   onChange={(e) => setAdminReason(e.target.value)}
                   placeholder={
                     isKm
-                      ? 'ឧ. ចូលរួមក្រុមប្រតិបត្តិការជាន់ខ្ពស់'
-                      : 'e.g. Joined platform operations team'
+                      ? 'បញ្ជាក់មូលហេតុនៃការផ្លាស់ប្តូរសិទ្ធិ'
+                      : 'Enter reason for this privilege change'
                   }
                   className="w-full px-3 py-2 rounded-2xl text-xs bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 resize-none"
                 />
@@ -1019,9 +1044,10 @@ export const PlatformUsersTab: FC = () => {
                   type="submit"
                   disabled={
                     toggleAdminMutation.isPending ||
-                    (currentUser?.id === adminModalUser.id && !newAdminVal)
+                    (currentUser?.id === adminModalUser.id && !newAdminVal) ||
+                    (newAdminVal === adminModalUser.is_platform_admin && !adminReason.trim())
                   }
-                  className="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#167e61] text-white hover:bg-[#12674f] disabled:opacity-50 transition-colors flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 rounded-2xl text-xs font-semibold bg-[#167e61] text-white hover:bg-[#12674f] disabled:opacity-50 disabled:cursor-not-allowed transition-colors flex items-center gap-1.5 shadow-sm"
                 >
                   {toggleAdminMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   {isKm ? 'បញ្ជាក់ការកែប្រែ' : 'Confirm Privilege Change'}
@@ -1030,19 +1056,25 @@ export const PlatformUsersTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* =========================================================================
           MODAL 3: ADMIN PASSWORD RESET
       ========================================================================== */}
-      {passwordModalUser && (
+      {passwordModalUser && (() => {
+        const anchoredStyle = getAnchoredModalStyle(passwordAnchorRect, 420)
+        return (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={isKm ? 'កំណត់ពាក្យសម្ងាត់ថ្មី' : 'Reset User Password'}
-          className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 animate-in fade-in duration-150"
+          className={`fixed inset-0 z-50 overflow-y-auto flex items-center justify-center p-4 animate-in fade-in duration-150 ${anchoredStyle ? 'bg-black/15' : 'bg-black/60 backdrop-blur-sm'}`}
         >
-          <div className="w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-5">
+          <div
+            style={anchoredStyle}
+            className={`w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 shadow-2xl p-6 space-y-5 ${anchoredStyle ? '' : 'max-w-md'}`}
+          >
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200 dark:border-zinc-800">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center">
@@ -1143,7 +1175,8 @@ export const PlatformUsersTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
     </div>
   )
 }

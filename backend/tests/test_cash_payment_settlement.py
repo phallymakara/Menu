@@ -303,7 +303,7 @@ async def test_dine_in_mixed_cash_payment_settlement(payment_setup):
     - Verifies:
       1. Payment transaction created with status COMPLETED.
       2. TableSession status moves to COMPLETED and closed_at is recorded.
-      3. Table status moves to 'dirty_cleaning'.
+      3. Table status moves to 'available'.
       4. Orders marked as SERVED.
       5. Structured audit log recorded.
     """
@@ -350,9 +350,9 @@ async def test_dine_in_mixed_cash_payment_settlement(payment_setup):
         assert sess.status == TableSessionStatus.COMPLETED
         assert sess.closed_at is not None
 
-        # 2. Check Table set to dirty_cleaning
+        # 2. Check Table set to available
         tbl = await session.get(RestaurantTable, payment_setup["table_id"])
-        assert tbl.status == TableStatus.DIRTY_CLEANING
+        assert tbl.status == TableStatus.AVAILABLE
 
         # 3. Check Orders completed
         ord1 = await session.get(Order, payment_setup["order1_id"])

@@ -1,5 +1,5 @@
 import { useState, type FC, type FormEvent } from 'react'
-import { Loader2, Upload, X } from 'lucide-react'
+import { Loader2, Upload, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
@@ -120,7 +120,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 required
                 value={nameEn}
                 onChange={(e) => setNameEn(e.target.value)}
-                placeholder={isKm ? 'ឧ. Iced Latte' : 'e.g. Iced Latte'}
+                placeholder={isKm ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាអង់គ្លេស' : 'Enter item name in English'}
                 className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
@@ -133,7 +133,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 type="text"
                 value={nameKm}
                 onChange={(e) => setNameKm(e.target.value)}
-                placeholder={isKm ? 'ឧ. ឡាតេទឹកកក' : 'e.g. ឡាតេទឹកកក'}
+                placeholder={isKm ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាខ្មែរ' : 'Enter item name in Khmer'}
                 className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
@@ -171,7 +171,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 required
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
-                placeholder={isKm ? 'ឧ. 3.50' : 'e.g. 3.50'}
+                placeholder={isKm ? 'បញ្ចូលតម្លៃជាដុល្លារ (USD)' : 'Enter price in USD'}
                 className="w-full px-3 py-2 text-sm rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500"
               />
             </div>
@@ -218,7 +218,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 rows={2}
                 value={descriptionEn}
                 onChange={(e) => setDescriptionEn(e.target.value)}
-                placeholder={isKm ? 'ឧ. Double espresso with fresh milk over ice' : 'e.g. Double espresso with fresh milk over ice'}
+                placeholder={isKm ? 'បញ្ចូលការពិពណ៌នាមុខម្ហូបជាភាសាអង់គ្លេស' : 'Enter item description in English'}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-none"
               />
             </div>
@@ -230,7 +230,7 @@ export const BranchLocalItemModal: FC<BranchLocalItemModalProps> = ({
                 rows={2}
                 value={descriptionKm}
                 onChange={(e) => setDescriptionKm(e.target.value)}
-                placeholder={isKm ? 'ឧ. កាហ្វេអេសប្រេសសូពីរស៊ុតជាមួយទឹកដោះគោស្រស់ និងទឹកកក' : 'e.g. កាហ្វេអេសប្រេសសូពីរស៊ុតជាមួយទឹកដោះគោស្រស់ និងទឹកកក'}
+                placeholder={isKm ? 'បញ្ចូលការពិពណ៌នាមុខម្ហូបជាភាសាខ្មែរ' : 'Enter item description in Khmer'}
                 className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-1 focus:ring-emerald-500 resize-none"
               />
             </div>

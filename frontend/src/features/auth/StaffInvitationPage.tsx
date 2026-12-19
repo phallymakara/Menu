@@ -1,6 +1,6 @@
 import { useState, type FC, type FormEvent } from 'react'
 import { useParams, Link, useNavigate } from 'react-router-dom'
-import { Lock, Eye, EyeOff, User, CheckCircle2, AlertCircle, ArrowRight, LogIn } from 'lucide-react'
+import { Lock, Eye, EyeOff, User, CheckCircle2, AlertCircle, ArrowRight, LogIn } from '@/components/ui/BrandIcons'
 import { AuthLayout } from './components/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -218,7 +218,7 @@ export const StaffInvitationPage: FC = () => {
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                placeholder={isKm ? 'ឧ. សុខា ចាន់ (ស្រេចចិត្ត)' : 'e.g. Sokha Chan (optional)'}
+                placeholder={isKm ? 'បញ្ចូលឈ្មោះពេញរបស់អ្នក (ស្រេចចិត្ត)' : 'Enter your full name (optional)'}
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-800 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
               />
             </div>

@@ -338,7 +338,7 @@ async def settle_table_session_cash_payment(
     # 7. Update Table Status
     table = table_sess.table
     if table:
-        table.status = TableStatus.DIRTY_CLEANING
+        table.status = TableStatus.AVAILABLE
 
     # 8. Mark All Session Orders as SERVED
     orders_stmt = select(Order).where(Order.table_session_id == table_session_id)
@@ -839,7 +839,7 @@ async def _complete_session_khqr_payment(
     Record a KHQR payment for a locked dine-in session and close the session.
 
     Creates the Payment, links the attempt, closes the session, sets the table
-    to DIRTY_CLEANING, marks the orders SERVED, writes the audit log and
+    to AVAILABLE, marks the orders SERVED, writes the audit log and
     commits. Then broadcasts ``payment.completed`` and notifies Telegram.
     """
     now_utc = datetime.now(timezone.utc)
@@ -868,7 +868,7 @@ async def _complete_session_khqr_payment(
 
     table = table_sess.table
     if table:
-        table.status = TableStatus.DIRTY_CLEANING
+        table.status = TableStatus.AVAILABLE
 
     orders_stmt = select(Order).where(Order.table_session_id == table_session_id)
     orders_res = await session.execute(orders_stmt)
@@ -958,7 +958,7 @@ async def settle_table_session_khqr_payment(
     discount, in its currency. A pending attempt is checked with Bakong (check
     transaction by MD5). Only when Bakong reports the money as received is the
     attempt marked SUCCEEDED and the Payment created with the Bakong transaction
-    hash; the session is then closed as before (table DIRTY_CLEANING, audit log,
+    hash; the session is then closed as before (table AVAILABLE, audit log,
     WebSocket broadcast, Telegram notification).
 
     The session row and then the attempt row are locked (SELECT ... FOR UPDATE)

@@ -4,7 +4,7 @@ import {
   TrendingUp,
   DollarSign,
   ShoppingBag,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'
 import { useSalesOverview, usePaymentBreakdown } from '../hooks/useAnalyticsQueries'

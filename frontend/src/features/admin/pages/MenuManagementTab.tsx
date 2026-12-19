@@ -1,5 +1,5 @@
 import { useEffect, useState, type FC, type FormEvent } from 'react'
-import { Plus } from 'lucide-react'
+import { Plus } from '@/components/ui/BrandIcons'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'

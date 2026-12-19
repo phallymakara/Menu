@@ -11,7 +11,7 @@ import {
   ArrowLeft,
   Check,
   X,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { usePlatformKPIStats } from '../hooks'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { formatUSD } from '@/lib/currency'

@@ -3,7 +3,7 @@ import {
   Building2,
   Clock,
   Pencil,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'
 import { BusinessType, normalizeBusinessType } from '../types/onboarding.types'

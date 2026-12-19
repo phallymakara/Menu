@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type FC } from 'react'
-import { Check, ChevronDown } from 'lucide-react'
+import { Check, ChevronDown } from '@/components/ui/BrandIcons'
 import { cn } from '@/lib/utils'
 import { useAnimatedMount } from '@/hooks/useAnimatedMount'
 

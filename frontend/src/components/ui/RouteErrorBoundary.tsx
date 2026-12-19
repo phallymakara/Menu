@@ -1,6 +1,6 @@
 import { FC } from 'react'
 import { useRouteError, useNavigate } from 'react-router-dom'
-import { AlertCircle, RotateCcw, Home } from 'lucide-react'
+import { AlertCircle, RotateCcw, Home } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 
 export const RouteErrorBoundary: FC = () => {

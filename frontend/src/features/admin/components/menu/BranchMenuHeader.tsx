@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { Building2, GitCompare, RotateCcw, Plus, Layers } from 'lucide-react'
+import { Building2, GitCompare, RotateCcw, Plus, Layers } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'

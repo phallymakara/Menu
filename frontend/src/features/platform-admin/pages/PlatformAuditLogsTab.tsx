@@ -17,7 +17,7 @@ import {
   Monitor,
   Clock,
   RotateCcw,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { Select } from '@/components/ui/Select'
 import {
   usePlatformAuditLogs,
@@ -147,7 +147,7 @@ export const PlatformAuditLogsTab: FC = () => {
                 setActionInput(e.target.value)
                 setPage(1)
               }}
-              placeholder={isKm ? 'ស្វែងរកតាមសកម្មភាព (ឧ. user.suspend)…' : 'Filter by action (e.g. user.suspend)…'}
+              placeholder={isKm ? 'ស្វែងរកតាមឈ្មោះសកម្មភាព…' : 'Filter by action name…'}
               className="w-full pl-9 pr-8 py-2 rounded-2xl text-sm bg-zinc-50 dark:bg-zinc-800/60 border border-zinc-200 dark:border-zinc-700 text-zinc-900 dark:text-zinc-100 placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
             />
             {actionInput && (

@@ -1,6 +1,6 @@
 import { useState, type FC } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import { Menu as MenuIcon, X } from 'lucide-react'
+import { Menu as MenuIcon, X } from '@/components/ui/BrandIcons'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'

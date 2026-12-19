@@ -1,6 +1,6 @@
 import { type FC, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { Utensils } from 'lucide-react'
+import { Utensils } from '@/components/ui/BrandIcons'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
 import { useLanguageStore } from '@/stores/useLanguageStore'

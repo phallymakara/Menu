@@ -1,6 +1,6 @@
 import { useState, type FC, type FormEvent } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react'
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from '@/components/ui/BrandIcons'
 import { AuthLayout } from './components/AuthLayout'
 import { Button } from '@/components/ui/Button'
 import { getApiErrorStatus } from '@/lib/api-error'

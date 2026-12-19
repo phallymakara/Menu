@@ -1,12 +1,13 @@
 import { useEffect, useState, useMemo, useCallback, type FC } from 'react'
 import { Navigate } from 'react-router-dom'
-import { ArrowLeft, Search, X } from 'lucide-react'
+import { ArrowLeft, Search, X } from '@/components/ui/BrandIcons'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useUserRoleAccess } from '@/features/auth/hooks/useUserRoleAccess'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import {
   POSDiningZone,
+  POSPlacedItem,
   POSTable,
 } from './types/pos.types'
 import { POSHeader } from './components/POSHeader'
@@ -123,6 +124,17 @@ export const POSPage: FC = () => {
 
   // Active cashier session - strictly requires PIN each time POS is entered/visited
   const [activeStaff, setActiveStaff] = useState<POSStaffMember | null>(null)
+  const [receiptSnapshot, setReceiptSnapshot] = useState<{
+    items: POSPlacedItem[]
+    subtotalUSD: number
+    serviceChargeUSD: number
+    taxUSD: number
+    totalUSD: number
+    totalKHR: number
+    paymentMethod: string
+    receiptNumber: string
+    tableNumber: string
+  } | null>(null)
   const [isUnlocked, setIsUnlocked] = useState<boolean>(false)
 
   // Ensure lock state is reset on mount and on unmount
@@ -432,7 +444,18 @@ export const POSPage: FC = () => {
     if (!selectedTable) return
 
     playSuccessSound()
-    updateTableStatus(selectedTable.id, 'dirty_cleaning', null)
+    setReceiptSnapshot({
+      items: activeRounds.flatMap((r) => r.items).filter((i) => i.status !== 'VOIDED'),
+      subtotalUSD,
+      serviceChargeUSD,
+      taxUSD,
+      totalUSD,
+      totalKHR,
+      paymentMethod: 'CASH',
+      receiptNumber: `PAY-${Date.now()}`,
+      tableNumber: selectedTable.table_number,
+    })
+    updateTableStatus(selectedTable.id, 'available', null)
     setActiveRounds([])
     closeCashModal()
     openReceiptModal(`PAY-${Date.now()}`)
@@ -642,7 +665,7 @@ export const POSPage: FC = () => {
           fetchPOSData()
         } else if (evt === 'payment_settled' || evt === 'payment.settled' || evt === 'payment.completed') {
           if (data.table_id) {
-            updateTableStatus(data.table_id, 'dirty_cleaning')
+            updateTableStatus(data.table_id, 'available')
           }
           fetchPOSData()
           queryClient.invalidateQueries({ queryKey: ['pos', 'rounds'] })
@@ -837,7 +860,20 @@ export const POSPage: FC = () => {
                   onOpenKHQRModal={openKHQRModal}
                   onOpenVoidModal={openVoidModal}
                   onCancelRound={handleCancelRound}
-                  onPrintPrecheck={() => openReceiptModal('PRECHECK')}
+                  onPrintPrecheck={() => {
+                    setReceiptSnapshot({
+                      items: activeRounds.flatMap((r) => r.items).filter((i) => i.status !== 'VOIDED'),
+                      subtotalUSD,
+                      serviceChargeUSD,
+                      taxUSD,
+                      totalUSD,
+                      totalKHR,
+                      paymentMethod: 'PRECHECK',
+                      receiptNumber: 'PRECHECK',
+                      tableNumber: selectedTable?.table_number || '',
+                    })
+                    openReceiptModal('PRECHECK')
+                  }}
                   onOpenTableActions={() => setIsTableActionsModalOpen(true)}
                   onStartDirectOrder={() => setViewMode('direct_order')}
                 />
@@ -868,8 +904,19 @@ export const POSPage: FC = () => {
         totalUSD={totalUSD}
         onSuccessPayment={() => {
           playSuccessSound()
+          setReceiptSnapshot({
+            items: activeRounds.flatMap((r) => r.items).filter((i) => i.status !== 'VOIDED'),
+            subtotalUSD,
+            serviceChargeUSD,
+            taxUSD,
+            totalUSD,
+            totalKHR,
+            paymentMethod: 'KHQR',
+            receiptNumber: `PAY-${Date.now()}`,
+            tableNumber: selectedTable?.table_number || '',
+          })
           if (selectedTable) {
-            updateTableStatus(selectedTable.id, 'dirty_cleaning', null)
+            updateTableStatus(selectedTable.id, 'available', null)
           }
           setActiveRounds([])
           openReceiptModal(`PAY-${Date.now()}`)
@@ -905,14 +952,20 @@ export const POSPage: FC = () => {
       {/* Dual-Language Thermal Receipt Modal */}
       <POSReceiptModal
         isOpen={isReceiptModalOpen}
-        onClose={closeReceiptModal}
-        tableNumber={selectedTable?.table_number || 'T-01'}
+        onClose={() => {
+          closeReceiptModal()
+          setReceiptSnapshot(null)
+        }}
+        tableNumber={receiptSnapshot?.tableNumber ?? selectedTable?.table_number ?? ''}
         branchName={resolvedStoreName}
-        totalUSD={totalUSD}
-        totalKHR={totalKHR}
-        subtotalUSD={subtotalUSD}
-        serviceChargeUSD={serviceChargeUSD}
-        taxUSD={taxUSD}
+        items={receiptSnapshot?.items ?? activeRounds.flatMap((r) => r.items).filter((i) => i.status !== 'VOIDED')}
+        totalUSD={receiptSnapshot?.totalUSD ?? totalUSD}
+        totalKHR={receiptSnapshot?.totalKHR ?? totalKHR}
+        subtotalUSD={receiptSnapshot?.subtotalUSD ?? subtotalUSD}
+        serviceChargeUSD={receiptSnapshot?.serviceChargeUSD ?? serviceChargeUSD}
+        taxUSD={receiptSnapshot?.taxUSD ?? taxUSD}
+        paymentMethod={receiptSnapshot?.paymentMethod ?? 'CASH'}
+        receiptNumber={receiptSnapshot?.receiptNumber ?? ''}
         businessId={tenantBizId}
         branchId={tenantBranchId}
         sessionId={selectedTable?.session_id}

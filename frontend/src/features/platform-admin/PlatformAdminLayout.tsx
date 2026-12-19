@@ -10,7 +10,7 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { PlatformAdminGuard } from './components/PlatformAdminGuard'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'

@@ -1,6 +1,6 @@
 import { useState, useEffect, type FC, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Mail, Lock, Eye, EyeOff, X } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff, X } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthModalStore } from '@/stores/useAuthModalStore'

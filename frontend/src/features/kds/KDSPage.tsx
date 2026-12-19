@@ -1,6 +1,6 @@
 import { useEffect, useState, useMemo, useCallback, type FC } from 'react'
 import { Navigate } from 'react-router-dom'
-import { AlertCircle } from 'lucide-react'
+import { AlertCircle } from '@/components/ui/BrandIcons'
 import { useQueryClient } from '@tanstack/react-query'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
 import { useUserRoleAccess } from '@/features/auth/hooks/useUserRoleAccess'

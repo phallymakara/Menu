@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Check, CheckCircle2, ArrowRight, Loader2, X } from 'lucide-react'
+import { Check, CheckCircle2, ArrowRight, Loader2, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -68,9 +68,9 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
   const isTrial = subscription.status === 'trial'
 
   return (
-    <div className="rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 overflow-hidden shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
+    <div className="bg-white dark:bg-zinc-950 overflow-hidden shadow-none">
       {/* Card Header */}
-      <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/50 dark:bg-zinc-900/40 flex items-center justify-between gap-3 flex-wrap">
+      <div className="px-5 py-3.5 sm:px-6 sm:py-4 border-b border-zinc-100 dark:border-zinc-800/80 bg-zinc-50/40 dark:bg-zinc-900/30 flex items-center justify-between gap-3 flex-wrap">
         <div>
           <div className="flex items-center gap-2">
             <h3 className="font-semibold text-sm sm:text-base text-zinc-950 dark:text-zinc-50">
@@ -81,7 +81,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
                 subscription.status === 'active'
                   ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-400'
                   : isTrial
-                  ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/40 dark:text-amber-400'
+                  ? 'bg-amber-500 text-white'
                   : 'bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-zinc-300'
               }`}
             >
@@ -98,7 +98,7 @@ export const TenantSubscriptionCard: FC<TenantSubscriptionCardProps> = ({ orgId 
           variant="outline"
           size="sm"
           onClick={handleOpenPlanModal}
-          className="rounded-xl text-xs font-medium px-4 py-1.5 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 shadow-md shadow-zinc-900/10 hover:shadow-lg transition-all"
+          className="rounded-full text-xs font-medium px-4 py-1.5 border-zinc-200 dark:border-zinc-800 hover:bg-zinc-50 dark:hover:bg-zinc-800 text-zinc-800 dark:text-zinc-200 shadow-none transition-all"
         >
           {isKm ? 'ប្តូរគម្រោង (Change Plan)' : 'Change Plan'}
         </Button>

@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Badge } from '@/components/ui/Badge'

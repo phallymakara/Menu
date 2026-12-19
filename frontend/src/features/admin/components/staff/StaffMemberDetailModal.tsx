@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { X, Building, Mail, Phone, Key, CheckCircle } from 'lucide-react'
+import { X, Building, Mail, Phone, Key, CheckCircle } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useStaffMemberDetail } from '../../hooks/useStaffQueries'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
@@ -12,9 +12,23 @@ export interface AnchorRect {
   right: number
 }
 
+export function toAnchorRect(target: EventTarget | null): AnchorRect | null {
+  if (!target || !(target instanceof Element)) return null
+  const r = target.getBoundingClientRect()
+  return { top: r.top, bottom: r.bottom, left: r.left, right: r.right }
+}
+
+export interface AnchoredModalOptions {
+  /** Allow inner scrolling for medium/large modals (default: false for small popups). */
+  allowScroll?: boolean
+  /** Preferred height hint used to choose whether to open below or above the trigger. */
+  estimatedHeight?: number
+}
+
 export function getAnchoredModalStyle(
   anchorRect: AnchorRect | null | undefined,
-  maxWidth = 480
+  maxWidth = 480,
+  options?: AnchoredModalOptions
 ): React.CSSProperties | undefined {
   if (!anchorRect || typeof window === 'undefined') return undefined
 
@@ -27,14 +41,43 @@ export function getAnchoredModalStyle(
 
   const spaceBelow = vh - anchorRect.bottom - margin - gap
   const spaceAbove = anchorRect.top - margin - gap
+  const allowScroll = options?.allowScroll ?? false
+  const estimatedHeight = options?.estimatedHeight ?? (maxWidth <= 448 ? 320 : 460)
 
-  if (spaceBelow < 380 && spaceAbove > spaceBelow) {
+  if (!allowScroll) {
+    // Small popups render at their full natural height without an inner scrollbar.
+    if (spaceBelow >= estimatedHeight) {
+      return {
+        position: 'fixed',
+        left,
+        width,
+        top: Math.max(margin, anchorRect.bottom + gap),
+      }
+    }
+    if (spaceAbove >= estimatedHeight || spaceAbove > spaceBelow) {
+      return {
+        position: 'fixed',
+        left,
+        width,
+        bottom: Math.max(margin, vh - anchorRect.top + gap),
+      }
+    }
+    return {
+      position: 'fixed',
+      left,
+      width,
+      top: Math.max(margin, Math.min(anchorRect.bottom + gap, vh - estimatedHeight - margin)),
+    }
+  }
+
+  // Medium / large modals allow vertical scrolling within viewport bounds.
+  if (spaceBelow < estimatedHeight && spaceAbove > spaceBelow) {
     return {
       position: 'fixed',
       left,
       width,
       bottom: vh - anchorRect.top + gap,
-      maxHeight: Math.max(220, spaceAbove),
+      maxHeight: Math.max(280, Math.min(spaceAbove, vh - margin * 2)),
       overflowY: 'auto',
     }
   }
@@ -44,7 +87,7 @@ export function getAnchoredModalStyle(
     left,
     width,
     top: Math.max(margin, anchorRect.bottom + gap),
-    maxHeight: Math.max(220, spaceBelow),
+    maxHeight: Math.max(280, Math.min(spaceBelow, vh - margin * 2)),
     overflowY: 'auto',
   }
 }
@@ -126,7 +169,7 @@ export const StaffMemberDetailModal: FC<StaffMemberDetailModalProps> = ({
   const isKm = language === 'km'
 
   const { data: member, isLoading, error } = useStaffMemberDetail(orgId, memberId)
-  const anchoredStyle = getAnchoredModalStyle(anchorRect, 480)
+  const anchoredStyle = getAnchoredModalStyle(anchorRect, 480, { allowScroll: true })
 
   if (!memberId) return null
 

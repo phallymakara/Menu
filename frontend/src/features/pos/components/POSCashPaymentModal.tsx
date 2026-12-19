@@ -1,8 +1,34 @@
 import { useState, useMemo, type FC } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/ui/BrandIcons'
 import { Modal } from '@/components/ui/Modal'
+import { Button } from '@/components/ui/Button'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { calculateCashChange, roundToNearest100Riel } from '../stores/usePOSStore'
+
+const CashSettlementBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    <rect
+      x="2.8"
+      y="6"
+      width="18.4"
+      height="12"
+      rx="2.6"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.6"
+    />
+    <circle
+      cx="12"
+      cy="12"
+      r="2.8"
+      className="fill-emerald-500/20 stroke-emerald-700 dark:stroke-emerald-300"
+      strokeWidth="1.5"
+    />
+    <circle cx="6.2" cy="12" r="1" className="fill-amber-500" />
+    <circle cx="17.8" cy="12" r="1" className="fill-amber-500" />
+  </svg>
+)
 
 export interface POSCashPaymentModalProps {
   isOpen: boolean
@@ -29,6 +55,7 @@ export const POSCashPaymentModal: FC<POSCashPaymentModalProps> = ({
   isSubmitting = false,
 }) => {
   const { language } = useLanguageStore()
+  const isKm = language === 'km'
 
   const [tenderedUSDStr, setTenderedUSDStr] = useState<string>('')
   const [tenderedKHRStr, setTenderedKHRStr] = useState<string>('')
@@ -44,6 +71,9 @@ export const POSCashPaymentModal: FC<POSCashPaymentModalProps> = ({
   const changeResult = useMemo(() => {
     return calculateCashChange(totalUSD, exchangeRate, tenderedUSD, tenderedKHR, preference)
   }, [totalUSD, exchangeRate, tenderedUSD, tenderedKHR, preference])
+
+  const hasTendered = tenderedUSD > 0 || tenderedKHR > 0
+  const remainingUSD = Math.max(0, totalUSD - changeResult.total_tendered_usd)
 
   // Quick Preset Actions
   const handleQuickTenderUSD = (amount: number) => {
@@ -67,7 +97,7 @@ export const POSCashPaymentModal: FC<POSCashPaymentModalProps> = ({
   const handleSettle = async () => {
     if (!changeResult.is_exact_or_sufficient) {
       setErrorMsg(
-        language === 'km'
+        isKm
           ? 'ចំនួនទឹកប្រាក់ដែលទទួលបានមិនទាន់គ្រប់គ្រាន់ទេ។'
           : 'Total tendered cash is less than the bill total.'
       )
@@ -84,148 +114,165 @@ export const POSCashPaymentModal: FC<POSCashPaymentModalProps> = ({
       onClose()
     } catch {
       setErrorMsg(
-        language === 'km' ? 'មិនអាចទូទាត់ប្រាក់បានទេ។ សូមព្យាយាមម្តងទៀត។' : 'Failed to settle payment.'
+        isKm ? 'មិនអាចទូទាត់ប្រាក់បានទេ។ សូមព្យាយាមម្តងទៀត។' : 'Failed to settle payment.'
       )
     }
   }
+
+  const usdPresets = [10, 20, 50, 100]
+  const khrPresets = [50000, 100000]
+  const isExactSelected =
+    tenderedKHR === 0 && Math.abs(tenderedUSD - totalUSD) < 0.005 && tenderedUSDStr !== ''
 
   return (
     <Modal
       isOpen={isOpen}
       onClose={onClose}
-      title={language === 'km' ? `គិតប្រាក់សុទ្ធ (100៛) — តុ ${tableNumber}` : `Cash Settlement (100៛) — Table ${tableNumber}`}
-      description={language === 'km' ? 'ប្រព័ន្ធគណនាប្រាក់អាប់ដោយស្វ័យប្រវត្តិតាមស្តង់ដារធនាគារជាតិ' : 'Automatic 100-Riel change calculation'}
+      headerIcon={<CashSettlementBrandIcon />}
+      title={
+        isKm ? `សាច់ប្រាក់ — តុ ${tableNumber}` : `Cash — Table ${tableNumber}`
+      }
+      size="md"
       isBottomSheet={true}
     >
-      <div className="space-y-4 pb-2">
+      <div className="space-y-6 py-2">
         {/* 1. Grand Total Display */}
-        <div className="p-3.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 flex items-center justify-between">
+        <div className="pb-4 border-b border-zinc-100 dark:border-zinc-800 flex items-center justify-between gap-3">
           <div>
-            <span className="text-xs text-zinc-500 block leading-tight">
-              {language === 'km' ? 'ទឹកប្រាក់ត្រូវទូទាត់' : 'Grand Total Due'}:
+            <span className="text-xs font-medium text-zinc-500 dark:text-zinc-400 block">
+              {isKm ? 'ទឹកប្រាក់ត្រូវទូទាត់' : 'Grand Total Due'}
             </span>
-            <div className="text-2xl font-extrabold text-zinc-950 dark:text-zinc-50 font-mono">
+            <div className="text-2xl font-bold text-zinc-950 dark:text-zinc-50 tabular-nums leading-tight mt-0.5">
               ${totalUSD.toFixed(2)}
             </div>
           </div>
           <div className="text-right">
-            <span className="text-xs text-zinc-500 font-mono">@ {exchangeRate.toLocaleString()} ៛/USD</span>
-            <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 font-mono">
+            <span className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400 tabular-nums block">
+              @ {exchangeRate.toLocaleString()} ៛/USD
+            </span>
+            <div className="text-base font-bold text-emerald-600 dark:text-emerald-400 tabular-nums mt-0.5">
               {totalKHR.toLocaleString()} ៛
             </div>
           </div>
         </div>
 
         {/* 2. Quick Tender Buttons */}
-        <div className="space-y-1.5">
+        <div className="space-y-2">
           <span className="text-xs font-semibold text-zinc-700 dark:text-zinc-300 block">
-            {language === 'km' ? 'ជ្រើសរើសលឿន (Quick Tender)' : 'Quick Tender'}:
+            {isKm ? 'ជ្រើសរើសទឹកប្រាក់រហ័ស' : 'Quick Tender'}
           </span>
-          <div className="flex flex-wrap gap-1.5 text-xs font-mono font-semibold">
+          <div className="flex flex-wrap gap-1.5 text-xs font-semibold tabular-nums">
             <button
+              type="button"
               onClick={handleExactCash}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-300 dark:border-zinc-700 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
+              className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                isExactSelected
+                  ? 'border-emerald-600 bg-emerald-600 text-white'
+                  : 'border-zinc-200 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-800 dark:text-zinc-200 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+              }`}
             >
-              Exact (${totalUSD.toFixed(2)})
+              {isKm ? `គ្រប់ ($${totalUSD.toFixed(2)})` : `Exact ($${totalUSD.toFixed(2)})`}
             </button>
-            <button
-              onClick={() => handleQuickTenderUSD(10)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              $10
-            </button>
-            <button
-              onClick={() => handleQuickTenderUSD(20)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              $20
-            </button>
-            <button
-              onClick={() => handleQuickTenderUSD(50)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              $50
-            </button>
-            <button
-              onClick={() => handleQuickTenderUSD(100)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              $100
-            </button>
-            <button
-              onClick={() => handleQuickTenderKHR(50000)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              50,000 ៛
-            </button>
-            <button
-              onClick={() => handleQuickTenderKHR(100000)}
-              className="px-2.5 py-1.5 rounded-lg border border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-800 transition-colors"
-            >
-              100,000 ៛
-            </button>
+            {usdPresets.map((amount) => {
+              const active = tenderedKHR === 0 && tenderedUSD === amount
+              return (
+                <button
+                  key={`usd-${amount}`}
+                  type="button"
+                  onClick={() => handleQuickTenderUSD(amount)}
+                  className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                    active
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  ${amount}
+                </button>
+              )
+            })}
+            {khrPresets.map((amount) => {
+              const active = tenderedUSD === 0 && tenderedKHR === amount
+              return (
+                <button
+                  key={`khr-${amount}`}
+                  type="button"
+                  onClick={() => handleQuickTenderKHR(amount)}
+                  className={`px-3 py-1.5 rounded-full border transition-colors cursor-pointer ${
+                    active
+                      ? 'border-emerald-600 bg-emerald-600 text-white'
+                      : 'border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-700 dark:text-zinc-300 hover:bg-zinc-100 dark:hover:bg-zinc-800'
+                  }`}
+                >
+                  {amount.toLocaleString()} ៛
+                </button>
+              )
+            })}
           </div>
         </div>
 
         {/* 3. Dual-Currency Tendered Inputs */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-              USD Received ($)
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block px-1">
+              {isKm ? 'ទទួលជាដុល្លារ (USD)' : 'USD Received ($)'}
             </label>
             <input
               type="number"
               step="0.01"
+              min="0"
               value={tenderedUSDStr}
               onChange={(e) => {
                 setTenderedUSDStr(e.target.value)
                 setErrorMsg(null)
               }}
-              placeholder={language === 'km' ? 'ឧ. 20.00' : 'e.g. 20.00'}
-              className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm font-mono font-bold outline-none focus:ring-1 focus:ring-emerald-500 transition-colors"
+              placeholder={isKm ? 'ចំនួនទឹកប្រាក់ទទួល (USD)' : 'Amount received (USD)'}
+              className="w-full h-10 px-4 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:font-normal placeholder:text-zinc-400 outline-none focus:border-emerald-600 transition-colors"
             />
           </div>
 
-          <div className="space-y-1">
-            <label className="text-xs font-semibold text-zinc-800 dark:text-zinc-200">
-              KHR Received (៛)
+          <div className="space-y-1.5">
+            <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300 block px-1">
+              {isKm ? 'ទទួលជារៀល (KHR)' : 'KHR Received (៛)'}
             </label>
             <input
               type="number"
               step="100"
+              min="0"
               value={tenderedKHRStr}
               onChange={(e) => {
                 setTenderedKHRStr(e.target.value)
                 setErrorMsg(null)
               }}
-              placeholder={language === 'km' ? 'ឧ. 40000' : 'e.g. 40000'}
-              className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-sm font-mono font-bold outline-none focus:ring-1 focus:ring-emerald-500 transition-colors"
+              placeholder={isKm ? 'ចំនួនទឹកប្រាក់ទទួល (KHR)' : 'Amount received (KHR)'}
+              className="w-full h-10 px-4 rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900/50 text-sm font-semibold tabular-nums text-zinc-900 dark:text-zinc-100 placeholder:font-normal placeholder:text-zinc-400 outline-none focus:border-emerald-600 transition-colors"
             />
           </div>
         </div>
 
         {/* 4. Change Currency Preference */}
-        <div className="flex items-center justify-between pt-1">
-          <span className="text-xs text-zinc-500">
-            {language === 'km' ? 'រូបិយប័ណ្ណប្រាក់អាប់' : 'Change Preference'}:
+        <div className="flex items-center justify-between gap-3 pt-0.5">
+          <span className="text-xs font-medium text-zinc-600 dark:text-zinc-400">
+            {isKm ? 'រូបិយប័ណ្ណប្រាក់អាប់' : 'Change Preference'}
           </span>
-          <div className="inline-flex rounded-lg p-0.5 bg-zinc-100 dark:bg-zinc-800 text-xs font-semibold">
+          <div className="inline-flex rounded-full p-0.5 bg-zinc-100 dark:bg-zinc-800 border border-zinc-200/70 dark:border-zinc-700/70 text-xs font-semibold">
             <button
+              type="button"
               onClick={() => setPreference('khr')}
-              className={`px-2.5 py-1 rounded-md transition-colors ${
+              className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
                 preference === 'khr'
-                  ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 font-bold'
-                  : 'text-zinc-500'
+                  ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400'
+                  : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
               KHR (៛)
             </button>
             <button
+              type="button"
               onClick={() => setPreference('usd')}
-              className={`px-2.5 py-1 rounded-md transition-colors ${
+              className={`px-3 py-1 rounded-full transition-colors cursor-pointer ${
                 preference === 'usd'
-                  ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400 font-bold'
-                  : 'text-zinc-500'
+                  ? 'bg-white dark:bg-zinc-900 text-emerald-600 dark:text-emerald-400'
+                  : 'text-zinc-500 hover:text-zinc-800 dark:hover:text-zinc-200'
               }`}
             >
               USD ($)
@@ -234,19 +281,28 @@ export const POSCashPaymentModal: FC<POSCashPaymentModalProps> = ({
         </div>
 
         {/* 5. Change Output Summary */}
-        <div className="p-3 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-zinc-50/70 dark:bg-zinc-900/70 space-y-1 text-xs font-mono">
-          <div className="flex justify-between text-zinc-500">
-            <span>{language === 'km' ? 'ប្រាក់ទទួលសរុប' : 'Total Tendered'}:</span>
-            <span className="font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="pt-4 border-t border-zinc-100 dark:border-zinc-800 space-y-2.5 text-xs">
+          <div className="flex justify-between items-center text-zinc-500 dark:text-zinc-400">
+            <span>{isKm ? 'ប្រាក់ទទួលសរុប' : 'Total Tendered'}</span>
+            <span className="font-semibold tabular-nums text-zinc-900 dark:text-zinc-100">
               ${changeResult.total_tendered_usd.toFixed(2)}
             </span>
           </div>
 
-          <div className="flex justify-between items-center text-sm font-bold pt-1 border-t border-zinc-200 dark:border-zinc-800">
-            <span className="text-zinc-700 dark:text-zinc-300 font-sans">
-              {language === 'km' ? 'ប្រាក់អាប់ (100៛)' : 'Change Returned'}:
+          {hasTendered && !changeResult.is_exact_or_sufficient && (
+            <div className="flex justify-between items-center text-amber-600 dark:text-amber-400">
+              <span>{isKm ? 'នៅខ្វះ' : 'Remaining Due'}</span>
+              <span className="font-semibold tabular-nums">
+                ${remainingUSD.toFixed(2)} ({roundToNearest100Riel(remainingUSD * exchangeRate).toLocaleString()} ៛)
+              </span>
+            </div>
+          )}
+
+          <div className="flex justify-between items-center pt-1.5">
+            <span className="text-xs sm:text-sm font-semibold text-zinc-700 dark:text-zinc-300">
+              {isKm ? 'ប្រាក់អាប់ (100៛)' : 'Change Returned'}
             </span>
-            <span className="text-emerald-600 dark:text-emerald-400 text-base">
+            <span className="text-base font-bold tabular-nums text-emerald-600 dark:text-emerald-400">
               {preference === 'usd'
                 ? `$${changeResult.change_usd.toFixed(2)} + ${changeResult.change_khr.toLocaleString()} ៛`
                 : `${changeResult.change_khr.toLocaleString()} ៛ ($${(changeResult.change_khr / exchangeRate).toFixed(2)})`}
@@ -254,26 +310,46 @@ export const POSCashPaymentModal: FC<POSCashPaymentModalProps> = ({
           </div>
         </div>
 
-        {/* Inline Error (Clean Red Text, No Outer Container) */}
+        {/* Inline Error */}
         {errorMsg && (
-          <p className="text-xs text-rose-600 dark:text-rose-400 text-center">
+          <p role="alert" className="text-xs text-rose-600 dark:text-rose-400 text-center">
             {errorMsg}
           </p>
         )}
 
-        {/* 6. Settlement Confirm Action */}
-        <button
-          onClick={handleSettle}
-          disabled={!changeResult.is_exact_or_sufficient || isSubmitting}
-          className="w-full py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
-        >
-          <Check className="w-4 h-4" />
-          <span>
-            {isSubmitting
-              ? (language === 'km' ? 'កំពុងទូទាត់...' : 'Settling Payment...')
-              : (language === 'km' ? 'បញ្ជាក់ការគិតប្រាក់' : 'Confirm Payment')}
-          </span>
-        </button>
+        {/* 6. Modal Footer Actions */}
+        <div className="flex items-center justify-end gap-2 pt-4 border-t border-zinc-100 dark:border-zinc-800">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={onClose}
+            disabled={isSubmitting}
+            className="h-10 px-4 text-xs sm:text-sm font-medium rounded-full"
+          >
+            {isKm ? 'បោះបង់' : 'Cancel'}
+          </Button>
+          <Button
+            type="button"
+            variant="primary"
+            size="sm"
+            onClick={handleSettle}
+            disabled={!changeResult.is_exact_or_sufficient || isSubmitting}
+            isLoading={isSubmitting}
+            className="h-10 px-5 text-xs sm:text-sm font-semibold rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
+          >
+            {!isSubmitting && <Check className="w-4 h-4" />}
+            <span>
+              {isSubmitting
+                ? isKm
+                  ? 'កំពុងទូទាត់...'
+                  : 'Settling...'
+                : isKm
+                  ? 'បញ្ជាក់ការគិតប្រាក់'
+                  : 'Confirm Payment'}
+            </span>
+          </Button>
+        </div>
       </div>
     </Modal>
   )

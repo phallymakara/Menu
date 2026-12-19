@@ -1,5 +1,5 @@
 import { useState, type FC, type FormEvent } from 'react'
-import { Mail } from 'lucide-react'
+import { Mail } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { RevealOnScroll } from '@/components/ui/RevealOnScroll'
 import { useLanguageStore } from '@/stores/useLanguageStore'

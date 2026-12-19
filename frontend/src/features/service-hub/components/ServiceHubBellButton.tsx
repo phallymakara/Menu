@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { Bell } from 'lucide-react'
+import { Bell } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useServiceHubStore } from '../stores/useServiceHubStore'
 import { useBranchServiceRequests } from '../hooks/useServiceRequestQueries'

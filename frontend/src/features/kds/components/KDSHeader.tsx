@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { Volume2, VolumeX, ArrowLeft, Settings2, Lock } from 'lucide-react'
+import { Volume2, VolumeX, ArrowLeft, Settings2, Lock } from '@/components/ui/BrandIcons'
 import { Link } from 'react-router-dom'
 import { useKDSStore } from '../stores/useKDSStore'
 import { useLanguageStore } from '@/stores/useLanguageStore'

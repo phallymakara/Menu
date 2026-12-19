@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Check, ArrowLeftRight, Layers, FileText, Loader2, AlertCircle } from 'lucide-react'
+import { Check, ArrowLeftRight, Layers, FileText, Loader2, AlertCircle } from '@/components/ui/BrandIcons'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { useLanguageStore } from '@/stores/useLanguageStore'

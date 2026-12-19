@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, type FC } from 'react'
-import { Check } from 'lucide-react'
+import { Check } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { cn } from '@/lib/utils'
 import { useAnimatedMount } from '@/hooks/useAnimatedMount'

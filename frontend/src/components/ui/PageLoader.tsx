@@ -1,10 +1,32 @@
 import type { FC } from 'react'
-import { EmenuLoader } from './EmenuLoader'
+import { cn } from '@/lib/utils'
+import { EmenuLoader, type EmenuLoaderProps } from './EmenuLoader'
 
-export const PageLoader: FC<{ message?: string }> = ({ message }) => {
+export interface PageLoaderProps {
+  message?: string
+  size?: EmenuLoaderProps['size']
+  fullScreen?: boolean
+  forceLight?: boolean
+  className?: string
+}
+
+export const PageLoader: FC<PageLoaderProps> = ({
+  message,
+  size = 'md',
+  fullScreen = false,
+  forceLight = false,
+  className,
+}) => {
   return (
-    <div className="min-h-[50vh] flex-1 flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-200 bg-transparent">
-      <EmenuLoader size="md" message={message} showBrandText />
+    <div
+      className={cn(
+        'flex flex-col items-center justify-center p-8 text-center animate-in fade-in duration-200',
+        forceLight ? 'bg-white text-zinc-900' : 'bg-transparent',
+        fullScreen ? 'min-h-screen w-full' : 'min-h-[50vh] flex-1',
+        className
+      )}
+    >
+      <EmenuLoader size={size} message={message} showBrandText forceLight={forceLight} />
     </div>
   )
 }

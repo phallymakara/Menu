@@ -1,6 +1,6 @@
 import { useState, useEffect, type FC } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check } from '@/components/ui/BrandIcons'
 import { Step1BusinessTypeProfile } from './components/Step1BusinessTypeProfile'
 import { Step2BranchSetup } from './components/Step2BranchSetup'
 import { Step3VerifyInformation } from './components/Step3VerifyInformation'

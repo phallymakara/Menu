@@ -17,7 +17,7 @@ import {
   Sparkles,
   QrCode,
   RotateCcw,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import {
   usePlatformPlans,
   usePlatformPlanDetail,
@@ -30,6 +30,11 @@ import { useLanguageStore } from '@/stores/useLanguageStore'
 import { formatUSD } from '@/lib/currency'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import {
+  getAnchoredModalStyle,
+  toAnchorRect,
+  type AnchorRect,
+} from '@/features/admin/components/staff/StaffMemberDetailModal'
 
 export interface FeatureFlagConfig {
   key: string
@@ -156,6 +161,7 @@ export const PlatformPlansTab: FC = () => {
 
   // Archive Confirmation Modal State
   const [archiveTargetPlan, setArchiveTargetPlan] = useState<AdminPlanListItem | null>(null)
+  const [archiveAnchorRect, setArchiveAnchorRect] = useState<AnchorRect | null>(null)
   const [archiveError, setArchiveError] = useState<string | null>(null)
 
   // Queries & Mutations
@@ -255,6 +261,27 @@ export const PlatformPlansTab: FC = () => {
       console.error('Failed to reactivate plan', err)
     }
   }
+
+  // Check whether edit form has unsaved changes compared to the saved plan
+  const isPlanFormDirty = !editingPlan
+    ? true
+    : (() => {
+        const existingFlags = (editingPlan.feature_flags as Record<string, boolean>) || {}
+        const flagsChanged = FEATURE_GATES.some(
+          (g) => !!formFeatureFlags[g.key] !== checkFeatureFlag(existingFlags, g)
+        )
+        return (
+          formName.trim() !== editingPlan.name.trim() ||
+          formDescription.trim() !== (editingPlan.description || '').trim() ||
+          (parseFloat(formPriceMonthly) || 0) !== (Number(editingPlan.price_usd_monthly) || 0) ||
+          (parseFloat(formPriceAnnually) || 0) !== (Number(editingPlan.price_usd_annually) || 0) ||
+          (parseInt(formMaxBranches, 10) || 1) !== (editingPlan.max_branches ?? 1) ||
+          (parseInt(formMaxStaff, 10) || 5) !== (editingPlan.max_staff ?? 5) ||
+          formIsActive !== (editingPlan.is_active ?? true) ||
+          formIsPublic !== (editingPlan.is_public ?? true) ||
+          flagsChanged
+        )
+      })()
 
   // Submit Plan Form (Create or Update)
   const handleSubmitPlanForm = async (e: React.FormEvent) => {
@@ -570,7 +597,8 @@ export const PlatformPlansTab: FC = () => {
                     {plan.is_active ? (
                       <button
                         type="button"
-                        onClick={() => {
+                        onClick={(e) => {
+                          setArchiveAnchorRect(toAnchorRect(e.currentTarget))
                           setArchiveTargetPlan(plan)
                           setArchiveError(null)
                         }}
@@ -768,7 +796,7 @@ export const PlatformPlansTab: FC = () => {
                     value={formCode}
                     disabled={!!editingPlan}
                     onChange={(e) => setFormCode(e.target.value)}
-                    placeholder={isKm ? 'ឧ. pro_monthly' : 'e.g. pro_monthly'}
+                    placeholder={isKm ? 'បញ្ចូលកូដសម្គាល់គម្រោង' : 'Enter unique plan code'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 disabled:opacity-50"
                   />
@@ -785,7 +813,7 @@ export const PlatformPlansTab: FC = () => {
                     type="text"
                     value={formName}
                     onChange={(e) => setFormName(e.target.value)}
-                    placeholder={isKm ? 'ឧ. Pro Plan' : 'e.g. Pro Plan'}
+                    placeholder={isKm ? 'បញ្ចូលឈ្មោះបង្ហាញនៃគម្រោង' : 'Enter plan display name'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -800,7 +828,7 @@ export const PlatformPlansTab: FC = () => {
                 <textarea
                   value={formDescription}
                   onChange={(e) => setFormDescription(e.target.value)}
-                  placeholder={isKm ? 'ឧ. សម្រាប់ហាងកាហ្វេ និងភោជនីយដ្ឋានដែលមានច្រើនសាខា' : 'e.g. For growing cafes and multi-branch restaurants'}
+                  placeholder={isKm ? 'ពិពណ៌នាអំពីគម្រោង និងអតិថិជនគោលដៅ' : 'Describe who this plan is designed for'}
                   rows={2}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 resize-none"
                 />
@@ -818,7 +846,7 @@ export const PlatformPlansTab: FC = () => {
                     min="0"
                     value={formPriceMonthly}
                     onChange={(e) => setFormPriceMonthly(e.target.value)}
-                    placeholder={isKm ? 'ឧ. 19.00' : 'e.g. 19.00'}
+                    placeholder={isKm ? 'បញ្ចូលតម្លៃប្រចាំខែ (USD)' : 'Enter monthly price (USD)'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -834,7 +862,7 @@ export const PlatformPlansTab: FC = () => {
                     min="0"
                     value={formPriceAnnually}
                     onChange={(e) => setFormPriceAnnually(e.target.value)}
-                    placeholder={isKm ? 'ឧ. 190.00' : 'e.g. 190.00'}
+                    placeholder={isKm ? 'បញ្ចូលតម្លៃប្រចាំឆ្នាំ (USD)' : 'Enter annual price (USD)'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -851,7 +879,7 @@ export const PlatformPlansTab: FC = () => {
                     type="number"
                     value={formMaxBranches}
                     onChange={(e) => setFormMaxBranches(e.target.value)}
-                    placeholder={isKm ? 'ឧ. 3' : 'e.g. 3'}
+                    placeholder={isKm ? 'បញ្ចូលចំនួនសាខាអតិបរមា' : 'Enter maximum branches'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -865,7 +893,7 @@ export const PlatformPlansTab: FC = () => {
                     type="number"
                     value={formMaxStaff}
                     onChange={(e) => setFormMaxStaff(e.target.value)}
-                    placeholder={isKm ? 'ឧ. 15' : 'e.g. 15'}
+                    placeholder={isKm ? 'បញ្ចូលចំនួនបុគ្គលិកអតិបរមា' : 'Enter maximum staff accounts'}
                     required
                     className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 text-sm focus:outline-none focus:ring-2 focus:ring-[#167e61]/30"
                   />
@@ -972,8 +1000,12 @@ export const PlatformPlansTab: FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={createPlanMutation.isPending || updatePlanMutation.isPending}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold bg-[#167e61] hover:bg-[#12674f] text-white shadow-xs disabled:opacity-50 transition-colors"
+                  disabled={
+                    createPlanMutation.isPending ||
+                    updatePlanMutation.isPending ||
+                    (!!editingPlan && !isPlanFormDirty)
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold bg-[#167e61] hover:bg-[#12674f] text-white shadow-xs disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
                   {(createPlanMutation.isPending || updatePlanMutation.isPending) && (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -995,13 +1027,18 @@ export const PlatformPlansTab: FC = () => {
       )}
 
       {/* Modal: Confirm Soft-Archive Plan */}
-      {archiveTargetPlan && (
+      {archiveTargetPlan && (() => {
+        const anchoredStyle = getAnchoredModalStyle(archiveAnchorRect, 400)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-xs'}`}
             onClick={() => setArchiveTargetPlan(null)}
           />
-          <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl z-10 space-y-4">
+          <div
+            style={anchoredStyle}
+            className={`relative w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl z-10 space-y-4 ${anchoredStyle ? '' : 'max-w-md'}`}
+          >
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <Archive className="w-5 h-5 text-amber-500" />
@@ -1052,7 +1089,8 @@ export const PlatformPlansTab: FC = () => {
             </div>
           </div>
         </div>
-      )}
+        )
+      })()}
     </div>
   )
 }

@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Lock, Trash2 } from 'lucide-react'
+import { Lock, Trash2 } from '@/components/ui/BrandIcons'
 import { Modal } from '@/components/ui/Modal'
 import { Select } from '@/components/ui/Select'
 import { POSPlacedItem } from '../types/pos.types'

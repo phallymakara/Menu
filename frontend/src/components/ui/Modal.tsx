@@ -1,7 +1,11 @@
 import { useEffect, type FC, type ReactNode } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@/components/ui/BrandIcons'
 import { cn } from '@/lib/utils'
 import { useAnimatedMount } from '@/hooks/useAnimatedMount'
+import {
+  getAnchoredModalStyle,
+  type AnchorRect,
+} from '@/features/admin/components/staff/StaffMemberDetailModal'
 
 export interface ModalProps {
   isOpen: boolean
@@ -12,6 +16,7 @@ export interface ModalProps {
   children: ReactNode
   size?: 'sm' | 'md' | 'lg' | 'full'
   isBottomSheet?: boolean
+  anchorRect?: AnchorRect | null
 }
 
 export const Modal: FC<ModalProps> = ({
@@ -23,6 +28,7 @@ export const Modal: FC<ModalProps> = ({
   children,
   size = 'md',
   isBottomSheet = false,
+  anchorRect = null,
 }) => {
   const { shouldRender, isClosing } = useAnimatedMount(isOpen, 200)
 
@@ -46,6 +52,19 @@ export const Modal: FC<ModalProps> = ({
     full: 'max-w-4xl',
   }
 
+  const sizeMaxWidths = {
+    sm: 448,
+    md: 512,
+    lg: 672,
+    full: 896,
+  }
+  const anchoredStyle =
+    anchorRect && !isBottomSheet
+      ? getAnchoredModalStyle(anchorRect, sizeMaxWidths[size], {
+          allowScroll: size !== 'sm',
+        })
+      : undefined
+
   return (
     <div
       className={cn(
@@ -56,7 +75,8 @@ export const Modal: FC<ModalProps> = ({
       {/* Backdrop */}
       <div
         className={cn(
-          'fixed inset-0 bg-black/50 backdrop-blur-sm',
+          'fixed inset-0',
+          anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm',
           isClosing ? 'modal-backdrop-exit' : 'modal-backdrop-animate'
         )}
         onClick={onClose}
@@ -64,10 +84,12 @@ export const Modal: FC<ModalProps> = ({
 
       {/* Dialog Body */}
       <div
+        style={anchoredStyle}
         className={cn(
-          'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 shadow-2xl shadow-zinc-950/25 dark:shadow-black/60 my-auto',
+          'relative w-full z-10 overflow-hidden rounded-3xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 shadow-2xl shadow-zinc-950/25 dark:shadow-black/60',
+          anchoredStyle ? 'p-5 sm:p-6' : 'p-6 sm:p-7 my-auto',
           isClosing ? 'modal-dialog-exit' : 'modal-dialog-animate',
-          sizeClasses[size],
+          !anchoredStyle && sizeClasses[size],
           isBottomSheet &&
             cn(
               'max-sm:m-0 max-sm:max-w-none max-sm:w-full max-sm:rounded-b-none max-sm:rounded-t-3xl max-sm:border-b-0 max-sm:border-x-0 max-sm:p-5 max-sm:pb-[max(1.25rem,env(safe-area-inset-bottom))]',
@@ -94,7 +116,12 @@ export const Modal: FC<ModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="mt-4 max-h-[75vh] overflow-y-auto pr-1">
+        <div
+          className={cn(
+            'mt-4',
+            size !== 'sm' && 'max-h-[75vh] overflow-y-auto pr-1'
+          )}
+        >
           {children}
         </div>
       </div>

@@ -9,7 +9,7 @@ import {
   X,
   Loader2,
   Store,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { AllBranchesIcon } from '@/features/onboarding/components/BusinessTypeIcons'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'
 import { ThemeToggle } from '@/components/ui/ThemeToggle'
@@ -22,6 +22,11 @@ import { useCurrentUser } from '../hooks/useStaffQueries'
 import { useMyBranches, useSwitchBranch } from '@/features/auth/hooks/useAuthMutations'
 import { useUploadMedia } from '../hooks/useMediaQueries'
 import { isUuid } from '@/lib/utils'
+import {
+  getAnchoredModalStyle,
+  toAnchorRect,
+  type AnchorRect,
+} from './staff/StaffMemberDetailModal'
 
 export interface RealBranch {
   id: string
@@ -71,8 +76,10 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
   const [activeBranchId, setActiveBranchId] = useState<string | null>(
     localStorage.getItem('emenu_branch_id')
   )
+  const branchSwitcherRef = useRef<HTMLButtonElement>(null)
   const [isBranchDropdownOpen, setIsBranchDropdownOpen] = useState(false)
   const [isCreateBranchModalOpen, setIsCreateBranchModalOpen] = useState(false)
+  const [createBranchAnchorRect, setCreateBranchAnchorRect] = useState<AnchorRect | null>(null)
   const [isCreatingBranch, setIsCreatingBranch] = useState(false)
 
   const [newBranchForm, setNewBranchForm] = useState({
@@ -355,6 +362,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
         <div className="flex items-center gap-2 sm:gap-3.5 min-w-0">
           {onToggleSidebar && (
             <button
+              ref={branchSwitcherRef}
               type="button"
               onClick={onToggleSidebar}
               title={language === 'km' ? 'បើកម៉ឺនុយ' : 'Open menu'}
@@ -368,6 +376,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
           {/* Store Logo Button (Click to switch branch or create new branch) */}
           <div className="relative shrink-0">
             <button
+              ref={branchSwitcherRef}
               type="button"
               onClick={() => {
                 if (!canSwitchBranches) return
@@ -485,6 +494,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     <button
                       type="button"
                       onClick={() => {
+                        setCreateBranchAnchorRect(toAnchorRect(branchSwitcherRef.current))
                         setIsBranchDropdownOpen(false)
                         setIsCreateBranchModalOpen(true)
                       }}
@@ -577,13 +587,18 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
       </div>
 
       {/* Modal: Create New Branch in PostgreSQL Database */}
-      {isCreateBranchModalOpen && (
+      {isCreateBranchModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(createBranchAnchorRect, 448, {
+          allowScroll: true,
+          estimatedHeight: 560,
+        })
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => setIsCreateBranchModalOpen(false)}
           />
-          <div className="relative w-full max-w-md bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative w-full bg-white dark:bg-zinc-950 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-md my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <h3 className="font-bold text-base sm:text-lg text-zinc-950 dark:text-zinc-50">
                 {language === 'km' ? 'បង្កើតសាខាថ្មី' : 'Create New Branch'}
@@ -666,7 +681,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     setNewBranchForm({ ...newBranchForm, name_en: val, name_km: val })
                     if (branchErrors.name_en) setBranchErrors((prev) => ({ ...prev, name_en: '' }))
                   }}
-                  placeholder={language === 'km' ? 'ឧ. Dlane Coffee – BKK1' : 'e.g. Dlane Coffee – BKK1'}
+                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះសាខា' : 'Enter branch name'}
                   className={`w-full px-4 py-2.5 rounded-full border bg-white dark:bg-zinc-950 text-sm outline-none transition-colors ${
                     branchErrors.name_en
                       ? 'border-red-500 focus:border-red-500'
@@ -692,7 +707,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     setNewBranchForm({ ...newBranchForm, phone: e.target.value })
                     if (branchErrors.phone) setBranchErrors((prev) => ({ ...prev, phone: '' }))
                   }}
-                  placeholder={language === 'km' ? 'ឧ. 012 345 678' : 'e.g. 012 345 678'}
+                  placeholder={language === 'km' ? 'បញ្ចូលលេខទូរស័ព្ទទំនាក់ទំនង' : 'Enter contact phone number'}
                   className={`w-full px-4 py-2.5 rounded-full border bg-white dark:bg-zinc-950 text-sm outline-none transition-colors ${
                     branchErrors.phone
                       ? 'border-red-500 focus:border-red-500'
@@ -718,7 +733,7 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
                     setNewBranchForm({ ...newBranchForm, address: e.target.value })
                     if (branchErrors.address) setBranchErrors((prev) => ({ ...prev, address: '' }))
                   }}
-                  placeholder={language === 'km' ? 'ឧ. ផ្លូវ ៥១, បឹងកេងកង១, ភ្នំពេញ' : 'e.g. St. 51, BKK1, Phnom Penh'}
+                  placeholder={language === 'km' ? 'បញ្ចូលអាសយដ្ឋានសាខា' : 'Enter branch address'}
                   className={`w-full px-4 py-2.5 rounded-full border bg-white dark:bg-zinc-950 text-sm outline-none transition-colors ${
                     branchErrors.address
                       ? 'border-red-500 focus:border-red-500'
@@ -752,7 +767,8 @@ export const AdminHeader: FC<{ onToggleSidebar?: () => void }> = ({ onToggleSide
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
     </header>
   )
 }

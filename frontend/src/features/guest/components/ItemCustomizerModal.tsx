@@ -254,8 +254,8 @@ export const ItemCustomizerModal: FC<ItemCustomizerModalProps> = ({
                   ? storePreset.notesPlaceholderKm
                   : storePreset.notesPlaceholderEn
                 : language === 'km'
-                ? 'ឧ. ទឹកកកតិច មិនដាក់ស្ករ'
-                : 'e.g. Less ice, no sugar'
+                ? 'បញ្ចូលចំណាំបន្ថែមសម្រាប់មុខម្ហូបនេះ'
+                : 'Enter special instructions for this item'
             }
             className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-base sm:text-xs focus:ring-1 focus:ring-emerald-500 outline-none transition-colors"
           />

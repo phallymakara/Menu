@@ -5,6 +5,43 @@ export interface ServiceIconProps {
   className?: string
 }
 
+/** Unique emerald-branded waiter service tray/cloche icon for the Waiter Service Hub header. */
+export const ServiceHubBrandIcon: FC<ServiceIconProps> = ({ className = 'w-6 h-6' }) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    {/* Cloche Dome */}
+    <path
+      d="M4.5 15.5a7.5 7.5 0 0115 0"
+      className="fill-emerald-500/15 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.75"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    {/* Top Knob */}
+    <circle
+      cx="12"
+      cy="6.2"
+      r="1.35"
+      className="fill-emerald-500/20 stroke-emerald-700 dark:stroke-emerald-300"
+      strokeWidth="1.5"
+    />
+    {/* Tray Base */}
+    <path
+      d="M3 16.5h18"
+      className="stroke-emerald-700 dark:stroke-emerald-300"
+      strokeWidth="1.9"
+      strokeLinecap="round"
+    />
+    <path
+      d="M5.5 19h13"
+      className="stroke-emerald-500/80 dark:stroke-emerald-400/80"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
+    {/* Subtle Alert Accent */}
+    <circle cx="19" cy="7.5" r="2" className="fill-amber-500" />
+  </svg>
+)
+
 /** Unique emerald-branded concierge bell icon for the Request Assistance modal header. */
 export const RequestAssistanceBrandIcon: FC<ServiceIconProps> = ({ className = 'w-6 h-6' }) => (
   <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">

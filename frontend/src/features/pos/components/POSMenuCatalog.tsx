@@ -1,5 +1,5 @@
 import { useState, useMemo, type FC } from 'react'
-import { Search, Plus, Minus, Send, Trash2, Utensils } from 'lucide-react'
+import { Search, Plus, Minus, Send, Trash2, Utensils } from '@/components/ui/BrandIcons'
 import { Category, MenuItem, ItemVariant, ModifierOption, CourseStage } from '@/features/guest/types/guest.types'
 import { ItemFallbackIcon } from '@/features/guest/utils/itemFallbackIcon'
 import { POSCartItem, POSTable } from '../types/pos.types'
@@ -517,7 +517,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
               type="text"
               value={guestNotes}
               onChange={(e) => setGuestNotes(e.target.value)}
-              placeholder={language === 'km' ? 'ឧ. ថ្ងៃកំណើត – សូមយកទៀនមកជាមួយ' : 'e.g. Birthday – bring candle'}
+              placeholder={language === 'km' ? 'បញ្ចូលចំណាំពិសេសសម្រាប់តុនេះ' : 'Enter notes for this table'}
               className="w-full px-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs outline-none transition-colors"
             />
           </div>
@@ -612,7 +612,7 @@ export const POSMenuCatalog: FC<POSMenuCatalogProps> = ({
                 type="text"
                 value={specialInstructions}
                 onChange={(e) => setSpecialInstructions(e.target.value)}
-                placeholder={language === 'km' ? 'ឧ. ទឹកកកតិច មិនដាក់ស្ករ' : 'e.g. Less ice, no sugar'}
+                placeholder={language === 'km' ? 'បញ្ចូលចំណាំបន្ថែមសម្រាប់មុខម្ហូប' : 'Enter special instructions for this item'}
                 className="w-full px-4 py-2 rounded-full border border-zinc-200 dark:border-zinc-800 bg-zinc-50 dark:bg-zinc-900 text-xs outline-none transition-colors"
               />
             </div>

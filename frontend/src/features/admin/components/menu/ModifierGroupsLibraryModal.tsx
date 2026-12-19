@@ -1,5 +1,5 @@
 import { useState, type FC, type FormEvent } from 'react'
-import { X, Layers, Trash2, Edit3, Loader2, Info, ShieldAlert } from 'lucide-react'
+import { X, Layers, Trash2, Edit3, Loader2, Info, ShieldAlert } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'

@@ -1,5 +1,5 @@
-import type { ChangeEvent, Dispatch, FC, FormEvent, SetStateAction } from 'react'
-import { Camera, Loader2, X } from 'lucide-react'
+import { useRef, useState, type ChangeEvent, type Dispatch, type FC, type FormEvent, type SetStateAction } from 'react'
+import { Camera, Loader2, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
@@ -36,6 +36,24 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
   onClose,
 }) => {
   const { language } = useLanguageStore()
+  const serializeItemForm = (f: MenuItemFormState) =>
+    JSON.stringify({
+      name_en: f.name_en.trim(),
+      name_km: f.name_km.trim(),
+      category_id: f.category_id,
+      price_usd: Number(f.price_usd || 0),
+      description_en: f.description_en.trim(),
+      description_km: f.description_km.trim(),
+      image_url: f.image_url || '',
+      modifier_groups: f.modifier_groups,
+    })
+  const [initialSnapshot] = useState(() => serializeItemForm(form))
+  const userTouchedModifiersRef = useRef(false)
+  const effectiveSnapshot =
+    isEditing && !userTouchedModifiersRef.current
+      ? JSON.stringify({ ...JSON.parse(initialSnapshot), modifier_groups: form.modifier_groups })
+      : initialSnapshot
+  const isDirty = !isEditing || serializeItemForm(form) !== effectiveSnapshot
 
   const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
@@ -126,7 +144,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 required
                 value={form.name_en}
                 onChange={(e) => setForm({ ...form, name_en: e.target.value })}
-                placeholder={language === 'km' ? 'ឧ. Iced Latte' : 'e.g. Iced Latte'}
+                placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាអង់គ្លេស' : 'Enter item name in English'}
                 className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
@@ -139,7 +157,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 type="text"
                 value={form.name_km}
                 onChange={(e) => setForm({ ...form, name_km: e.target.value })}
-                placeholder={language === 'km' ? 'ឧ. ឡាតេទឹកកក' : 'e.g. ឡាតេទឹកកក'}
+                placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះមុខម្ហូបជាភាសាខ្មែរ' : 'Enter item name in Khmer'}
                 className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
@@ -175,7 +193,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
                 required
                 value={form.price_usd || ''}
                 onChange={(e) => setForm({ ...form, price_usd: parseFloat(e.target.value) || 0 })}
-                placeholder={language === 'km' ? 'ឧ. 2.50' : 'e.g. 2.50'}
+                placeholder={language === 'km' ? 'បញ្ចូលតម្លៃជាដុល្លារ (USD)' : 'Enter price in USD'}
                 className="w-full h-10 px-4 rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
               />
             </div>
@@ -189,7 +207,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               rows={2}
               value={form.description_en}
               onChange={(e) => setForm({ ...form, description_en: e.target.value })}
-              placeholder={language === 'km' ? 'ឧ. Double espresso with fresh milk over ice' : 'e.g. Double espresso with fresh milk over ice'}
+              placeholder={language === 'km' ? 'បញ្ចូលការពិពណ៌នាមុខម្ហូបជាភាសាអង់គ្លេស' : 'Enter item description in English'}
               className="w-full px-4 py-2.5 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-relaxed resize-none"
             />
           </div>
@@ -202,7 +220,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               rows={2}
               value={form.description_km}
               onChange={(e) => setForm({ ...form, description_km: e.target.value })}
-              placeholder={language === 'km' ? 'ឧ. កាហ្វេអេសប្រេសសូពីរស៊ុតជាមួយទឹកដោះគោស្រស់ និងទឹកកក' : 'e.g. កាហ្វេអេសប្រេសសូពីរស៊ុតជាមួយទឹកដោះគោស្រស់ និងទឹកកក'}
+              placeholder={language === 'km' ? 'បញ្ចូលការពិពណ៌នាមុខម្ហូបជាភាសាខ្មែរ' : 'Enter item description in Khmer'}
               className="w-full px-4 py-2.5 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-relaxed resize-none"
             />
           </div>
@@ -214,7 +232,10 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
 
           <ItemOptionsEditor
             modifierGroups={form.modifier_groups}
-            onChange={(modifier_groups) => setForm({ ...form, modifier_groups })}
+            onChange={(modifier_groups) => {
+              userTouchedModifiersRef.current = true
+              setForm({ ...form, modifier_groups })
+            }}
           />
 
           <div className="flex justify-end gap-2 pt-3 border-t border-zinc-100 dark:border-zinc-800">
@@ -231,7 +252,7 @@ export const MenuItemFormModal: FC<MenuItemFormModalProps> = ({
               type="submit"
               variant="primary"
               size="sm"
-              disabled={isSubmitting}
+              disabled={isSubmitting || !isDirty}
               className="h-9 px-5 text-xs sm:text-sm font-medium rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
             >
               {isSubmitting ? (

@@ -1,6 +1,6 @@
 import { useState, useEffect, type FC, type ReactNode } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { LogOut } from 'lucide-react'
+import { LogOut } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { logout } from '@/lib/auth-session'
 import { useAnimatedMount } from '@/hooks/useAnimatedMount'

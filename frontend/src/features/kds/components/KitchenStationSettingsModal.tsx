@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Plus, Trash2, Edit2, Check, X, Layers } from 'lucide-react'
+import { Plus, Trash2, Edit2, Check, X, Layers } from '@/components/ui/BrandIcons'
 import { Modal } from '@/components/ui/Modal'
 import { Button } from '@/components/ui/Button'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
@@ -92,7 +92,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
       return
     }
     if (!code.trim()) {
-      setErrorMsg(isKm ? 'សូមបញ្ចូលកូដស្ថានីយ (ឧទាហរណ៍ GRILL)' : 'Please enter station code.')
+      setErrorMsg(isKm ? 'សូមបញ្ចូលកូដស្ថានីយ' : 'Please enter station code.')
       return
     }
 
@@ -170,7 +170,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
       title={isKm ? 'គ្រប់គ្រងស្ថានីយផ្ទះបាយ (Kitchen Stations)' : 'Kitchen Stations & Routing'}
       description={
         isKm
-          ? 'កំណត់អេក្រង់ផ្ទះបាយ (ឧ. ភេសជ្ជៈ សាច់អាំង ចៀន) និងបែងចែកប្រភេទមុខម្ហូប'
+          ? 'កំណត់អេក្រង់ផ្ទះបាយតាមផ្នែក និងបែងចែកប្រភេទមុខម្ហូប'
           : 'Configure dedicated preparation stations and route menu categories.'
       }
     >
@@ -286,7 +286,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                   type="text"
                   value={nameEn}
                   onChange={(e) => setNameEn(e.target.value)}
-                  placeholder={isKm ? 'ឧ. Coffee Bar' : 'e.g. Coffee Bar'}
+                  placeholder={isKm ? 'បញ្ចូលឈ្មោះស្ថានីយជាភាសាអង់គ្លេស' : 'Enter station name in English'}
                   className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-400"
                 />
               </div>
@@ -299,7 +299,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                   type="text"
                   value={code}
                   onChange={(e) => setCode(e.target.value)}
-                  placeholder={isKm ? 'ឧ. BAR' : 'e.g. BAR'}
+                  placeholder={isKm ? 'បញ្ចូលកូដសម្គាល់ស្ថានីយ' : 'Enter station code'}
                   className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs font-mono uppercase outline-none focus:border-zinc-400"
                 />
               </div>
@@ -313,7 +313,7 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                 type="text"
                 value={nameKm}
                 onChange={(e) => setNameKm(e.target.value)}
-                placeholder={isKm ? 'ឧ. បារកាហ្វេ' : 'e.g. បារកាហ្វេ'}
+                placeholder={isKm ? 'បញ្ចូលឈ្មោះស្ថានីយជាភាសាខ្មែរ' : 'Enter station name in Khmer'}
                 className="w-full px-3 py-2 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs outline-none focus:border-zinc-400"
               />
             </div>
@@ -384,7 +384,15 @@ export const KitchenStationSettingsModal: FC<KitchenStationSettingsModalProps> =
                 type="submit"
                 variant="primary"
                 size="sm"
-                disabled={isSaving}
+                disabled={
+                  isSaving ||
+                  (!!editingStation &&
+                    nameEn.trim() === (editingStation.name_en || '').trim() &&
+                    nameKm.trim() === (editingStation.name_km || '').trim() &&
+                    code.trim() === (editingStation.code || '').trim() &&
+                    colorHex === (editingStation.color_hex || PRESET_COLORS[0]) &&
+                    selectedCategoryIds.length === 0)
+                }
                 className="text-xs rounded-full bg-emerald-600 hover:bg-emerald-700 text-white select-text shadow-md shadow-emerald-950/20 hover:shadow-lg transition-all"
               >
                 {isSaving

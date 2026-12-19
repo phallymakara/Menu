@@ -15,7 +15,7 @@ import {
   AlertTriangle,
   ShieldAlert,
   MoreHorizontal,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { Select } from '@/components/ui/Select'
 import {
   usePlatformOrganizations,
@@ -30,6 +30,11 @@ import { useLanguageStore } from '@/stores/useLanguageStore'
 import { formatUSD } from '@/lib/currency'
 import { getApiErrorMessage } from '@/lib/api-error'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import {
+  getAnchoredModalStyle,
+  toAnchorRect,
+  type AnchorRect,
+} from '@/features/admin/components/staff/StaffMemberDetailModal'
 
 export const PlatformOrganizationsTab: FC = () => {
   const { language } = useLanguageStore()
@@ -43,7 +48,9 @@ export const PlatformOrganizationsTab: FC = () => {
   // Drawer & Modal States
   const [detailOrgId, setDetailOrgId] = useState<string | null>(null)
   const [statusModalOrg, setStatusModalOrg] = useState<AdminOrganizationListItem | null>(null)
+  const [statusAnchorRect, setStatusAnchorRect] = useState<AnchorRect | null>(null)
   const [subModalOrg, setSubModalOrg] = useState<AdminOrganizationListItem | null>(null)
+  const [subAnchorRect, setSubAnchorRect] = useState<AnchorRect | null>(null)
 
   // Form states for Status Change
   const [newStatus, setNewStatus] = useState<OrganizationStatus>('active')
@@ -90,7 +97,8 @@ export const PlatformOrganizationsTab: FC = () => {
   }
 
   // Open Status Change Modal
-  const handleOpenStatusModal = (org: AdminOrganizationListItem) => {
+  const handleOpenStatusModal = (org: AdminOrganizationListItem, anchorRect?: AnchorRect | null) => {
+    setStatusAnchorRect(anchorRect ?? null)
     setStatusModalOrg(org)
     setNewStatus(org.status)
     setStatusReason('')
@@ -118,7 +126,8 @@ export const PlatformOrganizationsTab: FC = () => {
   }
 
   // Open Subscription Override Modal
-  const handleOpenSubModal = (org: AdminOrganizationListItem) => {
+  const handleOpenSubModal = (org: AdminOrganizationListItem, anchorRect?: AnchorRect | null) => {
+    setSubAnchorRect(anchorRect ?? null)
     setSubModalOrg(org)
     setOverridePlanId(org.plan_id || (plansData[0]?.id ?? ''))
     setOverrideTrialEndsAt('')
@@ -357,9 +366,10 @@ export const PlatformOrganizationsTab: FC = () => {
                             {/* Change Status */}
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={(e) => {
+                                const rect = toAnchorRect(e.currentTarget)
                                 setActiveMenuOrgId(null)
-                                handleOpenStatusModal(org)
+                                handleOpenStatusModal(org, rect)
                               }}
                               className="w-full px-3 py-2 text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 hover:text-amber-600 dark:hover:text-amber-400 flex items-center gap-2.5 transition-colors cursor-pointer"
                             >
@@ -370,9 +380,10 @@ export const PlatformOrganizationsTab: FC = () => {
                             {/* Override Subscription */}
                             <button
                               type="button"
-                              onClick={() => {
+                              onClick={(e) => {
+                                const rect = toAnchorRect(e.currentTarget)
                                 setActiveMenuOrgId(null)
-                                handleOpenSubModal(org)
+                                handleOpenSubModal(org, rect)
                               }}
                               className="w-full px-3 py-2 text-left text-xs font-medium text-zinc-700 dark:text-zinc-300 hover:bg-zinc-50 dark:hover:bg-zinc-800/70 hover:text-[#167e61] dark:hover:text-[#22ab84] flex items-center gap-2.5 transition-colors cursor-pointer"
                             >
@@ -627,13 +638,18 @@ export const PlatformOrganizationsTab: FC = () => {
       )}
 
       {/* Modal 1: Update Organization Status */}
-      {statusModalOrg && (
+      {statusModalOrg && (() => {
+        const anchoredStyle = getAnchoredModalStyle(statusAnchorRect, 420)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-xs'}`}
             onClick={() => setStatusModalOrg(null)}
           />
-          <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl z-10 space-y-4">
+          <div
+            style={anchoredStyle}
+            className={`relative w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl z-10 space-y-4 ${anchoredStyle ? '' : 'max-w-md'}`}
+          >
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <ShieldAlert className="w-5 h-5 text-amber-500" />
@@ -711,7 +727,7 @@ export const PlatformOrganizationsTab: FC = () => {
                 <textarea
                   value={statusReason}
                   onChange={(e) => setStatusReason(e.target.value)}
-                  placeholder={isKm ? 'ឧ. ផ្អាកដោយសារយឺតយ៉ាវការទូទាត់ប្រចាំខែ' : 'e.g. Suspended due to overdue monthly invoice'}
+                  placeholder={isKm ? 'បញ្ជាក់មូលហេតុនៃការផ្លាស់ប្តូរស្ថានភាព' : 'Enter reason for this status change'}
                   rows={2}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 text-sm resize-none"
                 />
@@ -734,8 +750,11 @@ export const PlatformOrganizationsTab: FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={updateStatusMutation.isPending}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold bg-[#167e61] hover:bg-[#12674f] text-white shadow-xs disabled:opacity-50"
+                  disabled={
+                    updateStatusMutation.isPending ||
+                    (newStatus === statusModalOrg.status && !statusReason.trim())
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold bg-[#167e61] hover:bg-[#12674f] text-white shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {updateStatusMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isKm ? 'រក្សាទុក' : 'Save Status'}</span>
@@ -744,16 +763,22 @@ export const PlatformOrganizationsTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Modal 2: Override Organization Subscription */}
-      {subModalOrg && (
+      {subModalOrg && (() => {
+        const anchoredStyle = getAnchoredModalStyle(subAnchorRect, 448)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-xs'}`}
             onClick={() => setSubModalOrg(null)}
           />
-          <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl z-10 space-y-4">
+          <div
+            style={anchoredStyle}
+            className={`relative w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 shadow-2xl z-10 space-y-4 ${anchoredStyle ? '' : 'max-w-md'}`}
+          >
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <div className="flex items-center gap-2">
                 <CreditCard className="w-5 h-5 text-[#167e61]" />
@@ -833,7 +858,7 @@ export const PlatformOrganizationsTab: FC = () => {
                 <textarea
                   value={overrideNotes}
                   onChange={(e) => setOverrideNotes(e.target.value)}
-                  placeholder={isKm ? 'ឧ. ពន្យារពេលសាកល្បង ១៤ ថ្ងៃសម្រាប់ការដាក់ឱ្យប្រើប្រាស់' : 'e.g. 14-day trial extension during onboarding'}
+                  placeholder={isKm ? 'បញ្ជាក់មូលហេតុនៃការប្តូរគម្រោង' : 'Enter reason for changing this plan'}
                   rows={2}
                   className="w-full px-3.5 py-2.5 rounded-2xl bg-zinc-50 dark:bg-zinc-950 border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:ring-2 focus:ring-[#167e61]/30 text-sm resize-none"
                 />
@@ -856,8 +881,14 @@ export const PlatformOrganizationsTab: FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={overrideSubMutation.isPending}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold bg-[#167e61] hover:bg-[#12674f] text-white shadow-xs disabled:opacity-50"
+                  disabled={
+                    overrideSubMutation.isPending ||
+                    (overridePlanId === (subModalOrg.plan_id || '') &&
+                      !overrideTrialEndsAt &&
+                      !overridePeriodEndsAt &&
+                      !overrideNotes.trim())
+                  }
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-2xl text-sm font-semibold bg-[#167e61] hover:bg-[#12674f] text-white shadow-xs disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {overrideSubMutation.isPending && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                   <span>{isKm ? 'អនុវត្តការកែប្រែ' : 'Apply Override'}</span>
@@ -866,6 +897,7 @@ export const PlatformOrganizationsTab: FC = () => {
             </form>
           </div>
         </div>
-      )}    </div>
+        )
+      })()}    </div>
   )
 }

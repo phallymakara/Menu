@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { X, RotateCcw, Clock, CheckCircle2 } from 'lucide-react'
+import { X, RotateCcw, Clock, CheckCircle2 } from '@/components/ui/BrandIcons'
 import { KDSTicket } from '../types/kds.types'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAnimatedMount } from '@/hooks/useAnimatedMount'

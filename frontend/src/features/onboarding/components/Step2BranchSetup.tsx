@@ -1,5 +1,5 @@
 import { useRef, type FC } from 'react'
-import { Camera } from 'lucide-react'
+import { Camera } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'
 
@@ -95,7 +95,7 @@ export const Step2BranchSetup: FC = () => {
                 if (step2Errors.name_en) clearStep2Error('name_en')
                 if (step2Errors.name_km) clearStep2Error('name_km')
               }}
-              placeholder={language === 'km' ? 'ឧ. Dlane Coffee – BKK1' : 'e.g. Dlane Coffee – BKK1'}
+              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះសាខា ឬហាង' : 'Enter branch or store name'}
               className={`w-full px-5 py-3 rounded-full border ${
                 step2Errors.name_en
                   ? 'border-red-500 focus:border-red-500'
@@ -130,7 +130,7 @@ export const Step2BranchSetup: FC = () => {
                 updateBranch({ phone: e.target.value })
                 if (step2Errors.branch_phone) clearStep2Error('branch_phone')
               }}
-              placeholder={language === 'km' ? 'ឧ. 012 345 678' : 'e.g. 012 345 678'}
+              placeholder={language === 'km' ? 'បញ្ចូលលេខទូរស័ព្ទទំនាក់ទំនង' : 'Enter contact phone number'}
               className={`w-full px-5 py-3 rounded-full border ${
                 step2Errors.branch_phone
                   ? 'border-red-500 focus:border-red-500'
@@ -156,7 +156,7 @@ export const Step2BranchSetup: FC = () => {
                 updateBranch({ address: e.target.value })
                 if (step2Errors.branch_address) clearStep2Error('branch_address')
               }}
-              placeholder={language === 'km' ? 'ឧ. ផ្លូវ ៥១, បឹងកេងកង១, ភ្នំពេញ' : 'e.g. St. 51, BKK1, Phnom Penh'}
+              placeholder={language === 'km' ? 'បញ្ចូលអាសយដ្ឋានទីតាំងហាង' : 'Enter branch address'}
               className={`w-full px-5 py-3 rounded-full border ${
                 step2Errors.branch_address
                   ? 'border-red-500 focus:border-red-500'

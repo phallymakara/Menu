@@ -91,7 +91,8 @@ describe('StoreSettingsTab', () => {
     stubApi(403)
     renderTab(<StoreSettingsTab />)
 
-    await screen.findByDisplayValue('4050')
+    const rate = await screen.findByDisplayValue('4050')
+    fireEvent.change(rate, { target: { value: '4100' } })
     fireEvent.click(screen.getByRole('button', { name: 'Save Changes' }))
 
     await waitFor(() =>

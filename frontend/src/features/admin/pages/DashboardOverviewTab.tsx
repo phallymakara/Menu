@@ -7,7 +7,7 @@ import {
   ShieldAlert,
   Building2,
   ArrowRight,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { getApiErrorStatus } from '@/lib/api-error'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'

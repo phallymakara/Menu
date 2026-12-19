@@ -367,7 +367,7 @@ async def test_settle_table_session_via_khqr(khqr_setup):
     Tests settling a table session via a KHQR payment Bakong confirmed:
     - Creates Payment record with payment_method='khqr' and the Bakong reference
     - Closes TableSession -> COMPLETED
-    - Turns over RestaurantTable -> DIRTY_CLEANING
+    - Turns over RestaurantTable -> AVAILABLE
     - Dispatches Telegram notification
     """
     headers = {"Authorization": f"Bearer {khqr_setup['token']}"}
@@ -433,7 +433,7 @@ async def test_settle_table_session_via_khqr(khqr_setup):
         assert sess_obj.status == TableSessionStatus.COMPLETED
 
         table_obj = await session.get(RestaurantTable, khqr_setup["table_id"])
-        assert table_obj.status == TableStatus.DIRTY_CLEANING
+        assert table_obj.status == TableStatus.AVAILABLE
 
 
 @pytest.mark.anyio

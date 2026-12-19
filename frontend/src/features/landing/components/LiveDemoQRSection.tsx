@@ -1,6 +1,6 @@
 import { type FC } from 'react'
 import { Link } from 'react-router-dom'
-import { Smartphone, ArrowRight } from 'lucide-react'
+import { Smartphone, ArrowRight } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Card } from '@/components/ui/Card'
 

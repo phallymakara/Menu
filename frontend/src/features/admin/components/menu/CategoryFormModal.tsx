@@ -1,5 +1,5 @@
-import type { Dispatch, FC, FormEvent, SetStateAction } from 'react'
-import { Loader2, Trash2, X } from 'lucide-react'
+import { useState, type Dispatch, type FC, type FormEvent, type SetStateAction } from 'react'
+import { Loader2, Trash2, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import type { CategoryFormState } from '../../utils/menuMapping'
@@ -28,6 +28,12 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
 }) => {
   const { language } = useLanguageStore()
   const anchoredStyle = getAnchoredModalStyle(anchorRect, 420)
+  const [initialSnapshot] = useState(() =>
+    JSON.stringify({ name_en: form.name_en.trim(), name_km: form.name_km.trim() })
+  )
+  const isDirty =
+    !isEditing ||
+    JSON.stringify({ name_en: form.name_en.trim(), name_km: form.name_km.trim() }) !== initialSnapshot
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
@@ -71,7 +77,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
               required
               value={form.name_en}
               onChange={(e) => setForm({ ...form, name_en: e.target.value })}
-              placeholder={language === 'km' ? 'ឧ. Coffee & Tea' : 'e.g. Coffee & Tea'}
+              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះប្រភេទជាភាសាអង់គ្លេស' : 'Enter category name in English'}
               className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
             />
           </div>
@@ -84,7 +90,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
               type="text"
               value={form.name_km}
               onChange={(e) => setForm({ ...form, name_km: e.target.value })}
-              placeholder={language === 'km' ? 'ឧ. កាហ្វេ និងតែ' : 'e.g. កាហ្វេ និងតែ'}
+              placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះប្រភេទជាភាសាខ្មែរ' : 'Enter category name in Khmer'}
               className="w-full h-10 px-4 rounded-2xl border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-950 text-xs sm:text-sm text-zinc-900 dark:text-zinc-100 placeholder:text-zinc-400 dark:placeholder:text-zinc-500 outline-none focus:border-zinc-900 dark:focus:border-zinc-300 transition-colors leading-normal"
             />
           </div>
@@ -117,7 +123,7 @@ export const CategoryFormModal: FC<CategoryFormModalProps> = ({
                 type="submit"
                 variant="primary"
                 size="sm"
-                disabled={isSubmitting}
+                disabled={isSubmitting || !isDirty}
                 className="h-9 px-5 text-xs sm:text-sm font-medium rounded-full bg-emerald-600 hover:bg-emerald-700 text-white"
               >
                 {isSubmitting ? (

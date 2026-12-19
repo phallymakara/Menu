@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { Plus, AlertTriangle } from 'lucide-react'
+import { Plus, AlertTriangle } from '@/components/ui/BrandIcons'
 import { POSTable } from '../types/pos.types'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 

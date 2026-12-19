@@ -1,5 +1,5 @@
 import { type FC } from 'react'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft } from '@/components/ui/BrandIcons'
 import { Link } from 'react-router-dom'
 import { ServiceHubBellButton } from '@/features/service-hub/components/ServiceHubBellButton'
 import { useLanguageStore } from '@/stores/useLanguageStore'

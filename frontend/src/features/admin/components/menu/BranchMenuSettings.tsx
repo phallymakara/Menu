@@ -7,7 +7,7 @@ import {
   Trash2,
   Check,
   RotateCcw,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useAuthStore } from '@/stores/useAuthStore'
 import { Button } from '@/components/ui/Button'
@@ -25,6 +25,8 @@ import {
 } from '../../hooks/useBranchMenuQueries'
 import { BranchItemOverrideModal } from './BranchItemOverrideModal'
 import { ResetBranchOverridesModal } from './ResetBranchOverridesModal'
+import { EmenuLoader } from '@/components/ui/EmenuLoader'
+import { toAnchorRect, type AnchorRect } from '../staff/StaffMemberDetailModal'
 
 export const BranchMenuSettings: FC = () => {
   const { language } = useLanguageStore()
@@ -44,7 +46,9 @@ export const BranchMenuSettings: FC = () => {
 
   // Modals state
   const [isResetOverridesModalOpen, setIsResetOverridesModalOpen] = useState(false)
+  const [resetAnchorRect, setResetAnchorRect] = useState<AnchorRect | null>(null)
   const [overridingItem, setOverridingItem] = useState<BranchMenuItemDisplayResponse | null>(null)
+  const [overrideAnchorRect, setOverrideAnchorRect] = useState<AnchorRect | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [feedbackMessage, setFeedbackMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(null)
 
@@ -212,7 +216,8 @@ export const BranchMenuSettings: FC = () => {
   }
 
   // Open modal to customize override for a specific master item
-  const handleOpenOverrideModal = (mItem: MenuItemResponse) => {
+  const handleOpenOverrideModal = (mItem: MenuItemResponse, anchorRect?: AnchorRect | null) => {
+    setOverrideAnchorRect(anchorRect ?? null)
     const existingBranchItem = branchItemsMap.get(mItem.id)
     if (existingBranchItem) {
       setOverridingItem(existingBranchItem)
@@ -322,7 +327,7 @@ export const BranchMenuSettings: FC = () => {
     (isFetchingBranchMenu && branchItemsMap.size === 0)
 
   return (
-    <div className="w-full min-h-[420px] p-5 sm:p-6 rounded-2xl border border-zinc-200/80 dark:border-zinc-800 bg-white dark:bg-zinc-950 flex flex-col space-y-5 shadow-lg shadow-zinc-900/8 dark:shadow-black/30">
+    <div className="w-full min-h-[320px] p-5 sm:p-6 bg-white dark:bg-zinc-950 flex flex-col space-y-5 shadow-none">
       {/* Toast Alert Feedback */}
       {feedbackMessage && (
         <div
@@ -385,7 +390,10 @@ export const BranchMenuSettings: FC = () => {
               type="button"
               variant="outline"
               size="sm"
-              onClick={() => setIsResetOverridesModalOpen(true)}
+              onClick={(e) => {
+                setResetAnchorRect(toAnchorRect(e.currentTarget))
+                setIsResetOverridesModalOpen(true)
+              }}
               className="text-xs font-medium px-3.5 py-1.5 rounded-full border-zinc-300 dark:border-zinc-700 text-amber-700 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/30"
             >
               <RotateCcw className="w-3.5 h-3.5 mr-1.5" />
@@ -449,7 +457,7 @@ export const BranchMenuSettings: FC = () => {
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder={isKm ? 'ស្វែងរកតាមឈ្មោះមុខម្ហូប…' : 'Search by item name…'}
-                  className="w-full pl-9 pr-3 py-2 text-xs rounded-full border border-zinc-300 dark:border-zinc-700 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-sm"
+                  className="w-full pl-9 pr-3 py-2 text-xs rounded-full border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 focus:outline-none focus:border-zinc-900 dark:focus:border-zinc-100 transition-colors shadow-none"
                 />
               </div>
             </div>
@@ -458,7 +466,7 @@ export const BranchMenuSettings: FC = () => {
           {/* Table */}
           {isLoading ? (
             <div className="flex-1 min-h-[220px] flex items-center justify-center">
-              <Loader2 className="w-5 h-5 animate-spin text-emerald-600" />
+              <EmenuLoader size="sm" />
             </div>
           ) : masterItems.length === 0 ? (
             <div className="flex-1 min-h-[220px] flex items-center justify-center py-12 text-center text-xs text-zinc-400">
@@ -592,7 +600,7 @@ export const BranchMenuSettings: FC = () => {
                               type="button"
                               variant={isInBranch ? 'outline' : 'primary'}
                               size="sm"
-                              onClick={() => handleOpenOverrideModal(mItem)}
+                              onClick={(e) => handleOpenOverrideModal(mItem, toAnchorRect(e.currentTarget))}
                               className={`text-xs font-semibold px-2.5 py-1 rounded-full transition-colors ${
                                 isInBranch
                                   ? 'border-zinc-200 dark:border-zinc-800 hover:bg-zinc-100 dark:hover:bg-zinc-900'
@@ -634,6 +642,7 @@ export const BranchMenuSettings: FC = () => {
         <BranchItemOverrideModal
           item={overridingItem}
           isSubmitting={isSubmitting}
+          anchorRect={overrideAnchorRect}
           onSubmit={handleSaveBranchOverride}
           onRevertToMaster={async () => {
             await handleRemoveItemOverride(overridingItem.id)
@@ -645,6 +654,7 @@ export const BranchMenuSettings: FC = () => {
 
       {isResetOverridesModalOpen && (
         <ResetBranchOverridesModal
+          anchorRect={resetAnchorRect}
           categories={categories.map((c) => ({
             id: c.id,
             name_en: c.name_en,

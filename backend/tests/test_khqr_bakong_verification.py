@@ -568,7 +568,7 @@ async def test_settles_only_after_bakong_confirms_the_payment(env):
         stored = await s.get(Payment, UUID(payment["id"]))
         assert table_session is not None and table is not None and stored is not None
         assert table_session.status == TableSessionStatus.COMPLETED
-        assert table.status == TableStatus.DIRTY_CLEANING
+        assert table.status == TableStatus.AVAILABLE
         assert stored.bakong_reference == bakong_hash
         audit = (
             await s.execute(

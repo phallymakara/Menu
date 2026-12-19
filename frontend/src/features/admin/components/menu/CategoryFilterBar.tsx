@@ -1,5 +1,5 @@
 import type { FC, MouseEvent } from 'react'
-import { Edit3, Search, X } from 'lucide-react'
+import { Edit3, Search, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import type { Category } from '../../types/admin.types'
 

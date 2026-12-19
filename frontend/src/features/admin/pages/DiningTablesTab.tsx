@@ -8,11 +8,10 @@ import {
   Loader2,
   Download,
   Pencil,
-  ArrowUpDown,
   ChevronUp,
   ChevronDown,
   RefreshCw,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { useQueryClient } from '@tanstack/react-query'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
@@ -22,6 +21,7 @@ import { unwrap } from '@/lib/api-error'
 import { useBusinesses, useBranches } from '../hooks/useTenantQueries'
 import {
   getAnchoredModalStyle,
+  toAnchorRect,
   type AnchorRect,
 } from '../components/staff/StaffMemberDetailModal'
 import {
@@ -121,6 +121,74 @@ const RegenQrBrandIcon: FC<{ className?: string }> = ({
   </svg>
 )
 
+/** Custom emerald-branded icon for the Reorder Dining Areas modal header & trigger. */
+const ReorderZonesBrandIcon: FC<{ className?: string }> = ({
+  className = 'w-6 h-6 shrink-0',
+}) => (
+  <svg viewBox="0 0 24 24" fill="none" className={className} aria-hidden="true">
+    {/* Stacked dining zone cards (left) */}
+    <rect
+      x="3"
+      y="4"
+      width="10.5"
+      height="4.4"
+      rx="1.5"
+      className="fill-emerald-500/20 stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.5"
+    />
+    <rect
+      x="3"
+      y="9.8"
+      width="10.5"
+      height="4.4"
+      rx="1.5"
+      className="fill-emerald-500/10 stroke-emerald-600/80 dark:stroke-emerald-400/80"
+      strokeWidth="1.5"
+    />
+    <rect
+      x="3"
+      y="15.6"
+      width="10.5"
+      height="4.4"
+      rx="1.5"
+      className="fill-emerald-500/5 stroke-emerald-600/60 dark:stroke-emerald-400/60"
+      strokeWidth="1.5"
+    />
+    {/* Table dots inside each zone row */}
+    <circle cx="5.6" cy="6.2" r="0.9" className="fill-emerald-600 dark:fill-emerald-400" />
+    <circle cx="5.6" cy="12" r="0.9" className="fill-emerald-600/80 dark:fill-emerald-400/80" />
+    <circle cx="5.6" cy="17.8" r="0.9" className="fill-emerald-600/60 dark:fill-emerald-400/60" />
+    {/* Mini lines representing zone labels */}
+    <path
+      d="M8.1 6.2h3.1M8.1 12h3.1M8.1 17.8h3.1"
+      className="stroke-emerald-700/70 dark:stroke-emerald-300/70"
+      strokeWidth="1.3"
+      strokeLinecap="round"
+    />
+    {/* Reorder up/down arrows (right) */}
+    <path
+      d="M18.2 5v14"
+      className="stroke-amber-600 dark:stroke-amber-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+    />
+    <path
+      d="M15.8 7.5 18.2 4.8l2.4 2.7"
+      className="stroke-amber-600 dark:stroke-amber-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+    <path
+      d="M15.8 16.5 18.2 19.2l2.4-2.7"
+      className="stroke-emerald-600 dark:stroke-emerald-400"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </svg>
+)
+
 /** Custom red-branded delete icon for Delete Table and Delete Dining Area popups. */
 const DeleteBrandIcon: FC<{ className?: string }> = ({
   className = 'w-5 h-5 shrink-0',
@@ -168,7 +236,13 @@ export const DiningTablesTab: FC = () => {
 
   const [activeZone, setActiveZone] = useState<string>('all')
   const [isBatchModalOpen, setIsBatchModalOpen] = useState(false)
+  const [batchAnchorRect, setBatchAnchorRect] = useState<AnchorRect | null>(null)
   const [isZoneModalOpen, setIsZoneModalOpen] = useState(false)
+  const [zoneAnchorRect, setZoneAnchorRect] = useState<AnchorRect | null>(null)
+  const [editAreaAnchorRect, setEditAreaAnchorRect] = useState<AnchorRect | null>(null)
+  const [reorderAnchorRect, setReorderAnchorRect] = useState<AnchorRect | null>(null)
+  const [singleTableAnchorRect, setSingleTableAnchorRect] = useState<AnchorRect | null>(null)
+  const [editTableAnchorRect, setEditTableAnchorRect] = useState<AnchorRect | null>(null)
   const [isPrintModalOpen, setIsPrintModalOpen] = useState(false)
   const [selectedTableForPrint, setSelectedTableForPrint] = useState<DiningTable | null>(null)
   const [printAnchorRect, setPrintAnchorRect] = useState<AnchorRect | null>(null)
@@ -205,6 +279,7 @@ export const DiningTablesTab: FC = () => {
     is_active: true,
   })
   const [editAreaErrors, setEditAreaErrors] = useState<Record<string, string>>({})
+  const [editAreaInitialSnapshot, setEditAreaInitialSnapshot] = useState('')
   const [isDeleteAreaModalOpen, setIsDeleteAreaModalOpen] = useState(false)
   const [isReorderModalOpen, setIsReorderModalOpen] = useState(false)
   const [reorderList, setReorderList] = useState<DiningAreaResponse[]>([])
@@ -235,6 +310,7 @@ export const DiningTablesTab: FC = () => {
     is_active: true,
   })
   const [editTableErrors, setEditTableErrors] = useState<Record<string, string>>({})
+  const [editTableInitialSnapshot, setEditTableInitialSnapshot] = useState('')
   const [inspectingTableId, setInspectingTableId] = useState<string | null>(null)
 
   // 1. TanStack Query: Tenant Resolution
@@ -391,8 +467,9 @@ export const DiningTablesTab: FC = () => {
   }
 
   // 4b. Open Edit Zone Modal (Calls single area GET endpoint)
-  const handleOpenEditArea = async (areaId: string) => {
+  const handleOpenEditArea = async (areaId: string, anchorRect?: AnchorRect | null) => {
     if (!businessId || !branchId || !isUuid(areaId)) return
+    setEditAreaAnchorRect(anchorRect ?? null)
     setIsSubmitting(true)
     try {
       const area = unwrap(
@@ -401,7 +478,7 @@ export const DiningTablesTab: FC = () => {
         })
       )
       setEditAreaId(areaId)
-      setEditAreaForm({
+      const nextEditArea = {
         name_en: area.name_en,
         name_km: area.name_km || '',
         service_charge:
@@ -412,7 +489,9 @@ export const DiningTablesTab: FC = () => {
               : '',
         minimum_spend: area.minimum_spend != null ? String(area.minimum_spend) : '',
         is_active: area.is_active ?? true,
-      })
+      }
+      setEditAreaForm(nextEditArea)
+      setEditAreaInitialSnapshot(JSON.stringify(nextEditArea))
       setEditAreaErrors({})
       setIsEditAreaModalOpen(true)
     } catch {
@@ -467,7 +546,8 @@ export const DiningTablesTab: FC = () => {
   }
 
   // 4e. Reorder Zones (Calls PUT /reorder endpoint)
-  const handleOpenReorderModal = () => {
+  const handleOpenReorderModal = (anchorRect?: AnchorRect | null) => {
+    setReorderAnchorRect(anchorRect ?? null)
     setReorderList([...rawAreas])
     setIsReorderModalOpen(true)
   }
@@ -551,7 +631,8 @@ export const DiningTablesTab: FC = () => {
   }
 
   // 5b. Single Table Creation
-  const handleOpenSingleTableModal = () => {
+  const handleOpenSingleTableModal = (anchorRect?: AnchorRect | null) => {
+    setSingleTableAnchorRect(anchorRect ?? null)
     setSingleTableForm({
       table_number: '',
       capacity: '4',
@@ -597,16 +678,19 @@ export const DiningTablesTab: FC = () => {
   }
 
   // 5c. Edit Table & Inspect Details
-  const handleOpenEditTable = (table: DiningTable) => {
+  const handleOpenEditTable = (table: DiningTable, anchorRect?: AnchorRect | null) => {
+    setEditTableAnchorRect(anchorRect ?? null)
     setInspectingTableId(table.id)
     const raw = rawTables.find((t) => t.id === table.id)
-    setEditTableForm({
+    const nextEditTable = {
       id: table.id,
       table_number: table.table_number,
       capacity: String(table.capacity),
       dining_area_id: table.zone_id && isUuid(table.zone_id) ? table.zone_id : '',
       is_active: raw?.is_active ?? true,
-    })
+    }
+    setEditTableForm(nextEditTable)
+    setEditTableInitialSnapshot(JSON.stringify(nextEditTable))
     setEditTableErrors({})
     setIsEditTableModalOpen(true)
   }
@@ -746,7 +830,10 @@ export const DiningTablesTab: FC = () => {
           type="button"
           variant="outline"
           size="sm"
-          onClick={() => setIsZoneModalOpen(true)}
+          onClick={(e) => {
+            setZoneAnchorRect(toAnchorRect(e.currentTarget))
+            setIsZoneModalOpen(true)
+          }}
           className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           {language === 'km' ? '+ តំបន់' : '+ Area'}
@@ -757,10 +844,10 @@ export const DiningTablesTab: FC = () => {
             type="button"
             variant="outline"
             size="sm"
-            onClick={handleOpenReorderModal}
+            onClick={(e) => handleOpenReorderModal(toAnchorRect(e.currentTarget))}
             className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
           >
-            <ArrowUpDown className="w-3.5 h-3.5 mr-1.5" />
+            <ReorderZonesBrandIcon className="w-4 h-4 mr-1.5 shrink-0" />
             {language === 'km' ? 'រៀបចំតំបន់' : 'Manage Areas'}
           </Button>
         )}
@@ -769,7 +856,7 @@ export const DiningTablesTab: FC = () => {
           type="button"
           variant="outline"
           size="sm"
-          onClick={handleOpenSingleTableModal}
+          onClick={(e) => handleOpenSingleTableModal(toAnchorRect(e.currentTarget))}
           className="text-xs sm:text-sm font-semibold px-3.5 py-1.5 shadow-md shadow-zinc-900/10 hover:shadow-lg"
         >
           <Plus className="w-3.5 h-3.5 mr-1.5" />
@@ -780,7 +867,8 @@ export const DiningTablesTab: FC = () => {
           type="button"
           variant="primary"
           size="sm"
-          onClick={() => {
+          onClick={(e) => {
+            setBatchAnchorRect(toAnchorRect(e.currentTarget))
             setBatchErrors({})
             setIsBatchModalOpen(true)
           }}
@@ -889,7 +977,7 @@ export const DiningTablesTab: FC = () => {
                   <div className="flex items-center gap-0.5">
                     <button
                       type="button"
-                      onClick={() => handleOpenEditTable(tbl)}
+                      onClick={(e) => handleOpenEditTable(tbl, toAnchorRect(e.currentTarget))}
                       title={language === 'km' ? 'កែប្រែតុ និងពិនិត្យលម្អិត' : 'Edit Table & Details'}
                       className="p-1 rounded-md text-zinc-500 hover:bg-zinc-200/70 hover:text-zinc-900 dark:hover:bg-zinc-800 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                     >
@@ -962,13 +1050,15 @@ export const DiningTablesTab: FC = () => {
       )}
 
       {/* Modal: Add Dining Area */}
-      {isZoneModalOpen && (
+      {isZoneModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(zoneAnchorRect, 384)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => setIsZoneModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-sm my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50">
                 {language === 'km' ? 'បន្ថែមតំបន់ / បន្ទប់' : 'Add Dining Area'}
@@ -991,7 +1081,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'ឧ. Terrace' : 'e.g. Terrace'}
+                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះតំបន់ជាភាសាអង់គ្លេស' : 'Enter zone name in English'}
                   value={zoneForm.name_en}
                   onChange={(e) => {
                     setZoneForm({ ...zoneForm, name_en: e.target.value })
@@ -1014,7 +1104,7 @@ export const DiningTablesTab: FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder={language === 'km' ? 'ឧ. រានហាល' : 'e.g. រានហាល'}
+                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះតំបន់ជាភាសាខ្មែរ' : 'Enter zone name in Khmer'}
                   value={zoneForm.name_km}
                   onChange={(e) => setZoneForm({ ...zoneForm, name_km: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1030,7 +1120,7 @@ export const DiningTablesTab: FC = () => {
                   step="0.01"
                   min="0"
                   max="999.99"
-                  placeholder={language === 'km' ? 'ឧ. 0.50' : 'e.g. 0.50'}
+                  placeholder={language === 'km' ? 'បញ្ចូលថ្លៃសេវាបន្ថែម (USD)' : 'Enter service charge amount (USD)'}
                   value={zoneForm.service_charge}
                   onChange={(e) => setZoneForm({ ...zoneForm, service_charge: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1059,16 +1149,19 @@ export const DiningTablesTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Edit Dining Area (PATCH /{area_id}) */}
-      {isEditAreaModalOpen && (
+      {isEditAreaModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(editAreaAnchorRect, 384)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => setIsEditAreaModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-sm my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50">
                 {language === 'km' ? 'កែប្រែតំបន់ / បន្ទប់' : 'Edit Dining Area'}
@@ -1091,7 +1184,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'ឧ. Terrace' : 'e.g. Terrace'}
+                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះតំបន់ជាភាសាអង់គ្លេស' : 'Enter zone name in English'}
                   value={editAreaForm.name_en}
                   onChange={(e) => {
                     setEditAreaForm({ ...editAreaForm, name_en: e.target.value })
@@ -1114,7 +1207,7 @@ export const DiningTablesTab: FC = () => {
                 </label>
                 <input
                   type="text"
-                  placeholder={language === 'km' ? 'ឧ. រានហាល' : 'e.g. រានហាល'}
+                  placeholder={language === 'km' ? 'បញ្ចូលឈ្មោះតំបន់ជាភាសាខ្មែរ' : 'Enter zone name in Khmer'}
                   value={editAreaForm.name_km}
                   onChange={(e) => setEditAreaForm({ ...editAreaForm, name_km: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1130,7 +1223,7 @@ export const DiningTablesTab: FC = () => {
                   step="0.01"
                   min="0"
                   max="999.99"
-                  placeholder={language === 'km' ? 'ឧ. 0.50' : 'e.g. 0.50'}
+                  placeholder={language === 'km' ? 'បញ្ចូលថ្លៃសេវាបន្ថែម (USD)' : 'Enter service charge amount (USD)'}
                   value={editAreaForm.service_charge}
                   onChange={(e) => setEditAreaForm({ ...editAreaForm, service_charge: e.target.value })}
                   className="w-full px-4 py-2.5 rounded-full border border-zinc-200 dark:border-zinc-700 bg-transparent text-sm focus:outline-none focus:border-emerald-600"
@@ -1162,7 +1255,16 @@ export const DiningTablesTab: FC = () => {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting ||
+                    JSON.stringify({
+                      ...editAreaForm,
+                      name_en: editAreaForm.name_en.trim(),
+                      name_km: editAreaForm.name_km.trim(),
+                      service_charge: editAreaForm.service_charge.trim(),
+                      minimum_spend: editAreaForm.minimum_spend.trim(),
+                    }) === editAreaInitialSnapshot
+                  }
                   className="bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                   {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : language === 'km' ? 'រក្សាទុក' : 'Save Changes'}
@@ -1171,7 +1273,8 @@ export const DiningTablesTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Compact Anchored Confirmation Popup: Delete Table */}
       {deleteTableTarget && (() => {
@@ -1279,24 +1382,28 @@ export const DiningTablesTab: FC = () => {
       })()}
 
       {/* Modal: Reorder Dining Areas (PUT /reorder) */}
-      {isReorderModalOpen && (
+      {isReorderModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(reorderAnchorRect, 448)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => setIsReorderModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-md my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
-              <div>
-                <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50 flex items-center gap-2">
-                  <ArrowUpDown className="w-5 h-5 text-emerald-600" />
-                  <span>{language === 'km' ? 'រៀបលំដាប់តំបន់' : 'Reorder Dining Areas'}</span>
-                </h2>
-                <p className="text-xs text-zinc-500 mt-0.5">
-                  {language === 'km'
-                    ? 'ចុចព្រួញឡើងលើ/ចុះក្រោមដើម្បីតម្រៀបលំដាប់តំបន់តុ'
-                    : 'Use the up/down arrows to adjust the display order'}
-                </p>
+              <div className="flex items-start gap-2.5">
+                <ReorderZonesBrandIcon className="w-7 h-7 shrink-0 mt-0.5" />
+                <div>
+                  <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50 leading-tight">
+                    <span>{language === 'km' ? 'រៀបលំដាប់តំបន់' : 'Reorder Dining Areas'}</span>
+                  </h2>
+                  <p className="text-xs text-zinc-500 mt-0.5">
+                    {language === 'km'
+                      ? 'ចុចព្រួញឡើងលើ/ចុះក្រោមដើម្បីតម្រៀបលំដាប់តំបន់តុ'
+                      : 'Use the up/down arrows to adjust the display order'}
+                  </p>
+                </div>
               </div>
               <button
                 type="button"
@@ -1331,9 +1438,10 @@ export const DiningTablesTab: FC = () => {
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(e) => {
+                        const rect = toAnchorRect(e.currentTarget)
                         setIsReorderModalOpen(false)
-                        handleOpenEditArea(area.id)
+                        handleOpenEditArea(area.id, rect)
                       }}
                       title={language === 'km' ? 'កែប្រែ' : 'Edit'}
                       aria-label="Edit Area"
@@ -1397,7 +1505,10 @@ export const DiningTablesTab: FC = () => {
                 type="button"
                 variant="primary"
                 size="sm"
-                disabled={isSubmitting}
+                disabled={
+                  isSubmitting ||
+                  reorderList.map((a) => a.id).join(',') === rawAreas.map((a) => a.id).join(',')
+                }
                 onClick={handleSaveReorder}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white"
               >
@@ -1406,16 +1517,19 @@ export const DiningTablesTab: FC = () => {
             </div>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Batch Generate Tables */}
-      {isBatchModalOpen && (
+      {isBatchModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(batchAnchorRect, 448)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => setIsBatchModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-md w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-md my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <h2 className="text-base sm:text-lg font-bold text-zinc-950 dark:text-zinc-50">
                 {language === 'km' ? 'បង្កើតតុជាក្រុម' : 'Batch Generate Tables'}
@@ -1459,7 +1573,7 @@ export const DiningTablesTab: FC = () => {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     required
-                    placeholder={language === 'km' ? 'ឧ. 10' : 'e.g. 10'}
+                    placeholder={language === 'km' ? 'បញ្ចូលចំនួនតុដែលត្រូវបង្កើត' : 'Enter number of tables to create'}
                     value={batchCount}
                     onKeyDown={(e) => {
                       if (
@@ -1494,7 +1608,7 @@ export const DiningTablesTab: FC = () => {
                     inputMode="numeric"
                     pattern="[0-9]*"
                     required
-                    placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
+                    placeholder={language === 'km' ? 'បញ្ចូលចំនួនកៅអីអង្គុយ' : 'Enter seating capacity'}
                     value={batchCapacity}
                     onKeyDown={(e) => {
                       if (
@@ -1547,36 +1661,14 @@ export const DiningTablesTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Single Table QR Stand Print View */}
       {isPrintModalOpen && selectedTableForPrint && (() => {
-        const anchoredStyle: React.CSSProperties | undefined =
-          printAnchorRect && typeof window !== 'undefined'
-            ? (() => {
-                const margin = 16
-                const gap = 8
-                const vw = window.innerWidth
-                const vh = window.innerHeight
-                const width = Math.min(400, vw - margin * 2)
-                const estimatedHeight = 520
-                const left = Math.max(margin, Math.min(printAnchorRect.right - width, vw - width - margin))
-                const preferredTop =
-                  vh - printAnchorRect.bottom - margin - gap >= estimatedHeight
-                    ? printAnchorRect.bottom + gap
-                    : printAnchorRect.top - margin - gap >= estimatedHeight
-                      ? printAnchorRect.top - estimatedHeight - gap
-                      : vh - Math.min(estimatedHeight, vh - margin * 2) - margin
-                return {
-                  position: 'fixed',
-                  left,
-                  width,
-                  top: Math.max(margin, preferredTop),
-                  maxHeight: vh - margin * 2,
-                  overflowY: 'auto',
-                }
-              })()
-            : undefined
+        const anchoredStyle = printAnchorRect
+          ? getAnchoredModalStyle(printAnchorRect, 400, { estimatedHeight: 500 })
+          : undefined
         const closePrintModal = () => {
           setIsPrintModalOpen(false)
           setPrintAnchorRect(null)
@@ -1786,13 +1878,15 @@ export const DiningTablesTab: FC = () => {
       })()}
 
       {/* Modal: Create Single Table */}
-      {isSingleTableModalOpen && (
+      {isSingleTableModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(singleTableAnchorRect, 384)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => setIsSingleTableModalOpen(false)}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-sm my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Plus className="w-5 h-5 text-emerald-600" />
@@ -1816,7 +1910,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'ឧ. T-01' : 'e.g. T-01'}
+                  placeholder={language === 'km' ? 'បញ្ចូលលេខ ឬឈ្មោះតុ' : 'Enter table number or label'}
                   value={singleTableForm.table_number}
                   onChange={(e) => {
                     setSingleTableForm({ ...singleTableForm, table_number: e.target.value })
@@ -1842,7 +1936,7 @@ export const DiningTablesTab: FC = () => {
                   min="1"
                   max="100"
                   required
-                  placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
+                  placeholder={language === 'km' ? 'បញ្ចូលចំនួនកៅអីអង្គុយ' : 'Enter seating capacity'}
                   value={singleTableForm.capacity}
                   onChange={(e) => {
                     setSingleTableForm({ ...singleTableForm, capacity: e.target.value })
@@ -1906,19 +2000,22 @@ export const DiningTablesTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
 
       {/* Modal: Edit Table & Inspect Details */}
-      {isEditTableModalOpen && (
+      {isEditTableModalOpen && (() => {
+        const anchoredStyle = getAnchoredModalStyle(editTableAnchorRect, 384)
+        return (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
           <div
-            className="fixed inset-0 bg-black/50 backdrop-blur-sm modal-backdrop-animate"
+            className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-sm modal-backdrop-animate'}`}
             onClick={() => {
               setIsEditTableModalOpen(false)
               setInspectingTableId(null)
             }}
           />
-          <div className="relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl max-w-sm w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 my-auto">
+          <div style={anchoredStyle} className={`relative bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-3xl w-full p-6 sm:p-7 space-y-4 shadow-2xl modal-dialog-animate z-10 ${anchoredStyle ? '' : 'max-w-sm my-auto'}`}>
             <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
               <h2 className="text-base sm:text-lg font-bold text-zinc-900 dark:text-zinc-100 flex items-center gap-2">
                 <Pencil className="w-5 h-5 text-emerald-600" />
@@ -1962,7 +2059,7 @@ export const DiningTablesTab: FC = () => {
                 <input
                   type="text"
                   required
-                  placeholder={language === 'km' ? 'ឧ. T-01' : 'e.g. T-01'}
+                  placeholder={language === 'km' ? 'បញ្ចូលលេខ ឬឈ្មោះតុ' : 'Enter table number or label'}
                   value={editTableForm.table_number}
                   onChange={(e) => {
                     setEditTableForm({ ...editTableForm, table_number: e.target.value })
@@ -1988,7 +2085,7 @@ export const DiningTablesTab: FC = () => {
                   min="1"
                   max="100"
                   required
-                  placeholder={language === 'km' ? 'ឧ. 4' : 'e.g. 4'}
+                  placeholder={language === 'km' ? 'បញ្ចូលចំនួនកៅអីអង្គុយ' : 'Enter seating capacity'}
                   value={editTableForm.capacity}
                   onChange={(e) => {
                     setEditTableForm({ ...editTableForm, capacity: e.target.value })
@@ -2055,7 +2152,14 @@ export const DiningTablesTab: FC = () => {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  disabled={isSubmitting}
+                  disabled={
+                    isSubmitting ||
+                    JSON.stringify({
+                      ...editTableForm,
+                      table_number: editTableForm.table_number.trim(),
+                      capacity: String(parseInt(editTableForm.capacity, 10) || editTableForm.capacity),
+                    }) === editTableInitialSnapshot
+                  }
                   className="bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
                   {isSubmitting ? (
@@ -2068,7 +2172,8 @@ export const DiningTablesTab: FC = () => {
             </form>
           </div>
         </div>
-      )}
+        )
+      })()}
     </div>
   )
 }

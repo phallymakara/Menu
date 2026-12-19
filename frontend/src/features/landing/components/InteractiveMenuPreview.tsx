@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Plus, Check, Utensils } from 'lucide-react'
+import { Plus, Check, Utensils } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { Badge } from '@/components/ui/Badge'

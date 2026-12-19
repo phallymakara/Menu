@@ -1,5 +1,5 @@
 import { useState, type FC, type FormEvent } from 'react'
-import { Check, Loader2, X } from 'lucide-react'
+import { Check, Loader2, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import type { Category } from '../../types/admin.types'

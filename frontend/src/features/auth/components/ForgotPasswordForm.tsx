@@ -1,6 +1,6 @@
 import { useState, type FC, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, Mail } from 'lucide-react'
+import { CheckCircle2, Mail } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { getApiErrorStatus } from '@/lib/api-error'
 import { useLanguageStore } from '@/stores/useLanguageStore'

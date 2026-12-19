@@ -56,7 +56,7 @@ async def settle_table_session_cash_endpoint(
 ) -> PaymentResponse:
     """
     Settles a dine-in table session with mixed cash tender (USD and/or KHR),
-    calculates change returned, closes table session, and marks table as dirty_cleaning.
+    calculates change returned, closes table session, and marks table as available.
     """
     return await settle_table_session_cash_payment(
         session=session,
@@ -88,7 +88,7 @@ async def settle_table_session_khqr_endpoint(
     """
     Settles a dine-in table session from a KHQR payment attempt once Bakong
     confirms the money was received, closes the session, marks the table as
-    dirty_cleaning, and notifies staff on Telegram.
+    available, and notifies staff on Telegram.
 
     Returns 409 "payment not received yet" while Bakong has no payment for the
     KHQR (retry later), 409 when the KHQR expired or no longer matches the bill,

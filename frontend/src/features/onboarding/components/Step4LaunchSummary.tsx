@@ -1,6 +1,6 @@
 import { type FC } from 'react'
 import { Link } from 'react-router-dom'
-import { CheckCircle2, QrCode, Download, ArrowRight, Store, Building2, LayoutGrid } from 'lucide-react'
+import { CheckCircle2, QrCode, Download, ArrowRight, Store, Building2, LayoutGrid } from '@/components/ui/BrandIcons'
 import { Button } from '@/components/ui/Button'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { useOnboardingStore } from '../stores/useOnboardingStore'

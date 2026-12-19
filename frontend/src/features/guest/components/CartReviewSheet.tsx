@@ -1,5 +1,5 @@
 import { useEffect, type FC } from 'react'
-import { X } from 'lucide-react'
+import { X } from '@/components/ui/BrandIcons'
 import {
   GuestRemoveBrandIcon,
   GuestSendOrderBrandIcon,

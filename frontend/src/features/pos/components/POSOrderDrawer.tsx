@@ -1,4 +1,4 @@
-import { type FC } from 'react'
+import { useState, type FC } from 'react'
 import {
   X,
   DollarSign,
@@ -6,10 +6,17 @@ import {
   Printer,
   UtensilsCrossed,
   ArrowLeftRight,
-} from 'lucide-react'
+  Info,
+} from '@/components/ui/BrandIcons'
 import { POSTable, POSPlacedRound, POSPlacedItem } from '../types/pos.types'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { useLanguageStore } from '@/stores/useLanguageStore'
+import { Button } from '@/components/ui/Button'
+import {
+  getAnchoredModalStyle,
+  toAnchorRect,
+  type AnchorRect,
+} from '@/features/admin/components/staff/StaffMemberDetailModal'
 
 export interface POSOrderDrawerProps {
   table: POSTable | null
@@ -37,7 +44,7 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
   isLoading = false,
   onClose,
   onOpenCashModal,
-  onOpenKHQRModal,
+  onOpenKHQRModal: _onOpenKHQRModal,
   onOpenVoidModal: _onOpenVoidModal,
   onPrintPrecheck,
   onStartDirectOrder: _onStartDirectOrder,
@@ -45,6 +52,7 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
   onCancelRound: _onCancelRound,
 }) => {
   const { language } = useLanguageStore()
+  const [khqrNoticeAnchor, setKhqrNoticeAnchor] = useState<AnchorRect | null>(null)
 
   if (!table) return null
 
@@ -186,7 +194,8 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
             </button>
 
             <button
-              onClick={onOpenKHQRModal}
+              type="button"
+              onClick={(e) => setKhqrNoticeAnchor(toAnchorRect(e.currentTarget))}
               disabled={rounds.length === 0}
               className="py-2.5 px-3 rounded-xl bg-red-600 hover:bg-red-700 disabled:opacity-40 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md shadow-red-950/20 hover:shadow-lg select-text cursor-pointer disabled:cursor-not-allowed"
             >
@@ -207,6 +216,52 @@ export const POSOrderDrawer: FC<POSOrderDrawerProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Anchored Popup: Bakong KHQR Under Implementation */}
+      {khqrNoticeAnchor && (() => {
+        const anchoredStyle = getAnchoredModalStyle(khqrNoticeAnchor, 300, {
+          estimatedHeight: 170,
+        })
+        return (
+          <div className="fixed inset-0 z-50">
+            <div
+              className="fixed inset-0 bg-black/15"
+              onClick={() => setKhqrNoticeAnchor(null)}
+            />
+            <div
+              style={anchoredStyle}
+              role="dialog"
+              aria-modal="true"
+              className="bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 rounded-2xl p-4 space-y-3 shadow-2xl shadow-zinc-950/20 dark:shadow-black/60 modal-dialog-animate z-10"
+            >
+              <div className="flex items-start gap-2.5">
+                <Info className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />
+                <div className="space-y-1">
+                  <h4 className="text-sm font-bold text-zinc-950 dark:text-zinc-50 leading-tight">
+                    Bakong KHQR
+                  </h4>
+                  <p className="text-xs text-zinc-600 dark:text-zinc-300 leading-relaxed">
+                    {language === 'km'
+                      ? 'មុខងារនេះកំពុងស្ថិតក្នុងការអភិវឌ្ឍន៍។'
+                      : 'This feature is under implementation.'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex justify-end">
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="sm"
+                  onClick={() => setKhqrNoticeAnchor(null)}
+                  className="h-8 px-4 rounded-full text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white"
+                >
+                  {language === 'km' ? 'យល់ព្រម' : 'OK'}
+                </Button>
+              </div>
+            </div>
+          </div>
+        )
+      })()}
     </div>
   )
 }

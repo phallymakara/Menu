@@ -1,6 +1,6 @@
 import { useState, type FC, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { Mail, Lock, Eye, EyeOff } from 'lucide-react'
+import { Mail, Lock, Eye, EyeOff } from '@/components/ui/BrandIcons'
 import { AuthLayout } from './components/AuthLayout'
 import { ForgotPasswordForm } from './components/ForgotPasswordForm'
 import { Button } from '@/components/ui/Button'

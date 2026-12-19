@@ -99,14 +99,17 @@ const PlatformAuditLogsTab = lazy(() =>
 )
 
 // Helper wrapper for Suspense
-const withSuspense = (children: ReactNode) => (
-  <Suspense fallback={<PageLoader />}>{children}</Suspense>
+const withSuspense = (children: ReactNode, fallback: ReactNode = <PageLoader />) => (
+  <Suspense fallback={fallback}>{children}</Suspense>
 )
 
 export const router = createBrowserRouter([
   {
     path: '/',
-    element: withSuspense(<LandingPage />),
+    element: withSuspense(
+      <LandingPage />,
+      <PageLoader fullScreen forceLight size="lg" />
+    ),
     errorElement: <RouteErrorBoundary />,
   },
   {

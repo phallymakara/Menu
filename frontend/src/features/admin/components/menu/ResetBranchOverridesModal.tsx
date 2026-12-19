@@ -1,14 +1,16 @@
 import { useState, type FC, type FormEvent } from 'react'
-import { AlertCircle, Loader2, X } from 'lucide-react'
+import { AlertCircle, Loader2, X } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { Select } from '@/components/ui/Select'
 import type { Category } from '../../types/admin.types'
 import type { ResetBranchOverridesRequest } from '../../hooks/useBranchMenuQueries'
+import { getAnchoredModalStyle, type AnchorRect } from '../staff/StaffMemberDetailModal'
 
 interface ResetBranchOverridesModalProps {
   categories: Category[]
   isSubmitting: boolean
+  anchorRect?: AnchorRect | null
   onSubmit: (payload: ResetBranchOverridesRequest) => Promise<void>
   onClose: () => void
 }
@@ -16,6 +18,7 @@ interface ResetBranchOverridesModalProps {
 export const ResetBranchOverridesModal: FC<ResetBranchOverridesModalProps> = ({
   categories,
   isSubmitting,
+  anchorRect = null,
   onSubmit,
   onClose,
 }) => {
@@ -55,10 +58,18 @@ export const ResetBranchOverridesModal: FC<ResetBranchOverridesModalProps> = ({
     }
   }
 
+  const anchoredStyle = getAnchoredModalStyle(anchorRect, 448)
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
-      <div className="fixed inset-0 bg-black/50 backdrop-blur-xs" onClick={onClose} />
-      <div className="relative w-full max-w-md bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4 z-10 my-auto">
+      <div
+        className={`fixed inset-0 ${anchoredStyle ? 'bg-black/15' : 'bg-black/50 backdrop-blur-xs'}`}
+        onClick={onClose}
+      />
+      <div
+        style={anchoredStyle}
+        className={`relative w-full bg-white dark:bg-zinc-900 rounded-3xl border border-zinc-200 dark:border-zinc-800 p-6 space-y-4 shadow-2xl z-10 ${anchoredStyle ? '' : 'max-w-md my-auto'}`}
+      >
         {/* Header */}
         <div className="flex items-center justify-between border-b border-zinc-100 dark:border-zinc-800 pb-3">
           <div className="flex items-center gap-2">

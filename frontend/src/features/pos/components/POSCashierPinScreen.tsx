@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, type FC } from 'react'
-import { ArrowLeft, Delete, LogOut } from 'lucide-react'
+import { ArrowLeft, Delete, LogOut } from '@/components/ui/BrandIcons'
 import { Link } from 'react-router-dom'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { LanguageSwitcher } from '@/components/ui/LanguageSwitcher'

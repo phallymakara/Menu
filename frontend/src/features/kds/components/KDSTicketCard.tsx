@@ -13,9 +13,10 @@ import {
   ShoppingBag,
   X,
   BellRing,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 
 import { Modal } from '@/components/ui/Modal'
+import { toAnchorRect, type AnchorRect } from '@/features/admin/components/staff/StaffMemberDetailModal'
 import { CurrencyDisplay } from '@/components/shared/CurrencyDisplay'
 import { KDSTicket, KDSTicketItem, OrderItemStatus } from '../types/kds.types'
 import { useLanguageStore } from '@/stores/useLanguageStore'
@@ -59,6 +60,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
   const [isAccepting, setIsAccepting] = useState(false)
   const [isRejecting, setIsRejecting] = useState(false)
   const [isRejectModalOpen, setIsRejectModalOpen] = useState(false)
+  const [rejectAnchorRect, setRejectAnchorRect] = useState<AnchorRect | null>(null)
   const [isReviewModalOpen, setIsReviewModalOpen] = useState(false)
   const [selectedReason, setSelectedReason] = useState<string>('Out of ingredients')
   const [customReason, setCustomReason] = useState('')
@@ -472,7 +474,10 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
                     {onRejectOrder && (
                       <button
                         type="button"
-                        onClick={() => setIsRejectModalOpen(true)}
+                        onClick={(e) => {
+                          setRejectAnchorRect(toAnchorRect(e.currentTarget))
+                          setIsRejectModalOpen(true)
+                        }}
                         disabled={isRejecting || isAccepting}
                         className="py-2.5 px-3 rounded-xl text-xs font-bold border border-red-200 dark:border-red-900/60 bg-red-50 dark:bg-red-950/40 text-red-600 dark:text-red-400 hover:bg-red-100 dark:hover:bg-red-900/60 cursor-pointer disabled:opacity-50 select-text shadow-sm hover:shadow-md transition-all"
                       >
@@ -535,6 +540,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
       onClose={() => setIsRejectModalOpen(false)}
       title={language === 'km' ? 'បដិសេធការកុម្ម៉ង់ (Reject Order)' : 'Reject Customer Order'}
       size="sm"
+      anchorRect={rejectAnchorRect}
     >
       <div className="space-y-4 pt-2">
         <div className="space-y-2">
@@ -589,7 +595,7 @@ export const KDSTicketCard: FC<KDSTicketCardProps> = ({
               type="text"
               value={customReason}
               onChange={(e) => setCustomReason(e.target.value)}
-              placeholder={language === 'km' ? 'ឧ. អស់ទឹកដោះគោស្រស់' : 'e.g. Out of fresh milk'}
+              placeholder={language === 'km' ? 'បញ្ជាក់មូលហេតុនៃការបដិសេធ' : 'Specify reason for rejection'}
               className="w-full mt-2 px-3.5 py-2.5 rounded-xl border border-zinc-200 dark:border-zinc-800 bg-white dark:bg-zinc-950 text-xs focus:ring-2 focus:ring-red-500/20 focus:border-red-500 outline-none"
               autoFocus
             />

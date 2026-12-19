@@ -1,5 +1,5 @@
 import { useState, type FC } from 'react'
-import { Coffee, QrCode, Utensils, CreditCard, ChefHat, Sparkles } from 'lucide-react'
+import { Coffee, QrCode, Utensils, CreditCard, ChefHat, Sparkles } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 
 interface Hotspot {

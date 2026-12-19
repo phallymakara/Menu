@@ -7,7 +7,7 @@ import {
   RefreshCw,
   Search,
   X,
-} from 'lucide-react'
+} from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import { Button } from '@/components/ui/Button'
 import { EmenuLoader } from '@/components/ui/EmenuLoader'

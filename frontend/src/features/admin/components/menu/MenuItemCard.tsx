@@ -1,5 +1,5 @@
 import type { FC } from 'react'
-import { ArrowUpRight, Edit3, MoreVertical, SlidersHorizontal, Trash2 } from 'lucide-react'
+import { ArrowUpRight, Edit3, MoreVertical, SlidersHorizontal, Trash2 } from '@/components/ui/BrandIcons'
 import { useLanguageStore } from '@/stores/useLanguageStore'
 import type { MenuItem } from '../../types/admin.types'
 

@@ -8,6 +8,8 @@ export interface EmenuLoaderProps {
   message?: string
   /** Whether to show 'eMenu' brand text below the animated mark */
   showBrandText?: boolean
+  /** Force light-mode text colors even when the document has the `dark` class */
+  forceLight?: boolean
   /** Custom extra classes for outer container */
   className?: string
 }
@@ -20,6 +22,7 @@ export const EmenuLoader: FC<EmenuLoaderProps> = ({
   size = 'md',
   message,
   showBrandText = false,
+  forceLight = false,
   className,
 }) => {
   // Determine dimensions based on size prop
@@ -216,14 +219,24 @@ export const EmenuLoader: FC<EmenuLoaderProps> = ({
 
       {/* Optional Brand Text (eMenu) */}
       {showBrandText && (
-        <div className="mt-3 font-bold tracking-tight text-sm text-zinc-900 dark:text-zinc-100 emenu-loader-text">
-          <span className="text-[#107e61] dark:text-[#22ab84]">e</span>Menu
+        <div
+          className={cn(
+            'mt-3 font-bold tracking-tight text-sm text-zinc-900 emenu-loader-text',
+            !forceLight && 'dark:text-zinc-100'
+          )}
+        >
+          <span className={cn('text-[#107e61]', !forceLight && 'dark:text-[#22ab84]')}>e</span>Menu
         </div>
       )}
 
       {/* Optional Message */}
       {message && (
-        <p className="mt-2.5 text-xs font-medium text-zinc-500 dark:text-zinc-400 emenu-loader-text">
+        <p
+          className={cn(
+            'mt-2.5 text-xs font-medium text-zinc-500 emenu-loader-text',
+            !forceLight && 'dark:text-zinc-400'
+          )}
+        >
           {message}
         </p>
       )}
